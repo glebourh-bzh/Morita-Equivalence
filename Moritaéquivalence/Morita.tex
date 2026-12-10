@@ -1,0 +1,911 @@
+\section{Trois aspects équivalents de la $\boldmath{R}$-Morita-équivalence.}
+
+Dans ce qui suit, $R$ est un anneau commutatif unitaire. Si $A$ et  $B$ sont deux $R$-algèbres et si $P$ est un $A \otimes_R B^{\circ}$-module à gauche, on dit que $P$ est un $A-B/R$-bimodule ($B^{\circ}$ désigne l’algèbre opposée de $B$). Si  $A$ est un anneau et si  $e$ est un idempotent de  $A$, la restriction du produit de  $A$ à $eAe$ munit $eAe$ d’une structure d’anneau, faisant de  $e$ son unité.
+
+\subsection{$R$-équivalence de catégories}
+\begin{definition}
+	Considérons deux $R$-algèbres  $A$ et $B$. Soit $F$ un foncteur de $\mathfrak{Mod}\text{-}A$ vers $\mathfrak{Mod}\text{-}B$. On dit que $F$ est un $R$-foncteur si les morphismes $f_{X,Y} : \textnormal{Hom}_A(X,Y) \rightarrow \textnormal{Hom}_B(F(X),F(Y))$ sont $R$-linéaires.
+	(On regarde $\textnormal{Hom}_A(X,Y)$ et $\textnormal{Hom}_B(F(X),F(Y))$ comme étant des $R$-modules via $(\varphi + \psi)(x) := \varphi(x) + \psi(x)$ et $(r\cdot\varphi)(x) := r\cdot\varphi(x)$. On dit que $F$ est une $R$-équivalence si $F$ est un $R$-foncteur, qui est de plus une équivalence de catégories.
+\end{definition}
+
+
+
+
+\subsection{Définition de la Morita-équivalence}
+
+\begin{definition}
+	On dit que deux algèbres  $A$ et  $B$ sont $R$-Morita-équivalentes si les catégories $\mathfrak{Mod}\text{-}A$ et $\mathfrak{Mod}\text{-}B$ sont $R$-équivalentes. On note dans ce cas $A\Morita{R}B$.
+\end{definition}
+
+
+\subsection{Les données d’équivalence}
+
+\begin{definition}
+	On appelle \textbf{donnée de pré-équivalence} tout 6-uplet $(A,B,P,Q,f,g)$ où :
+	\begin{itemize}
+		\item $A$, $B$ sont deux $R$-algèbres ;
+		\item $P$ est un $A-B/R$ bimodule à gauche ; $Q$ est un $B-A/R$-bimodule ;
+		\item $f : P \otimes_B Q \rightarrow A$ est un morphisme de $A-A/R$-bimodules. On note par souci de simplification $f(p \otimes q) = p\cdot q$.
+		\item $g : Q \otimes_A P \rightarrow B$ est un morphisme de $B-B/R$-bimodules. Pour simplifier, on écrit $g(q \otimes p) = q\cdot p$.
+	\end{itemize}
+	
+	Les morphismes $f$ et $g$ doivent satisfaire les règles d’associativité :
+	\[
+	(p \cdot q)\cdot p' = p(q \cdot p')
+	\]
+	\[
+	(q \cdot p)\cdot q' = q(p \cdot q')
+	\]
+	
+	Si $f$ et $g$ sont des isomorphismes, on dit alors que $(A,B,P,Q,f,g)$ est une \textbf{donnée d’équivalence}.
+\end{definition}
+
+
+\subsubsection{Données d'équivalence et $R$-équivalences de catégories}
+
+\begin{theoreme}
+	Soit $(A,B,P,Q,f,g)$ une donnée d’équivalence. Les foncteurs $- \otimes_A P$ et $- \otimes_B Q$ définissent respectivement des $R$-équivalences de catégories :
+	
+	\[
+	\mathfrak{Mod}\text{-}A \rightarrow \mathfrak{Mod}\text{-}B \text{ et } \mathfrak{Mod}\text{-}B \rightarrow \mathfrak{Mod}\text{-}A
+	\]
+	
+	Réciproquement, si l’on se donne une $R$-équivalence de catégories :
+	
+	\[
+	T : \mathfrak{Mod}\text{-}A \rightarrow B \text{ et } S : \mathfrak{Mod}\text{-}B \rightarrow \mathfrak{Mod}\text{-}A
+	\]
+	
+	posons $P = T(A)$ et $Q = S(B)$.
+	
+	Alors $P$ est muni d’une structure de $A-B/R$-bimodule et $Q$ est muni d’une structure de $B-A/R$ bimodule. \\
+	De plus :
+	\begin{enumerate}
+		\item Les foncteurs $T$ et $- \otimes_A P$ sont isomorphes, tout comme $S$ et $- \otimes_B Q$.
+		\item Il existe des isomorphismes de $A-A/R$-bimodules : $f : P \otimes_B Q \rightarrow A$ et des isomorphismes de $B-B/R$-bimodules : $g : Q \otimes_A P \rightarrow B$.
+		\item On peut s’arranger pour que $f$ et $g$ fassent commuter les deux diagrammes :
+	\end{enumerate}
+	
+	\[
+	\begin{array}{ccc}
+		P \otimes_B Q \otimes_A P & \xrightarrow{f \otimes_A P} & A \otimes_A P \\
+		P \otimes_B g \downarrow & & \downarrow \\
+		P \otimes_B B & \xrightarrow{\phantom{f \otimes_A P}} & P
+	\end{array}
+	\]
+	
+	et 
+	
+	\[
+	\begin{array}{ccc}
+		Q \otimes_A P \otimes_B Q & \xrightarrow{g \otimes_B Q} & B \otimes_B Q \\
+		Q \otimes_A f \downarrow & & \downarrow \\
+		Q \otimes_A A & \xrightarrow{\phantom{g \otimes_B Q}} & Q
+	\end{array}
+	\]
+	
+	La donnée $(A,B,P,Q,f,g)$ est une $R$-donnée d’équivalence.
+\end{theoreme}
+\begin{proof}
+	Voir Proposition 3.1 de \cite{BA}.
+\end{proof}
+
+\subsubsection{Reconnaître une $R$-donnée d'équivalence}
+\begin{theoreme}
+	Soit $(A,B,P,Q,f,g)$ une donnée de pré-équivalence telle que l’application $f$ soit surjective. Alors :
+	\begin{itemize}
+		\item[i.] $f$ est un isomorphisme.
+		\item[ii.] $P$ et $Q$ sont des générateurs comme $A$-modules (à gauche et à droite respectivement).
+		\item[iii.] $P$ et $Q$ sont projectifs de type fini comme $B$-modules (à droite et à gauche respectivement).
+		\item[iv.] $g$ induit des isomorphismes de bimodules :
+		\begin{eqnarray*}
+			_AP_B &\longrightarrow &\textnormal{Hom}_{B}(_BQ_A, B_{B})\\
+			p&\longmapsto&\sys{h(p) : _BQ_A &\longrightarrow& B_{B}\\
+				\quad q &\longmapsto& q \cdot p
+			}
+		\end{eqnarray*}
+		et
+		\begin{eqnarray*}
+			_BQ_A &\longrightarrow& \textnormal{Hom}_{B}(_AP_B, B_{B})\\
+			q&\longmapsto&\sys{h'(q) : _AP_B &\longrightarrow& B_{B}\\ \quad p &\longmapsto& q \cdot p}
+		\end{eqnarray*}
+		\item[v.] Les homomorphismes de $R$-algèbres
+		\[
+		\textnormal{End}_{B}(P_{B}) \longleftarrow A \longrightarrow \textnormal{End}_{B}(_{B}Q)^{\circ}
+		\]
+		induits par la structure de bimodules sont des isomorphismes.
+	\end{itemize}
+\end{theoreme}
+
+
+\begin{proof}
+	Consulter le théorème 3.4 de \cite{BA}.
+\end{proof}
+
+
+
+\subsubsection{Propriétés des données d'équivalences}
+
+\begin{theoreme}
+	Soit $(A,B,P,Q,f,g)$ une donnée d’équivalence. Alors :
+	\begin{itemize}
+		\item[i.] $P$ et $Q$ sont des bimodules inversibles.
+		\item[ii.] $P$ et $Q$ sont fidèlement projectifs à la fois comme $A$-modules et comme $B$-modules.
+		\item[iii.] $f$ et $g$ induisent des isomorphismes de bimodules :
+		\[
+		_AP_B \begin{matrix}
+			\longrightarrow &\textnormal{Hom}_{A}(_BQ_A, A_{A})\\\longrightarrow& \textnormal{Hom}_{B}(_BQ_A, B_{B})
+		\end{matrix} 
+		\]
+		et
+		\[
+		_BQ_A \begin{matrix}
+			\longrightarrow &\textnormal{Hom}_{A}(_AP_B, A_{A})\\ \longrightarrow& \textnormal{Hom}_{B}(_AP_B, B_{B})
+		\end{matrix}
+		\]
+		\item[iv.] Les homomorphismes de $R$-algèbres
+		\[
+		\textnormal{End}_{B}(P_{B}) \longleftarrow A \longrightarrow \textnormal{End}_{B}(_{B}Q)^{\circ}
+		\]
+		et
+		\[
+		\textnormal{End}_{A}(_{A}P)^{\circ} \longleftarrow B \longrightarrow \textnormal{End}_{A}(Q_A)
+		\]
+		induits par les structures de bimodules sont des isomorphismes.
+	\end{itemize}
+\end{theoreme}
+
+
+\begin{proof}
+	Voir le théorème 3.5 de \cite{BA}.
+\end{proof}
+
+
+\subsubsection{Construction de $R$-données de pré-équivalence et obtention de $R$-données d'équivalence}
+
+\begin{theoreme}
+	Considérons $B$ une $R$-algèbre et $P$ un $B$-module à droite. Posons alors
+	\[
+	A = \textnormal{End}_{B}(P), \quad Q = \textnormal{Hom}_{B}(P, B).
+	\]
+	$P$ est un $A$-$B/R$ bimodule, $Q$ est un $B$-$A/R$ bimodule. Considérons les morphismes
+	\begin{eqnarray*}
+		f_{P} : _AP_B \otimes_{B}\ _BQ_A &\longrightarrow &A_{A}\\  p \otimes q &\longmapsto& [p' \mapsto p \cdot q(p')]
+	\end{eqnarray*}
+	et
+	\begin{eqnarray*}
+		g_{P} : _BQ_A \otimes_{A}\ _AP_B &\longrightarrow& B_{B}\\  q \otimes p &\longmapsto& q(p).
+	\end{eqnarray*}
+	Alors :
+	\begin{itemize}
+		\item[i.] La donnée $(A, B, P, Q, f_{P}, g_{P})$ est une donnée de pré-équivalence.
+		\item[ii.] $f_{P}$ est surjective si et seulement si $P$ est un $B$-module de type fini. Auquel cas, $f_{P}$ est un isomorphisme.
+		\item[iii.] $g_{P}$ est surjective si et seulement si $P$ est un générateur de $\mathfrak{Mod}\text{-}B$. Auquel cas, $g_{P}$ est un isomorphisme.
+		\item[iv.] $(A, B, P, Q, f_{P}, g_{P})$ est une donnée d’équivalence si et seulement si $P$ est un $B$-module fidèlement projectif. Auquel cas
+		\[
+		\mathfrak{Mod}\textnormal{-}A \begin{matrix}
+			\xrightarrow{~~~- \otimes_{A} P~~~}\\
+			\xleftarrow[\textnormal{Hom}_{B}(P, -)]{}
+		\end{matrix}     \mathfrak{Mod}\text{-}B
+		\]
+		est une équivalence de catégories.
+	\end{itemize}
+\end{theoreme}
+\begin{proof}
+	Voir la proposition 4.4 de \cite{BA}.
+\end{proof}
+
+
+\subsubsection{Caractérisation d'une donnée d'équivalence}
+\begin{proposition}
+	Soit $(A,B,P,Q,f,g)$ une donnée de pré-équivalence sur $R$ telle que $f$ soit surjective et telle que $P$ soit un $B$-module fidèlement projectif. Alors, $(A,B,P,Q,f,g)$ est une $R$-donnée d’équivalence.
+\end{proposition}
+
+
+\begin{proof}
+	Puisque $f$ est surjective, $A$ est isomorphe à $\textnormal{End}_{B} (P)$ et $Q$ est isomorphe comme bimodule (par $g$) à $\operatorname{Hom}_B(Q,B)$ (1.3.3). De plus, $f$ est un isomorphisme.
+	La donnée de pré-équivalence $(\operatorname{End}_B P, B, P, \operatorname{Hom}_B(P,B), f_P, g_P)$ est une donnée d’équivalence
+	car $P$ est fidèlement projectif (1.3.4 iv.). Mais le diagramme
+	\begin{center}
+		\begin{tikzcd}[row sep=15mm,column sep =15mm]
+			Q \otimes_A P \arrow[r, "\alpha"] \arrow[rd,"g"] & \operatorname{Hom}_B(P,B) \otimes_{\operatorname{End}_B (P)} P \arrow[d, "g_P"]\\
+			& B
+		\end{tikzcd}	
+		%\begin{tikzcd}
+		%	\operatorname{Hom}_B(P,B) \otimes_{\operatorname{End}_B (P)} (P) \arrow[rr,"g_P"]  && B \\
+		%	& Q \otimes_A P \arrow[ur,"g"] \arrow[ul,"\alpha"]& 
+		%\end{tikzcd}
+	\end{center}
+	est commutatif ($\alpha$ est l’isomorphisme $q \otimes p \mapsto [q \cdot -] \otimes p$). Le tenseur
+	décomposable $q \otimes p \in Q \otimes_A P$ est envoyé sur $g_P([q \cdot -] \otimes p) = q \cdot p = g(q \otimes p) \in B$. Puisque $g_P$ est
+	un isomorphisme, l’application $g$ est un isomorphisme. La donnée $(A,B,P,Q,f,g)$ est une donnée
+	d’équivalence.
+\end{proof}
+
+
+
+
+\subsection{Les algèbres de Morita}
+
+Ce paragraphe a pour but de construire un outil simple synthétisant la théorie des $R$-équivalences de catégories de modules (ou la théorie des $R$-données d’équivalence). Cet instrument se matérialise par un couple $(M,e)$ où $M$ est une $R$-algèbre et $e$ un idempotent appartenant à cette algèbre $M$. Nous étudierons les propriétés de cet outil et donnerons quelques exemples d’utilisation.
+
+A une donnée $(A,B,P,Q,f,g)$, associons l’ensemble :
+\[
+\left(
+\begin{array}{cc}
+	A & P \\
+	Q & B \\
+\end{array}
+\right)_{(f, g)} = 
+\left\{
+\left(
+\begin{array}{cc}
+	a & p \\
+	q & b \\
+\end{array}
+\right) \Biggl| a \in A, p \in P, q \in Q, b \in B
+\right\}
+\]
+sur lequel on définit l’addition composante à composante, induite par l’addition des algèbres et modules intervenants. On définit un produit sur cet ensemble, inspiré du produit matriciel :
+
+\[
+\left(
+\begin{array}{cc}
+	a & p \\
+	q & b \\
+\end{array}
+\right)
+\cdot
+\left(
+\begin{array}{cc}
+	a' & p' \\
+	q' & b' \\
+\end{array}
+\right)
+=
+\left(
+\begin{array}{cc}
+	aa' + p \cdot q' & ap' + pb' \\
+	qa' + bq' & q \cdot p' + bb' \\
+\end{array}
+\right)
+\]
+
+\subsubsection{Algèbre associée à une donnée de pré-équivalence}
+\begin{proposition}
+	La donnée $(A,B,P,Q,f,g)$ est une donnée de pré-équivalence si et seulement si l’ensemble 
+	\[
+	\left(
+	\begin{array}{cc}
+		A & P \\
+		Q & B \\
+	\end{array}
+	\right)_{(f, g)}
+	\]
+	muni de l’addition et de la multiplication définies précédemment, est une $R$-algèbre.\\
+	Cette algèbre est appelée \textbf{algèbre de pré-équivalence}.
+\end{proposition}
+
+
+\begin{proof}
+	Les règles d’associativité d’une donnée de pré-équivalence nous garantissent que  
+	\[
+	\left(
+	\begin{array}{cc}
+		A & P \\
+		Q & B \\
+	\end{array}
+	\right)_{(f, g)}
+	\]
+	soit une $R$-algèbre. 
+\end{proof}
+
+Cette description matricielle des données d’équivalences est énoncée en anecdote dans \cite{Ja} et \cite{Ro}.
+
+Nous définissons par morphisme de donnée de pré-équivalence :
+\[
+\omega = (\omega_A, \omega_B, \omega_P, \omega_Q) : (A_1, B_1, P_1, Q_1, f_1, g_1) \to (A_2, B_2, P_2, Q_2, f_2, g_2)
+\]
+où 
+\begin{enumerate}[\quad$\bullet$ ]
+	\item $\omega_A$ est un homomorphisme de $R$-algèbres : $A_1 \to A_2$
+	\item $\omega_B$ est un homomorphisme de $R$-algèbres : $B_1 \to B_2$
+	\item $\omega_P$ est un morphisme de $R$-bimodules : $P_1 \to P_2$ ; en particulier, on a :
+	\[
+	r \omega_P(p) = \omega_P(rp) = \omega_P(pr) = \omega_P(p) r
+	\]
+	\item $\omega_Q$ est un morphisme de $R$-bimodules : $Q_1 \to Q_2$ ; en particulier, on a :
+	\[
+	r \omega_Q(q) = \omega_Q(rq) = \omega_Q(qr) = \omega_Q(q)r\]
+\end{enumerate}
+
+
+Ces quatre flèches doivent satisfaire les relations de compatibilité :
+\[
+\omega_P(apb) = \omega_A(a) \omega_P(p) \omega_B(b) \quad \forall a \in A_1, \forall b \in B_1, \forall p \in P_1
+\]
+
+\[
+\omega_Q(bqa) = \omega_B(b) \omega_Q(q) \omega_A(a) \quad \forall a \in A_1, \forall b \in B_1, \forall q \in Q_1
+\]
+
+\[
+\omega_A(p \cdot_1 q) = \omega_P(p) \cdot_2 \omega_Q(q) \quad \forall p \in P_1, \forall q \in Q_1,
+\]
+
+\[
+\omega_B(q \cdot_1 p) = \omega_Q(q) \cdot_2 \omega_P(p) \quad \forall p \in P_1, \forall q \in Q_1.
+\]
+
+\textemdash{} On note $R$-$\mathfrak{peq}$ la catégorie des données de pré-équivalence sur $R$, munie des morphismes de données de pré-équivalence.
+
+\textemdash{} Nous appelons $R$-algèbre pointée le couple $(A, e)$ où $A$ est une $R$-algèbre et $e$ est un idempotent de $A$. Nous disons que $f : (A, e_A) \to (B, e_B)$ est un morphisme de $R$-algèbres pointées si $f$ est un morphisme de $R$-algèbres $f : A \to B$ tel que $f(e_A) = e_B$. Ceci nous permet de définir la catégorie des $R$-algèbres pointées, notée $R$-$\mathfrak{alg}^*$.
+\eject
+\subsubsection{Un Théorème d’équivalence}
+
+\begin{theoreme}
+	Nous disposons d’une équivalence de catégories :
+	
+	\[
+	R\text{-}\mathfrak{peq} \begin{matrix}
+		\xrightarrow{\quad \mathfrak{M} \quad}\\
+		\xleftarrow[\mathfrak{P}]{\qquad\quad}
+	\end{matrix}  R\text{-}\mathfrak{alg}^*
+	\]
+	où l'on définit le foncteur <<~algèbre pointée~>> $\mathfrak{M}$ :
+	
+	
+	\[ 
+	\mathfrak{M}(A, B,P,Q, f , g) =
+	\left(\begin{pmatrix}
+		A & P \\
+		Q & B
+	\end{pmatrix},
+	\begin{pmatrix}
+		1_A & 0 \\
+		0 & 0
+	\end{pmatrix}\right)
+	\]
+	
+	\[
+	\mathfrak{M}(\omega_A, \omega_B, \omega_P, \omega_Q) =
+	\begin{pmatrix}
+		\omega_A & \omega_P \\
+		\omega_Q & \omega_B
+	\end{pmatrix}
+	\]
+	
+	et le foncteur <<~décomposition de Pierce~>> \( \mathfrak{P} \) :
+	
+	\[
+	\mathfrak{P}(A, e) = (eAe, (1 - e)A(1 - e), eA(1 - e), (1 - e)Ae, u, v)
+	\]
+	
+	\[
+	\mathfrak{P}(f) = (f|_{eAe}, f|_{(1-e)A(1-e)}, f|_{eA(1-e)}, f|_{(1-e)Ae})
+	\]
+	où \( u : eA(1-e) \otimes_{(1-e)A((1-e)} (1-e)Ae \longrightarrow eAe \) \\
+	et \( v : (1-e)Ae \otimes_{eAe} eA(1-e) \longrightarrow (1-e)A(1-e) \)
+	se déduisent du produit dans \( A \).
+\end{theoreme}
+\begin{proof}
+	La démonstration est aisée et ne présente aucune difficulté, est laissée au lecteur.
+\end{proof}
+
+
+
+\subsubsection{Algèbres de Morita}
+
+\begin{definition}
+	On appelle \textbf{algèbre de Morita} une algèbre pointée \( (A,e) \) telle que \( AeA = A(1-e)A = A \).
+\end{definition}
+
+
+
+Ceci nous permet de définir la sous-catégorie \( R\text{-}\mathfrak{Mor} \) de \( R\text{-}\mathfrak{alg}^* \) dont les objets sont les \( R \)-algèbres de Morita et les flèches sont les morphismes d’algèbres pointées.
+
+\( R\text{-}\mathfrak{eq} \) désigne la sous-catégorie de \( R\text{-}\mathfrak{peq} \) dont les objets sont les données d’équivalence, et les flèches les morphismes de données.
+
+Nous avons un théorème d’équivalence :
+
+\subsubsection{Équivalence entre la catégorie des algèbres de Morita et celle des données d’équivalence}
+\begin{theoreme}
+	Nous avons une équivalence de catégories, par restriction aux sous-catégories :
+	
+	\[
+	R\text{-}\mathfrak{eq} \xrightarrow{\mathfrak{M}} R\text{-}\mathfrak{Mor}
+	\]
+	
+	\[
+	R\text{-}\mathfrak{eq} \xleftarrow{\mathfrak{P}} R\text{-}\mathfrak{Mor}
+	\]
+\end{theoreme}
+\begin{proof}
+	Considérons \( (A,e) \) une \( R \)-algèbre de Morita. Nous avons :
+	
+	\[
+	(1-e) Ae \cdot eA(1-e) = (1-e)A(1-e) \quad \text{et} \quad eA(1-e) \cdot (1-e)Ae = eAe.
+	\]
+	
+	Les morphismes produits :
+	
+	\[
+	u : eA(1-e) \otimes_{(1-e)A(1-e)} (1-e)Ae \to eAe \quad \text{et} \quad v : (1-e)Ae \otimes_{eAe} eA(1-e) \to (1-e)A(1-e)
+	\]
+	
+	sont donc surjectifs. Par 1.3.2, les morphismes \( u \) et \( v \) sont des isomorphismes. La donnée de pré-équivalence associée à \( A \) est une donnée d’équivalence.
+	
+	Réciproquement, si \( (A,B,P,Q,f,g) \) est une donnée d’équivalence, nous avons une donnée de pré-équivalence :
+	
+	\[\left(
+	\begin{pmatrix}
+		A & 0 \\
+		0 & 0
+	\end{pmatrix},
+	\begin{pmatrix}
+		A & P \\
+		Q & B
+	\end{pmatrix},
+	\begin{pmatrix}
+		A & P \\
+		0 & 0
+	\end{pmatrix},
+	\begin{pmatrix}
+		A & 0 \\
+		Q & 0
+	\end{pmatrix}, \varphi, \psi\right)
+	\]
+	
+	où \( \varphi \) et \( \psi \) s’obtiennent en s’inspirant du produit matriciel.
+	
+	Posons \( M =
+	\begin{pmatrix}
+		A & P \\
+		Q & B
+	\end{pmatrix} \), et \( e =
+	\begin{pmatrix}
+		1 & 0 \\
+		0 & 0
+	\end{pmatrix} \). La donnée ci-dessus s’écrit \( (eMe, M, eM, Me, \varphi, \psi) \).
+	
+	Clairement, le morphisme \( \varphi : eM \otimes_M Me \to eMe \) est surjectif. Pour montrer que \( (eMe, M, eM, Me, \varphi, \psi) \) est une donnée d’équivalence, il suffit de montrer que \( eM \) est un \( M \)-module à droite fidèlement projectif (1.3.5).
+	
+	Le \( M \)-module à droite \( eM \) est un \( M \)-module projectif de type fini (C’est un idéal à droite de \( M \), engendré par un idempotent). Montrons que ce module est fidèle :
+	
+	considérons 
+	
+	\[
+	\begin{pmatrix}
+		a & p \\
+		q & b
+	\end{pmatrix} \in \text{Ann}(eM).
+	\]
+	
+	On a alors pour tout \( a' \in  A \), pour tout \( p' \in  P \), les identités suivantes :
+	
+	\[
+	a'a + p'\cdot q = 0 ;
+	\]	
+	\[
+	a'p + p'b = 0.
+	\]
+	
+	Si \( a' = 1 \) et \( p' = 0 \), on constate que \( a = 0 \) et \( p = 0 \). On a \( p'b = 0 \) pour tout \( p' \in P \). Donc \( b \) est un élément de \( \text{Ann}(P_B) \). Mais \( P \) est un \( B \)-module fidèlement projectif  (1.3.3) on a obtient \( b = 0 \). Finalement, il reste \( p'\cdot q = 0 \) pour tout \( p' \in P \). L’isomorphisme de bimodules induit par \( f \):
+	
+	\[
+	_BQ_A \to \text{Hom}_B(_AP_B, _BB) \quad (\text{théorème 1.3.3})
+	\]
+	
+	implique que \( q = 0 \). Le module \( eM \) est un \( M \)-module fidèlement projectif.\\
+	La donnée \( (eMe, M, eM, Me, \varphi, \psi) \) est une donnée d’équivalence. La surjectivité de \( \psi \) implique que \( MeM = M \).
+	
+	Si l’on applique ce raisonnement à \( (B, A, Q, P, g, f) \), on obtient \( M(1-e)M = M \).
+\end{proof}
+
+
+
+\subsection{Morita-équivalence et algèbres de Morita}
+
+Dans ce qui suit, \( R \) désigne un anneau commutatif et \( (M, e) \) une \( R \)-algèbre de Morita.
+
+\subsubsection{$R$-Algèbre de Morita et $R$-équivalence de catégorie}
+\begin{theoreme}
+	Les foncteurs	
+	\begin{itemize}
+		\item[•] $\mathfrak{Mod}\text{-}M \xrightarrow{~~~-\otimes_M M_e~~~} \mathfrak{Mod}\text{-}eMe$
+		\vskip 1mm
+		\item[•] $\mathfrak{Mod}\text{-}eMe \xrightarrow{-\otimes_{eMe} eM(1-e)} \mathfrak{Mod}\text{-}(1-e)M(1-e)$
+	\end{itemize}	
+	définissent deux équivalences de catégories.
+\end{theoreme}
+
+\begin{proof}
+	Nous allons montrer \emph{i}. L'assertion \emph{ii}. se démontre de façon sensiblement équivalente. Notons $S$ le foncteur $-\otimes_{M} M_e$ et $T$ le foncteur $-\otimes_{eMe} eM$. Construisons l'isomorphisme de foncteurs $S \circ T \to \text{Id}_{\mathfrak{Mod}\text{-}eMe}$. Soient $P$ un $eMe$-module à droite et $\alpha$ le morphisme :
+	
+	\[
+	S \circ T (P) = (P \otimes_{eMe} eM) \otimes_{M} M_e \to P, \quad (p \otimes em) \otimes m' \mapsto p \cdot [emm'e]
+	\]
+	
+	dont la réciproque $\beta$ est :
+	
+	\[
+	P \to S \circ T(P) = (P \otimes_{eMe} eM) \otimes_{M} M_e, \quad p \mapsto (p \otimes e) \otimes e
+	\]
+	
+	Établissons un isomorphisme de foncteurs $T \circ S \to \text{Id}_{\mathfrak{Mod}\text{-}M}$. Considérons un $M$-module $P$ et le morphisme :
+	
+	\[
+	T \circ S (P) = (P \otimes_{M} M_e) \otimes_{eMe} eM \to P, \quad (p \otimes me) \otimes em' \mapsto p \cdot [mem']
+	\]
+	
+	Puisque $MeM = M$, l'unité de $M$ peut s'écrire 
+	
+	\[
+	1_M = \sum_{i} m_i e m'_i
+	\]
+	
+	La réciproque de la flèche précédente est donnée par :
+	
+	\[
+	P \to T \circ S(P) = (P \otimes_{M} M_e) \otimes_{eMe} eM, \quad p \mapsto \sum_{i} (p \otimes m_i e) \otimes e m'_i
+	\]
+\end{proof}
+
+\textbf{Remarque} : Si l'on observe la démonstration de \emph{i}, on constate que $M$ est Morita-équivalente à $eMe$ dès que $MeM = M$.
+
+\subsubsection*{Théorème de description de la Morita-équivalence par les algèbres de Morita}
+\begin{theoreme}
+	Soient $A, B$ deux $R$-algèbres, $(M,e)$ une $R$-algèbre de Morita, $\varphi$ et $\psi$ deux isomorphismes de $R$-algèbres :
+	
+	\[
+	\varphi : A \simeq eMe, \quad \psi : B \simeq (1-e)M(1-e)
+	\]
+	
+	Alors, les catégories $\mathfrak{Mod}\text{-}A$ et $\mathfrak{Mod}\text{-}B$ sont $R$-équivalentes. Réciproquement, se donner une équivalence de catégorie $\mathfrak{Mod}\text{-}A \to \mathfrak{Mod}\text{-}B$ revient à se donner une algèbre de Morita $(M,e)$ et deux isomorphismes d'algèbres 
+	
+	\[
+	\varphi : A \simeq eMe, \quad \psi : B \simeq (1-e)M(1-e)
+	\]
+\end{theoreme}
+
+\begin{proof}
+	Les isomorphismes $\varphi$ et $\psi$ induisent les deux $R$-équivalences de catégories suivantes
+	
+	\[
+	\mathfrak{Mod}\text{-}A \xrightarrow{\varphi^*} \mathfrak{Mod}\text{-}eMe \quad \text{et} \quad \mathfrak{Mod}\text{-}B \xrightarrow{\psi^*} \mathfrak{Mod}\text{-}(1-e)M(1-e)
+	\]
+	
+	Mais les catégories $\mathfrak{Mod}\text{-}eMe$ et $\mathfrak{Mod}\text{-}(1-e)M(1-e)$ sont $R$-équivalentes par 1.5.1. Nous obtenons finalement une $R$-équivalence entre $\mathfrak{Mod}\text{-}A$ et $\mathfrak{Mod}\text{-}B$.
+	
+	Réciproquement, si l'on se donne une $R$-équivalence entre $\mathfrak{Mod}\text{-}A$ et $\mathfrak{Mod}\text{-}B$, on peut associer à cette équivalence une $R$-donnée d'équivalence $(A,B,P,Q,f,g)$ (1.3.1). L'algèbre de Morita
+	$(M,e) = \left(\begin{pmatrix} A & P \\ Q & B \end{pmatrix}, \quad \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}\right)$
+	et les morphismes $\varphi : A \to \begin{pmatrix} A & 0 \\ 0 & 0 \end{pmatrix}$ et $\psi : B \to \begin{pmatrix} 0 & 0 \\ 0 & B \end{pmatrix}$ satisfont le théorème.
+\end{proof}
+
+
+\section{Relation entre les centres de deux algèbres Morita-équivalentes}
+
+\subsection{Le centre d'une algèbre de Morita}
+\begin{proposition}
+	Soit $(M,e)$ une algèbre de Morita. Alors le centre de $M$ est isomorphe au centre de $eMe$.
+\end{proposition}
+
+\begin{proof}
+	Considérons le morphisme :
+	
+	\[
+	f : Z(M) \to Z(eMe), \quad m \mapsto eme = em
+	\]
+	
+	Par définition, nous avons $MeM = M$. Il existe une décomposition de l'unité de $M$
+	
+	\[
+	1_M = \sum_{i=1}^n m_i e \mu_i, \quad m_i \in M, \, \mu_i \in M.
+	\]
+	
+	Considérons la flèche :
+	\[\sys{g:Z(eMe)&\longrightarrow&M\\
+		exe&\longmapsto&\DS\bar{x}=\sum_{i=1}^{n}m_iexe\mu_i}\]
+	Montrons que l’image de $g$ est contenue dans le centre de $M$. En effet, considérons un élément $y$ de $M$, cet élément admet la décomposition
+	$\DS y = y \cdot 1_M = \sum_{i=1}^n y m_i e \mu_i. $
+	Ainsi, on obtient :
+	\begin{eqnarray*}
+		\bar{x} y &=& \sum_{i,j} m_i e x \underbrace{e \mu_i y m_j e}_{\in eMe}\mu_i \in eMe \\
+		&=& \sum_{i,j} m_i \underbrace{e \mu_i y m_j e}_{\in eMe} x e \in eMe \\
+		&=& 1_M y \bar{x} \\
+		&=& y \bar{x} \hskip 5cm\textnormal{\qquad(2.1.1)} 
+	\end{eqnarray*}
+	
+	
+	On vérifie aisément que ces deux morphismes sont réciproques.
+\end{proof}
+
+
+
+Notons $A = eMe$, $B = (1-e)M(1-e)$, $P = eM(1-e)$, $Q = (1-e)Me$. Ainsi $M$ est canoniquement isomorphe à l’algèbre
+$\begin{pmatrix}
+	A & P \\
+	Q & B
+\end{pmatrix}$.
+Soit $a$ un élément du centre de $A$. Alors $b = g(a)(1-e)$ est un élément du centre de $B$. La correspondance
+\[\sys{\Phi : Z(A) &\longrightarrow& Z(B) \\
+	a &\longmapsto& g(a)(1-e)}\]
+est, par la démonstration précédente, un isomorphisme de $R$-algèbres. Il vérifie :
+\begin{itemize}
+	\item pour tout $a$ élément de $A$,
+	\item pour tout $p$ élément de $P$,
+	\item pour tout $q$ élément de $Q$ :
+\end{itemize}
+\[ a \cdot p = p \cdot \Phi(a) \]
+\[ q \cdot a = \Phi(a) \cdot q \]
+
+En effet, $a \cdot p = e g(a) \cdot p (1-e) = e p g(a)(1-e) = p g(a)(1-e) = p \Phi(a)$ car $e g(a) = a$ et $g(a) \in Z(M)$. On peut montrer de même que $q \cdot a = \Phi(a) \cdot q$. Nous pouvons énoncer :
+
+\subsection{L’isomorphisme <<~canonique~>>}
+\begin{theoreme}
+	Soit $(A, B, P, Q, f, g)$ une $R$-donnée d’équivalence (ou bien soit
+	$\begin{pmatrix}
+		A & P \\
+		Q & B
+	\end{pmatrix}$
+	une $R$-algèbre de Morita associée à une équivalence). Alors, il existe un \textbf{unique isomorphisme} de $R$-algèbres, $\Phi$, de $Z(A)$ vers $Z(B)$ tel que l’on ait pour tout $a$ dans $Z(A)$, pour tout $p$ dans $P$ et tout $q$ dans $Q$ :
+	\[\begin{matrix}
+		a \cdot p &=& p \cdot \Phi(a)&\\
+		q \cdot a &=& \Phi(a) \cdot q.& \text{\qquad(2.2.1)}
+	\end{matrix}  \]
+	Si $\Psi$ est un homomorphisme de $R$-algèbre de $Z(A)$ vers $Z(B)$ satisfaisant (2.2.1) à la place de $\Phi$, alors $\Psi$ est un isomorphisme coïncidant avec $\Phi$.\\
+	Tout élément du centre de
+	$ \begin{pmatrix}
+		A & P \\
+		Q & B
+	\end{pmatrix} $
+	peut se représenter par la matrice
+	$\begin{pmatrix}
+		a & 0 \\
+		0 & \Phi(a)
+	\end{pmatrix}$,
+	lorsque $a$ décrit $A$. L’isomorphisme $\Phi$ est appelé \textbf{isomorphisme canonique}.
+\end{theoreme}
+\begin{proof}
+	Nous avons construit précédemment un isomorphisme $\Phi$ satisfaisant ce théorème. Soit $\Psi$ un homomorphisme satisfaisant les mêmes axiomes que $\Phi$ (2.2.1). On a alors :
+	\[ a \cdot p = p \cdot \Phi(a) = p \cdot \Psi(a) = p \cdot (\Phi \circ \Phi^{-1} \circ \Psi)(a) = (\Phi^{-1} \circ \Psi)(a) \cdot p \]
+	pour tout élément $a$ du centre $A$ et pour tout élément $p$ de $P$. On a $a - \Phi^{-1} \circ \Psi(a) \in \text{Ann}_A(P)$. Mais puisque $P$ est fidèle comme $A$-module à gauche (1.3.3), on obtient :
+	\[ a - \Phi^{-1} \circ \Psi(a) = 0 \quad \forall a \in Z(A) \Rightarrow \Phi(a) = \Psi(a) \quad \forall a \in Z(A). \]
+	Quant à la dernière assertion, elle découle de l’unicité de l’isomorphisme.
+\end{proof}
+
+
+
+
+\subsection{La Morita-équivalence des algèbres commutatives}
+\begin{corollaire}
+	Soient $A$ et $B$ deux $R$-algèbres commutatives. Les assertions suivantes sont équivalentes :
+	\begin{enumerate}
+		\item $A$ et $B$ sont $R$-isomorphes ;
+		\item $A$ et $B$ sont $R$-Morita-équivalentes.
+	\end{enumerate}
+\end{corollaire}
+\begin{proof}
+	Si $A$ et $B$ sont $R$-isomorphes, elles sont évidemment $R$-Morita-équivalentes. Si $(A, B, P, Q, f, g)$ est une $R$-donnée d’équivalence, et si $\Phi$ est l’isomorphisme canonique associé à
+	$ \begin{pmatrix}
+		A & P \\
+		Q & B
+	\end{pmatrix}$,
+	alors $\Phi$ est un isomorphisme de $R$-algèbres entre $A$ et $B$ car $A = Z(A)$ et $B = Z(B)$.
+\end{proof}
+
+
+
+\subsection{Propriétés de La Morita-équivalence. Changement de base.}
+
+\subsubsection{La $R$-Morita-équivalence et Morita-équivalence relativement au centre}
+\begin{theoreme}
+	Soient $A$ et $B$ deux $R$-algèbres. Les assertions suivantes sont équivalentes :
+	\begin{enumerate}[\quad i. ]
+		\item $A$ et $B$ sont $R$-Morita-équivalentes ;
+		\item Il existe un $R$-isomorphisme $\Phi$ de $Z(A)$ vers $Z(B)$ tel que les $Z(A)$-algèbres $A$ et $\Phi^*B$ soient $Z(A)$-Morita-équivalentes où $\Phi^*B$ est la $Z(A)$-algèbre définie avec la nouvelle action $\alpha \centerdot b := \Phi(\alpha) \cdot b$, $\alpha \in Z(A)$, $b \in B$.
+	\end{enumerate}
+\end{theoreme}
+
+\begin{proof}
+	Il est assez évident que l'assertion ii. implique l'assertion i. car la $Z(A)$-équivalence implique la $R$-Morita-équivalence, et que les deux $R$-algèbres $B$ et $\Phi^*B$ sont $R$-isomorphes, donc $R$-Morita-équivalentes.\\
+	Démontrons la réciproque. Pour cela, considérons une algèbre de Morita 
+	$M = \begin{pmatrix} A & P \\ Q & B \end{pmatrix}$
+	et $\Phi$ son isomorphisme canonique associé. Les relations (2.2.1) de $\Phi$ permettent de munir $P$ (respectivement $Q$) d'une structure de $A$-$\Phi^*B/Z(A)$ bimodule, noté $P_\Phi$ (respectivement de $\Phi^*B$-$A/Z(A)$ bimodule, noté $_\Phi Q$). Ainsi l'algèbre 
+	$\begin{pmatrix} A & P_\Phi \\ {}_\Phi Q & \Phi^*B \end{pmatrix}$
+	est une $Z(A)$-algèbre qui, couplée avec l'idempotent 
+	$\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$
+	matérialise la $Z(A)$-Morita-équivalence entre $A$ et $\Phi^*B$. 
+\end{proof}
+\subsection{Morita-équivalence et changement de base}
+\begin{theoreme}
+	Soit $S$ une $R$-algèbre commutative, $A$ et $B$ deux $R$-algèbres Morita-équivalentes. Alors les $S$-algèbres $S \otimes A$ et $S \otimes B$ sont $S$-Morita-équivalentes.
+\end{theoreme}
+\begin{proof}
+	Si $(M,e)$ est une $R$-algèbre de Morita matérialisant l'équivalence entre $A$ et $B$, alors $(S \otimes M, S \otimes e)$ est une algèbre de Morita matérialisant la $S$-Morita-équivalence entre $S \otimes A$ et $S \otimes B$. 
+\end{proof}
+
+\section[Morita-équivalence et produits cartésien et tensoriel]{Propriétés de la Morita-équivalence relativement au produit cartésien et au produit tensoriel des algèbres}
+
+\subsection{Passage au produit cartésien}
+\begin{proposition}
+	Soient $S$ et $T$ deux anneaux commutatifs unitaires et considérant $A$ et $B$ deux $S$-algèbres, $C$ et $D$ deux $T$-algèbres et regardant $A \times C$, $B \times D$ comme deux $S \times T$-algèbres, notant par $\Morita{R}$ la $R$-Morita-équivalence ; les assertions suivantes sont équivalentes :
+	
+	\begin{itemize}
+		\item[i.] $A \Morita{S} B$ et $C \Morita{T} D$ ;
+		\item[ii.] $A \times C \Morita{S\times T} B \times D$.
+	\end{itemize}
+\end{proposition}
+
+
+\begin{proof}
+	Si $(M, e)$ est une $S$-algèbre de Morita matérialisant l'équivalence entre $A$ et $B$ et si $(M', e')$ est une $T$-algèbre de Morita matérialisant l'équivalence entre $C$ et $D$, on peut constater que $(M \times M', (e, e'))$ est une $S \times T$ algèbre de Morita matérialisant l'équivalence entre $A \times C$ et $B \times D$. Réciproquement, si $(M, e)$ est une $S \times T$-algèbre de Morita matérialisant l'équivalence entre $A \times C$ et $B \times D$, alors $(S \otimes_{S \times T} M, 1 \otimes e)$ et $(T \otimes_{S \times T} M, 1 \otimes e)$ matérialisent respectivement une $S$-équivalence entre $A$ et $B$, une $T$-équivalence entre $C$ et $D$ (2.4.2).	
+\end{proof}
+
+\subsection{Morita-équivalence et produit cartésien}
+\begin{corollaire}
+	Soient $A, B, C, D$ quatre $R$-algèbres. Supposons que $A \Morita{R} C$ et $B \Morita{R} D$.\\ Alors $A \times B \Morita{R} C \times D$.
+\end{corollaire}
+
+
+\begin{proof}
+	Par la proposition précédente, on voit que $A \times B$ et $C \times D$ sont Morita-équivalentes sur $R \times R$.\\
+	Regardant $R \times R$ comme une $R$-algèbre, nous obtenons $A \times B \Morita{R} C \times D$.
+\end{proof}
+
+
+\subsection{Morita-équivalence et produit tensoriel}
+\begin{proposition}
+	Soient $A, B, C, D$ quatre $R$-algèbres. Supposons que $A \Morita{R} C$ et $B \Morita{R} D$.\\ Alors $A \otimes B \Morita{R} C \otimes D$.
+\end{proposition}
+\begin{proof}
+	Si $(A, C, P, Q, f, g)$ est une donnée d'équivalence associée à la première équivalence et si $(B, D, U, V, s, t)$ est une donnée d'équivalence associée à la seconde, alors, la donnée $(A \otimes B, C \otimes D, P \otimes U, Q \otimes V, f \otimes s, g \otimes t)$ est une donnée d'équivalence associée à l'équivalence à établir.
+\end{proof}
+
+
+\subsection{ Théorème de simplification de la Morita-équivalence pour le produit cartésien}
+\begin{theoreme}
+	Soit $R$ un anneau commutatif unitaire et soient $A, B$ et $C$ trois $R$-algèbres telles que leurs centres soient projectifs de type fini comme $R$-modules. Si $A$, $B$ et $C$ vérifient l'identité 
+	$A \times B \Morita{R} A \times C$,
+	alors 
+	$B \Morita{R} C$.
+\end{theoreme}
+
+\begin{proof}
+	La démonstration va se faire par récurrence modulo l’hypothèse donnée au niveau $n$ :
+	
+	\emph{<<~Pour tout anneau commutatif unitaire $R$ et toute $R$-algèbre $A$ dont le centre projectif de type fini de rang inférieur ou égal à $n$ et pour toutes $R$-algèbres à centres projectifs de type fini $B$ et $C$ telles que 
+		$ A \times B \Morita{R} A \times C, $
+		alors 
+		$ B \Morita{R} C. $~>>}
+	
+	Cette hypothèse de récurrence est trivialement vraie pour $n = 0$, car, sous cette condition, $A = 0$ et il n’y a rien à démontrer.
+	
+	Supposons que l’hypothèse ci-dessus soit vraie au rang $n-1$ et montrons qu’alors, cette hypothèse est vérifiée au rang $n$.
+	
+	Lorsqu’on se donne une $R$-équivalence de Morita (E)
+	$ A \times B \Morita{R} A \times C $
+	(où le rang de $Z(A)$ est inférieur ou égal à $n$), cette équivalence induit un isomorphisme <<~canonique~>> sur les centres des deux algèbres de part et d’autre, qui envoie l’idempotent central $(1_A ,0_B) \in A \times B$ sur un idempotent central $(\alpha, \beta) \in A \times C$, $\alpha^2 = \alpha$, $\beta^2 = \beta$.
+	
+	\begin{enumerate}[\quad\lefthand]
+		\item Si $\alpha = 1$ ; on a par passage au quotient et en utilisant la proposition 3.1
+		\[ B \Morita{R} \quotient{A}{\alpha A} \times \quotient{C}{\beta C}. \]
+		Mais $\quotient{A}{\alpha A} = 0$, d’où
+		\[ B \Morita{R} \quotient{C}{\beta C} \quad (3.3.1). \]
+		De l’isomorphisme des centres, on a la succession d’égalités :
+		$ [Z(A) \times Z(B) : R] = [Z(A) : R] + [Z(B) : R] = [Z(A) \times Z(C) : R] = [Z(A) : R] + [Z(C) : R] $
+		\[
+		\Rightarrow [Z(B) : R] = [Z(C) : R].
+		\]
+		Mais la Morita-équivalence $(3.3.1)$ induit un isomorphisme entre $Z(B)$ et
+		$Z\left(\quotient{C}{\beta C}\right) = Z\left(\quotient{C}{\beta Z(C)}\right)$.
+		En combinant ce résultat avec l’égalité précédente, nous obtenons l’égalité
+		$
+		[Z(C) : R] = \left[Z(\quotient{C}{\beta Z(C)}) : R\right],
+		$
+		ce qui n’est possible que lorsque $\beta = 0$. $(3.3.1)$ devient donc
+		$
+		B \Morita{R} C.
+		$
+		\item Si $\alpha \neq 1$, comme précédemment on dispose des Morita-équivalences :
+		\[
+		B \Morita{R} \quotient{A}{\alpha A} \times \quotient{C}{\beta C} \quad (3.3.2)
+		\]
+		et
+		\[
+		A \Morita{R} \quotient{A}{(1-\alpha) A} \times \quotient{C}{(1-\beta) C}  \quad (3.3.3).
+		\]
+		En utilisant le fait que $A$ et $\quotient{A}{\alpha A} \times \quotient{A}{(1-\alpha) A}$ sont $R$-isomorphes, on obtient la Morita-équivalence
+		\[
+		\quotient{A}{(1-\alpha) A} \times \quotient{A}{\alpha A} \Morita{R} \quotient{A}{(1-\alpha) A} \times \quotient{C}{(1-\beta) C}  \quad (3.3.4).
+		\]
+		Considérons la décomposition $R = R_0 \times R_1$ où
+		\[
+		\operatorname{Spec}(R_0) = \{ p \in \operatorname{Spec}(R) \; | \; \operatorname{rang}_p \left(k(p) \otimes \quotient{Z(A)}{(1-\alpha) Z(A)}\right) < n \}, \; R_0 = eR,
+		\]
+		et
+		\[
+		\operatorname{Spec}(R_1) = \{ p \in \operatorname{Spec}(R) \; | \; \operatorname{rang}_p \left(k(p) \otimes \quotient{Z(A)}{(1-\alpha) Z(A)}\right) = n \}, \; R_1 = (1 - e)R.
+		\]
+		($e$ est un idempotent de $R$)
+		Cette décomposition entraîne les décompositions :
+		\[
+		A = A_0 \times A_1, \; B = B_0 \times B_1, \; C = C_0 \times C_1.
+		\]
+		\begin{enumerate}[\quad$\bullet$]
+			\item Sur $R_0$ : les deux équivalences $(3.3.2)$ et $(3.3.4)$ induisent sur $R_0$ la Morita-équivalence :
+			\[
+			\left(\quotient{A}{\alpha A}\right)_0 \times \left(\quotient{A}{(1-\alpha) A}\right)_0 = A_0 \Morita{R_0} \left(\quotient{A}{(1-\alpha) A}\right)_0 \times \left(\quotient{C}{(1-\beta) C} \right)_0,
+			\]
+			\[
+			B_0 \Morita{R_0} \left(\quotient{A}{\alpha A}\right)_0 \times \left(\quotient{C}{\beta C}\right)_0.
+			\]
+			L'application de l'hypothèse de récurrence sur $R_0$ donne, pour la première Morita-équivalence
+			\[
+			\left(\quotient{A}{\alpha A}\right)_0 \Morita{R_0} \left(\quotient{C}{(1-\beta) C} \right)_0.
+			\]
+			En combinant cette dernière avec la seconde équivalence ci-dessus, on obtient l'équivalence
+			\[
+			B_0 \Morita{R_0} C_0 \quad (3.3.5).
+			\]
+			\item Sur $R_1$ : $Z(A)_1$ et $\left(\quotient{Z(A)}{(1-\alpha) Z(A)}\right)_1 = \quotient{Z(A)_1}{(1 - \alpha) Z(A)_1} $ ont même rang, ces algèbres sont égales, donc, $(1 - \alpha) 1_{R_1} = 0$. On est ramené au cas <<~$\alpha = 1$~>> ci-dessus. On en déduit la décomposition
+			$
+			B_1 \Morita{R_1} C_1 \quad (3.3.6).
+			$
+		\end{enumerate}
+		Les deux équivalences $(3.3.5)$ et $(3.3.6)$, donnent après recombinaison
+		$
+		B \Morita{R} C.
+		$
+	\end{enumerate}
+	
+	On en déduit la validité de l’hypothèse au rang $n$ ; cette dernière est donc vraie sur $\mathbb{N}$. 
+\end{proof}
+
+
+
+\subsection{Simplification pour les algèbres séparables projectives}
+\begin{corollaire}
+	Soit $R$ un anneau commutatif unitaire et soient $A$, $B$ et $C$ trois $R$-algèbres séparables projectives. Si $A$, $B$ et $C$ vérifient l’identité
+	$
+	A \times B \Morita{R} A \times C,
+	$
+	alors
+	$
+	B \Morita{R} C.
+	$
+\end{corollaire}
+\begin{proof}
+	Ceci provient essentiellement du fait que le centre d’une algèbre séparable projective est un $R$-module projectif de type fini.
+\end{proof}
+
+\subsection{Simplification pour les algèbres étales finies}
+\begin{corollaire}
+	Soient $A$, $B$ et $C$ trois algèbres étales finies sur un anneau commutatif unitaire $R$ telles qu'il existe un isomorphisme de $R$-algèbres $A \times B \cong A \times C$. Alors les algèbres $B$ et $C$ sont $R$-isomorphes.
+\end{corollaire}
+
+
+\begin{proof}
+	Ceci provient simplement du fait que deux algèbres commutatives Morita-équivalentes sont isomorphes et réciproquement.
+\end{proof}
+
+\subsection*{Morita-équivalence et idempotent central}
+\begin{proposition}
+	Soit $R$ un anneau commutatif unitaire et soient $E$ et $F$ deux $R$-algèbres $R$-Morita-équivalentes. Se donnant $e \in E$ un idempotent central, il existe un idempotent central $f \in F$ tel que l'on ait 
+	$ \quotient{E}{eE} \Morita{R} \quotient{F}{fF}$ et $\quad \quotient{E}{(1-e)E} \Morita{R} \quotient{F}{(1-f)F}$.
+\end{proposition}
+
+
+\begin{proof}
+	Si $E$ et $F$ sont $R$-Morita-équivalentes, une donnée d'équivalence $(E,F,P,Q,u,v)$ induit l'isomorphisme <<~canonique~>> de $R$-algèbres $\Phi : Z(E) \cong Z(F)$ (cf. 2.1). On utilise 2.4.1 : les algèbres $E$ et $\Phi^*F$ sont $Z(E)$-Morita-équivalentes. Soit l'idempotent $f = \Phi(e)$. Par 2.4.2, $\quotient{E}{eE}$ et $\quotient{\Phi^*(F)}{e\Phi^*(F)}$ sont $\quotient{Z(E)}{eZ(E)}$-Morita-équivalentes. Finalement, les algèbres $\quotient{E}{eE}$ et $\quotient{F}{fF}$ sont $R$-Morita-équivalentes. On a un même résultat pour $1-e$.
+\end{proof}
+
+\subsection{Transport de la séparable-projectivité}
+\begin{proposition}
+	Soit $A$ une $R$-algèbre séparable projective. Soit $B$ une $R$-algèbre $R$-Morita-équivalente à $A$. Alors $B$ est une $R$-algèbre séparable projective.
+\end{proposition}
+
+
+\begin{proof}
+	Puisque $A$ et $B$ sont Morita-équivalentes, leurs centres sont isomorphes. Il existe $\Phi \in \text{Isom}_R(Z(A),Z(B))$ tel que $A$ et $\Phi^*(B)$ soient deux $Z(A)$-algèbres d'Azumaya Morita-équivalentes. Le choix d'une donnée d'équivalence permet d'affirmer qu'il existe un module $P$ fidèlement projectif tel que $\Phi^*B$ soit $Z(A)$-isomorphe à $\text{End}_A P$. Puisque $A$ est d'Azumaya, il en est de même pour $\text{End}_A (P)$. L'algèbre $B$ est séparable projective sur son centre, elle est séparable car son centre est étale fini, car isomorphe à celui de $A$.
+\end{proof}
