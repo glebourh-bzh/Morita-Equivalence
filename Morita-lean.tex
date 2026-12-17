@@ -1,0 +1,629 @@
+% Morita-lean.tex — Lemmes, théorèmes et preuves formalisés en Lean 4 / Mathlib.
+% Document autonome, compilable avec pdflatex/xelatex/lualatex.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathrsfs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+
+%--- Environnements théorèmes ---
+\theoremstyle{definition}
+\newtheorem{definition}{Définition}
+\newtheorem{exemple}[definition]{Exemple}
+\theoremstyle{plain}
+\newtheorem{theoreme}{Théorème}
+\newtheorem{lemme}[theoreme]{Lemme}
+\newtheorem{proposition}[theoreme]{Proposition}
+\newtheorem{corollaire}[theoreme]{Corollaire}
+\theoremstyle{remark}
+\newtheorem*{remarque}{Remarque}
+
+%--- Notations ---
+\newcommand{\Mod}{\mathfrak{Mod}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+% Morita-équivalence : A \Morita{R} B   (notation Lean : A ⊩[R] B)
+\newcommand{\Morita}[1]{\,\overset{#1}{\sim}\,}
+% Macro de référence : nom du résultat Lean, puis fichier source.
+\newcommand{\lf}[1]{\quad{\scriptsize\textsf{[Lean : \texttt{#1}]}}}
+% Symboles : \Mat = algèbre de Morita (MoritaAlg) ; \IsFull = prédicat « e est plein »
+\newcommand{\Mat}{\mathcal{M}}
+\newcommand{\IsFull}{\operatorname{IsFull}}
+
+\title{\bfseries La Morita-équivalence formalisée en Lean\\
+\large Lemmes, théorèmes et preuves formalisés (Lean 4 / Mathlib)}
+\author{D'après \texttt{Morita.tex} — projet \texttt{Morita-équivalence}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}\small
+Ce document réunit les énoncés et les preuves des résultats \textbf{formalisés en Lean 4 / Mathlib}
+dans le projet \texttt{Morita-équivalence}, suivant la structure de \texttt{Morita.tex}.
+Chaque résultat porte entre crochets le nom Lean correspondant. Les résultats non formalisés
+sont signalés comme tels. Le théorème \ref{thm:centre} en est la version
+« anneau-coin » pour une algèbre de Morita pointée.
+\end{abstract}
+
+\section*{Conventions}
+Dans tout ce qui suit, $R$ est un anneau commutatif unitaire. Si $A$ est un anneau et $e$ un
+idempotent de $A$ ($e^2=e$), le produit de $A$ restreint à $eAe$ en fait un anneau dont l'unité
+est $e$ (l'\emph{anneau-coin} $eAe$). On note $\Mod\text{-}A$ la catégorie des $A$-modules à gauche.
+Pour $A$, $B$ deux $R$-algèbres, un $A$-$B$-bimodule est un module à gauche sur $A\otimes_R B^{\circ}$.
+
+\section{R-foncteurs et R-équivalences de catégories}
+
+\subsection{R-foncteurs}
+
+\begin{definition}[R-foncteur]\lf{IsRFoncteur, RFoncteur.lean}
+Soient $A$ et $B$ deux $R$-algèbres et $F:\Mod\text{-}A\to\Mod\text{-}B$ un foncteur. On dit que $F$
+est un \textbf{R-foncteur} si, pour tous $A$-modules $X,Y$, l'application
+$\Hom_A(X,Y)\to\Hom_B(F(X),F(Y))$ induite par $F$ est $R$-linéaire.
+\end{definition}
+
+\begin{proposition}[stabilité]\lf{isRFoncteur\_id, isRFoncteur\_comp, RFoncteur.lean}
+Le foncteur identité de $\Mod\text{-}A$ est un R-foncteur, et le composé de deux R-foncteurs
+est un R-foncteur.
+\end{proposition}
+\begin{proof}
+La R-linéarité s'écrit $F(r\cdot\varphi)=r\cdot F(\varphi)$ pour les morphismes $\varphi$.
+Pour le composé $G\circ F$, on a $(G\circ F)(r\varphi)=G(r\,F\varphi)=r\,G(F\varphi)$ ;
+c'est la composition de deux applications $R$-linéaires. L'identité est trivialement R-linéaire.
+\end{proof}
+
+\begin{proposition}[caractérisation]\lf{isRFoncteur\_iff\_map\_id, RFoncteur.lean}
+Un foncteur $F:\Mod\text{-}A\to\Mod\text{-}B$ est un R-foncteur si et seulement si
+$F(r\cdot\mathrm{id}_X)=r\cdot\mathrm{id}_{F(X)}$ pour tout objet $X$ et tout $r\in R$.
+\end{proposition}
+\begin{proof}
+Les ensembles $\Hom_A(X,Y)$ et $\Hom_B(FX,FY)$ sont munis de leur structure de $R$-module
+pointer-par-point. Un morphisme de $R$-modules entre les deux est déterminé par sa compatibilité
+avec la multiplication par $r$ ; la condition $F(r\varphi)=rF(\varphi)$ pour tout $\varphi$ est donc
+équivalente à celle-ci.
+\end{proof}
+
+\subsection{R-équivalences et Morita-équivalence}
+
+\begin{definition}[R-Morita-équivalence]\lf{IsMoritaEquivalent, Basic.lean / RFoncteur.lean}
+Deux $R$-algèbres $A$ et $B$ sont \textbf{$R$-Morita-équivalentes}, notée $A\Morita{R}B$, si les
+catégories $\Mod\text{-}A$ et $\Mod\text{-}B$ sont $R$-équivalentes, c'est-à-dire s'il existe un
+R-foncteur qui est une équivalence de catégories.
+\end{definition}
+
+\begin{proposition}[pont]\lf{morita\_iff\_exists\_REquivalence, RFoncteur.lean}
+$A\Morita{R}B$ si et seulement s'il existe une équivalence de catégories
+$e:\Mod\text{-}A\to\Mod\text{-}B$ dont le foncteur sous-jacent est un R-foncteur.
+\end{proposition}
+\begin{proof}
+Par définition, $A\Morita{R}B$ signifie l'existence d'une $R$-équivalence, c'est-à-dire d'une
+équivalence de catégories dont le foncteur est $R$-linéaire. Dans les deux sens, on transporte
+l'équivalence $e$ et sa $R$-linéarité.
+\end{proof}
+
+\begin{proposition}[relation d'équivalence]\lf{morita\_refl, morita\_symm, morita\_trans, morita\_symm', Basic.lean}
+La relation $\Morita{R}$ est réflexive, symétrique et transitive.
+\end{proposition}
+\begin{proof}
+\emph{Réflexivité} : le foncteur identité est une $R$-équivalence. \emph{Symétrie} : l'inverse
+d'une $R$-équivalence est une $R$-équivalence (la $R$-linéarité se transporte par équivalence).
+\emph{Transitivité} : le composé de deux $R$-équivalences est une $R$-équivalence.
+\end{proof}
+
+\begin{proposition}\lf{morita\_of\_algEquiv, Basic.lean}
+Si $A$ et $B$ sont $R$-isomorphes, alors $A\Morita{R}B$.
+\end{proposition}
+\begin{proof}
+Un isomorphisme d'algèbres $f:A\to B$ induit une équivalence de catégories
+$\Mod\text{-}A\to\Mod\text{-}B$ (transport de structure) qui est un R-foncteur.
+\end{proof}
+
+\begin{proposition}\lf{isRFoncteur\_of\_morita, isRFoncteur\_inverse\_of\_morita, RFoncteur.lean}
+Dans une $R$-équivalence, le foncteur direct et son inverse sont des R-foncteurs.
+\end{proposition}
+\begin{proof}
+Par définition d'une $R$-équivalence, le foncteur direct est $R$-linéaire ; son inverse possède
+aussi une structure de foncteur $R$-linéaire.
+\end{proof}
+
+
+\section{Données de pré-équivalence et d'équivalence}
+\label{sec:donnees}
+
+\begin{definition}[donnée de pré-équivalence]\lf{PreEquivalenceData, Basic.lean}
+On appelle \emph{donnée de pré-équivalence} tout 6-uplet $(A,B,P,Q,f,g)$ où :
+\begin{itemize}[nosep]
+\item $A$ et $B$ sont deux $R$-algèbres ;
+\item $P$ est un $A$-$B/R$-bimodule et $Q$ un $B$-$A/R$-bimodule ;
+\item $f:P\otimes_B Q\to A$ et $g:Q\otimes_A P\to B$ sont des morphismes de bimodules, notés
+  $f(p\otimes q)=p\cdot q$ et $g(q\otimes p)=q\cdot p$.
+\end{itemize}
+Les morphismes $f$ et $g$ satisfont les \emph{règles d'associativité} :
+\[
+(p\cdot q)\cdot p' = p\cdot(q\cdot p'),\qquad (q\cdot p)\cdot q' = q\cdot(p\cdot q').
+\]
+\end{definition}
+
+\begin{remarque}
+Dans Mathlib, il n'existe pas de produit tensoriel équilibré sur un anneau non commutatif ; les
+morphismes $f$ et $g$ sont donc codés élément par élément ($f:P\to Q\to A$, $g:Q\to P\to B$),
+exactement comme les règles d'associativité du document. La $R$-linéarité, l'additivité et
+l'équilibrage de $f$ et $g$ font partie des données de la structure.
+\end{remarque}
+
+\begin{definition}[donnée d'équivalence]\lf{IsEquivalenceData, Basic.lean}
+Une donnée de pré-équivalence $(A,B,P,Q,f,g)$ est une \emph{donnée d'équivalence} si $f$ et $g$
+sont des isomorphismes de bimodules. Formellement, on suppose $f$ et $g$ surjectives ; le théorème
+1.3.2 du document en déduit qu'elles sont alors des isomorphismes.
+\end{definition}
+
+\section{Algèbres de Morita}
+\label{sec:moritaalg}
+
+\subsection{Le contexte de Morita et l'algèbre de Morita \texorpdfstring{$\Mat$}{M}\label{sub:mat}}
+
+\begin{definition}[contexte de Morita]\lf{MoritaContext, MoritaAlgebra.lean}
+Un \emph{contexte de Morita} est une donnée de pré-équivalence $(A,B,P,Q,f,g)$ où $P$ et $Q$ sont
+des bimodules \emph{$R$-centraux} : l'action de $R$ sur $P$ est la même calculée via $A$ ou via $B$
+(idem pour $Q$ via $B$ ou via $A$). C'est la traduction de « $P$ est un $A$-$B/R$-bimodule ».
+\end{definition}
+
+\begin{definition}[algèbre de Morita]\lf{MoritaAlg, MoritaAlgebra.lean}
+À un contexte de Morita $d$ on associe l'ensemble des matrices
+$\begin{pmatrix} a & p\\ q & b\end{pmatrix}$ avec $a\in A$, $p\in P$, $q\in Q$, $b\in B$, muni de
+l'addition composante par composante, de l'élément $\begin{pmatrix}1&0\\0&1\end{pmatrix}$, et du
+produit « matriciel »
+\[
+\begin{pmatrix} a & p\\ q & b\end{pmatrix}\cdot
+\begin{pmatrix} a' & p'\\ q' & b'\end{pmatrix}
+=
+\begin{pmatrix} aa' + p\cdot q' & a\cdot p' + p\cdot b'\\
+                   q\cdot a' + b\cdot q' & q\cdot p' + b b'\end{pmatrix},
+\]
+où $p\cdot q' = f(p,q')\in A$ et $q\cdot p' = g(q,p')\in B$, et où $a\cdot p'$ désigne l'action
+ de $A$ sur $P$, etc.
+\end{definition}
+
+\begin{proposition}[associativité]\lf{MoritaAlg.mul\_assoc', MoritaAlgebra.lean}
+Le produit ci-dessus est associatif : pour tous $x,y,z$ de l'algèbre de Morita,
+$(x\cdot y)\cdot z = x\cdot(y\cdot z)$.
+\end{proposition}
+\begin{proof}
+On vérifie l'égalité composante par composante. Les composantes $(1,1)$ et $(2,2)$ font intervenir
+$f$ et $g$ ; leur associativité repose exactement sur les règles d'associativité
+$(p\cdot q)\cdot p' = p\cdot(q\cdot p')$ et $(q\cdot p)\cdot q' = q\cdot(p\cdot q')$, combinées à
+l'associativité de $A$ et $B$ et à la bilinéarité de $f$ et $g$. Les composantes hors-diagonale
+utilisent les règles d'associativité mixedes $d.\mathit{assoc\_left}$ et $d.\mathit{assoc\_right}$.
+Dans Lean, chaque composante est discharged par \texttt{simp} suivi de \texttt{abel}.
+\end{proof}
+
+\begin{proposition}[structure d'anneau et d'$R$-algèbre]\lf{MoritaAlg.instRing, instAlgebra, MoritaAlgebra.lean}
+L'algèbre de Morita est muni d'une structure de $R$-algèbre : c'est un anneau (associativité ci-dessus,
+distribution, élément unité) et la structure de $R$-algèbre est compatible grâce à la centralité de
+l'action de $R$ sur $P$ et $Q$.
+\end{proposition}
+\begin{proof}
+La distributivité et l'associativité se vérifient composante par composante (\texttt{abel}). La
+compatibilité $r\cdot x = \iota(r)\cdot x$ (où $\iota:R\to$ algèbre de Morita envoie $r$ sur
+$\begin{pmatrix}r&0\\0&r\end{pmatrix}$) utilise précisément $d.\mathit{central\_P}$ et
+$d.\mathit{central\_Q}$.
+\end{proof}
+
+\begin{remarque}[proposition 1.4.1]
+Ces résultats formalisent la direction « donnée de pré-équivalence $\Rightarrow$ algèbre de Morita »
+de la proposition 1.4.1 du document. La réciproque, ainsi que les équivalences de catégories
+$R$-peq $\simeq$ $R$-alg\textsuperscript{*} (foncteurs $\mathfrak{M}$ et $\mathfrak{P}$, théorèmes
+1.4.2 et 1.4.4), ne sont \emph{pas} formalisées : elles exigent la théorie des bimodules projectifs
+de type fini et une quantité substantielle de théorie des catégories.
+\end{remarque}
+
+\subsection{R-algèbres pointées et algèbres de Morita}
+
+\begin{definition}[R-algèbre pointée]\lf{PointedAlgebra, PointedAlgebraHom, Pointed.lean}
+Une \emph{$R$-algèbre pointée} est un couple $(A,e)$ où $A$ est une $R$-algèbre et $e$ un idempotent
+de $A$ ($e^2=e$). Un morphisme $f:(A,e_A)\to(B,e_B)$ est un morphisme de $R$-algèbres tel que
+$f(e_A)=e_B$. Cela définit la catégorie $R\text{-}\mathfrak{alg}^*$.
+\end{definition}
+
+\begin{definition}[algèbre de Morita, définition 1.4.3]\lf{IsMoritaAlgebra, Pointed.lean}
+Une $R$-algèbre pointée $(A,e)$ est une \emph{algèbre de Morita} si $AeA = A$ et $A(1-e)A = A$.
+Les deux conditions sont portées par le prédicat « $e$ est plein » :
+$\IsFull(e) \;:\Leftrightarrow\; 1\in\overline{\{a e b\,;\,a,b\in A\}}^{+}$
+(fermeture additive des produits $a e b$), et
+\[(A,e)\ \text{est une algèbre de Morita}\iff \IsFull(e)\ \wedge\ \IsFull(1-e).\]
+\end{definition}
+
+\begin{definition}[idempotents fondamentaux]\lf{MoritaAlg.idem, oneSubIdem, Pointed.lean}
+Dans l'algèbre de Morita $\Mat$, on pose $e=\begin{pmatrix}1&0\\0&0\end{pmatrix}$ (noté
+$\Mat.\mathit{idem}$) et $1-e=\begin{pmatrix}0&0\\0&1\end{pmatrix}$ (noté $\Mat.\mathit{oneSubIdem}$).
+Ces deux éléments sont idempotents et $1-e$ est le complément de $e$.
+\end{definition}
+
+\begin{proposition}[décomposition de Pierce dans $\Mat$]\lf{pierce\_decomposition, pierce\_sum, Pointed.lean}
+Pour $x=\begin{pmatrix}a&p\\q&b\end{pmatrix}$ de $\Mat$ et $e=\begin{pmatrix}1&0\\0&0\end{pmatrix}$, les
+quatre produits de la décomposition de Pierce redonnent les quatre composantes :
+\[
+\begin{aligned}
+ e\,x\,e &= \begin{pmatrix}a&0\\0&0\end{pmatrix}, &
+ e\,x\,(1-e) &= \begin{pmatrix}0&p\\0&0\end{pmatrix},\\
+ (1-e)\,x\,e &= \begin{pmatrix}0&0\\q&0\end{pmatrix}, &
+ (1-e)\,x\,(1-e) &= \begin{pmatrix}0&0\\0&b\end{pmatrix},
+\end{aligned}
+\]
+et leur somme vaut $x$. C'est le pont entre la décomposition de Pierce (§\ref{sec:pierce}) et
+l'algèbre de Morita.
+\end{proposition}
+\begin{proof}
+Chaque égalité se vérifie par un calcul direct dans $\Mat$ (les produits $e\,x\,e$ etc. ne
+laissent que la composante correspondante). La somme des quatre projectés recompose $x$ composante
+par composante. En Lean, la décomposition globale est \texttt{Pierce.decomposition} injectée dans
+$\Mat$, qui porte une instance $\Mat.\mathit{Ring}$.
+\end{proof}
+
+
+\section{Décomposition de Pierce}\label{sec:pierce}
+
+Soit $M$ un anneau et $e$ un idempotent ($e^2=e$). La décomposition de Pierce écrit tout élément
+$x\in M$ comme somme de quatre composantes relatives à $e$.
+
+\begin{definition}[quatre composantes]\lf{eAe, eA1e, A1eA, A1eA1, Pierce.lean}
+On note :
+\begin{itemize}[nosep]
+\item $eAe := \{x\in M \mid exe = x\}$ (composante $eMe$) ;
+\item $eA(1-e) := \{x\in M \mid ex(1-e) = x\}$ ;
+\item $(1-e)Ae := \{x\in M \mid (1-e)xe = x\}$ ;
+\item $(1-e)A(1-e) := \{x\in M \mid (1-e)x(1-e) = x\}$.
+\end{itemize}
+\end{definition}
+
+\begin{lemme}\lf{oneSubE\_idem, Pierce.lean}
+Si $e$ est idempotent, alors $1-e$ l'est aussi : $(1-e)^2 = 1-e$.
+\end{lemme}
+\begin{proof}
+$(1-e)^2 = 1 - e - e + e^2 = 1 - 2e + e = 1 - e$ (car $e^2=e$).
+\end{proof}
+
+\begin{theoreme}[décomposition de Pierce]\lf{Pierce.decomposition, Pierce.lean}
+Pour tous $x,e\in M$,
+\[
+x = exe + ex(1-e) + (1-e)xe + (1-e)x(1-e).
+\]
+\end{theoreme}
+\begin{proof}
+On regroupe par facteurs à droite : $exe + ex(1-e) = ex\big(e+(1-e)\big) = ex$ et
+$(1-e)xe + (1-e)x(1-e) = (1-e)x\big(e+(1-e)\big) = (1-e)x$. La somme vaut donc
+$ex + (1-e)x = \big(e+(1-e)\big)x = x$. (Identité valable sans hypothèse sur $e$ ; dans Lean,
+\texttt{noncomm\_ring}.)
+\end{proof}
+
+\begin{lemme}[règles de fermeture]\lf{left\_of, right\_of, Pierce.lean}
+Soient $L,z,R\in M$.
+\begin{enumerate}[label=(\roman*)]
+\item Si $L^2=L$ et $LzR=z$, alors $Lz=z$.
+\item Si $R^2=R$ et $LzR=z$, alors $zR=z$.
+\end{enumerate}
+\end{lemme}
+\begin{proof}
+(i) $Lz = L(LzR) = (LL)zR = LzR = z$. (ii) $zR = (LzR)R = Lz(RR) = LzR = z$.
+\end{proof}
+
+\begin{lemme}[fermeture par produit]\lf{mul\_of, Pierce.lean}
+Si $L$ et $R$ sont idempotents, et si $LxR=x$ et $LyR=y$, alors $L(xy)R=xy$.
+\end{lemme}
+\begin{proof}
+On calcule $L(xy)R = L\big(x(yR)\big) = (Lx)(yR) = x(yR) = xy$ : la règle (i) appliquée à $L$
+donne $Lx=x$ (de $LxR=x$), la règle (ii) appliquée à $R$ donne $yR=y$ (de $LyR=y$). La version
+croisée \texttt{mul\_cross} — $x$ stable par $z\mapsto LzR$, $y$ stable par $z\mapsto SyT$, avec
+$L$ et $T$ idempotents, conclusion $L(xy)T=xy$ — se démontre de la même façon, et c'est elle qui
+sert aux applications $u$ et $v$.
+\end{proof}
+
+\begin{proposition}[stabilité des composantes et applications $u,v$]\lf{mul\_eAe, mul\_eA1e\_A1eA, mul\_A1eA\_eA1e, mul\_A1eA1, Pierce.lean}
+Les composantes $eAe$ et $(1-e)A(1-e)$ sont stables par produit. De plus :
+\begin{itemize}[nosep]
+\item $eA(1-e)\cdot(1-e)Ae \subseteq eAe$ (application $u$ du théorème 1.4.2) ;
+\item $(1-e)Ae\cdot eA(1-e) \subseteq (1-e)A(1-e)$ (application $v$ du théorème 1.4.2).
+\end{itemize}
+\end{proposition}
+\begin{proof}
+La stabilité de $eAe$ est \texttt{mul\_of} avec $L=R=e$ ; celle de $(1-e)A(1-e)$ est
+\texttt{mul\_of} avec $L=R=1-e$ (via \texttt{oneSubE\_idem}). Les inclusions $u$ et $v$ sont
+\texttt{mul\_cross} avec $(L,R,S,T)=(e,1-e,1-e,e)$ et $(1-e,e,e,1-e)$.
+\end{proof}
+
+\begin{definition}[$AeA=A$ : $e$ est plein]\lf{Pierce.IsFull, Pierce.lean}
+Pour un idempotent $e$ d'un anneau $M$, on dit que $e$ \textbf{est plein}, noté $\IsFull(e)$, si $1$
+appartient à la fermeture additive des produits $a e b$ ($a,b\in M$) :
+\[
+\IsFull(e) \;:\Leftrightarrow\; 1\in\overline{\{a e b \mid a,b\in M\}}^{+}.
+\]
+C'est la traduction fidèle de la condition « $AeA=A$ » de la définition 1.4.3.
+\end{definition}
+
+\begin{remarque}
+On utilise la fermeture additive d'un sous-monoïde (\texttt{AddSubmonoid.closure}) plutôt que
+\texttt{Ideal.span} : dans Mathlib un idéal d'un anneau non commutatif est un idéal à gauche,
+tandis que $AeA$ est l'idéal \emph{bilatère} engendré par $e$.
+\end{remarque}
+
+\begin{proposition}[constructions de $\IsFull$]\lf{IsFull.of\_two, IsFull.of\_sum, Pierce.lean}
+Si $1 = a_1 e b_1 + a_2 e b_2$ (resp. $1=\sum_i a_i e b_i$, somme finie), alors $\IsFull(e)$.
+\end{proposition}
+\begin{proof}
+Chaque produit $a_i e b_i$ appartient à l'ensemble générateur, donc sa fermeture additive contient
+la somme $\sum_i a_i e b_i = 1$.
+\end{proof}
+
+
+\section{Surjectivité des morphismes $u$ et $v$}\label{sec:surj}
+
+\subsection{Décompositions exploitables d'un élément plein}
+
+\begin{lemme}\lf{IsFull.exists\_list, IsFull.exists\_finset\_decomp, PierceSurj.lean}
+Si $\IsFull(e)$, alors il existe une liste $l$ d'éléments de la forme $a e b$ dont la somme vaut
+$1$ ; de façon équivalente, il existe $n\in\mathbb N$ et $m,\mu:\{0,\dots,n-1\}\to M$ tels que
+$1=\sum_{i=0}^{n-1} m_i\, e\, \mu_i$.
+\end{lemme}
+\begin{proof}
+$\IsFull(e)$ dit que $1$ est dans la fermeture additive des produits $a e b$ ; un élément d'une
+fermeture additive est une somme finie de générateurs, d'où la liste. Pour la forme indexée par
+$\mathrm{Fin}\,n$, on réindexe la liste par ses positions, en conservant les doublons.
+\end{proof}
+
+\subsection{Surjectivité de $u$ et $v$ (théorème 1.4.3)}
+
+\begin{theoreme}[surjectivité de $u$]\lf{surj\_u, PierceSurj.lean}
+Si $e$ est idempotent et $\IsFull(1-e)$, alors tout $z\in eAe$ est une somme finie
+$z=\sum_i x_i y_i$ avec $x_i\in eA(1-e)$ et $y_i\in (1-e)Ae$. C'est l'égalité
+$eA(1-e)\cdot(1-e)Ae = eAe$ du théorème 1.4.3.
+\end{theoreme}
+\begin{proof}
+Como $\IsFull(1-e)$, on a $1=\sum_i a_i(1-e)b_i$. Alors
+\[
+z = eze = ez\Big(\sum_i a_i(1-e)b_i\Big)e
+  = \sum_i \big(e z a_i(1-e)\big)\big((1-e)b_i e\big).
+\]
+Posons $x_i=e z a_i(1-e)$ et $y_i=(1-e)b_i e$. Como $(1-e)^2=1-e$, on a $ex_i(1-e)=x_i$ donc
+$x_i\in eA(1-e)$ ; et $(1-e)y_i e=y_i$ donc $y_i\in(1-e)Ae$. Dans Lean, la somme finie est
+construite par induction sur la liste de \texttt{IsFull.exists\_list}.
+\end{proof}
+
+\begin{theoreme}[surjectivité de $v$]\lf{surj\_v, PierceSurj.lean}
+Si $e$ est idempotent et $\IsFull(e)$, alors tout $z\in (1-e)A(1-e)$ est une somme finie
+$z=\sum_i x_i y_i$ avec $x_i\in (1-e)Ae$ et $y_i\in eA(1-e)$. C'est l'égalité
+$(1-e)Ae\cdot eA(1-e) = (1-e)A(1-e)$.
+\end{theoreme}
+\begin{proof}
+Symétrique : avec $1=\sum_i a_i e b_i$, on écrit
+$z=(1-e)z(1-e)=\sum_i\big((1-e)z a_i e\big)\big(e b_i(1-e)\big)$, et les facteurs appartiennent
+aux bonnes composantes car $e^2=e$ et $(1-e)^2=1-e$.
+\end{proof}
+
+\begin{proposition}\lf{morita\_isEquivalenceData, PierceSurj.lean}
+Pour $(M,e)$ une algèbre de Morita (c'est-à-dire $\IsFull(e)$ et $\IsFull(1-e)$), les deux
+morphismes produits $u$ et $v$ sont surjectifs (au sens des sommes finies ci-dessus).
+\end{proposition}
+\begin{proof}
+C'est la conjonction de \texttt{surj\_u} et \texttt{surj\_v}.
+\end{proof}
+
+\begin{remarque}
+Le document écrit $u$ et $v$ comme des morphismes de \emph{bimodules} sur des tenseurs. Formaliser
+ces tenseurs exigerait des structures de bimodules sur les quatre composantes ; or $eMe$ n'est pas
+un sous-anneau de $M$ (son unité est $e$). On se contente donc de l'expression « somme finie de
+produits », qui est exactement le contenu mathématique de la surjectivité. Le passage
+« surjectif $\Rightarrow$ isomorphisme » (théorème 1.3.2) n'est \emph{pas} formalisé : il requiert
+la théorie des bimodules projectifs de type fini.
+\end{remarque}
+
+\subsection{Direction 2 du théorème 1.4.4 : l'algèbre de Morita est pointée-pleine}
+
+\begin{proposition}\lf{idem\_isFull\_of\_g\_surj, oneSubIdem\_isFull\_of\_f\_surj, Pointed.lean}
+Dans l'algèbre de Morita $\Mat$, si $g$ est surjective alors $e=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$
+est plein ; si $f$ est surjective alors $1-e$ est plein.
+\end{proposition}
+\begin{proof}
+Par surjectivité de $g$ en $1$, il existe $q,p$ avec $g(q,p)=1$. On utilise les deux produits
+$e\cdot e\cdot e = e$ et
+$\begin{psmallmatrix}0&0\\q&0\end{psmallmatrix}\cdot e\cdot\begin{psmallmatrix}0&p\\0&0\end{psmallmatrix}
+= \begin{psmallmatrix}0&0\\0&g(q,p)\end{psmallmatrix} = 1-e$. Donc
+$1 = e+(1-e)$ est somme de deux produits $a e b$ : par \texttt{IsFull.of\_two}, $\IsFull(e)$.
+La moitié $f$ est symétrique, avec $(1-e)^3=1-e$ et un produit fournissant la composante $(1,1)$.
+\end{proof}
+
+\begin{theoreme}[théorème 1.4.4, direction 2]\lf{moritaAlg\_isMoritaAlgebra, Pointed.lean}
+Toute donnée d'équivalence (contexte de Morita dont $f$ et $g$ sont surjectives) donne une algèbre
+de Morita : $\Mat$ pointé par $e=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$ satisfait
+$\IsFull(e)\wedge\IsFull(1-e)$.
+\end{theoreme}
+\begin{proof}
+On combine les deux propositions précédentes via $g.\mathit{surj}$ et $f.\mathit{surj}$, en utilisant
+$1-e=\Mat.\mathit{oneSubIdem}$.
+\end{proof}
+
+\begin{remarque}
+La réciproque (théorème 1.4.4, direction « algèbre de Morita $\Rightarrow$ donnée d'équivalence »)
+passe par le foncteur $\mathfrak{P}$ et la décomposition de Pierce ; sa partie « surjectivité de
+$u$ et $v$ » est formalisée ci-dessus, mais le foncteur $\mathfrak{P}$ lui-même exige la théorie
+des catégories de modules et n'est pas formalisé.
+\end{remarque}
+
+
+\section{Le centre d'une algèbre de Morita}\label{sec:centre}
+
+\subsection{Le centre d'une $R$-algèbre}\label{sub:centre alg}
+
+\begin{lemme}\lf{algebra\_center\_eq\_top\_iff, Centres.lean}
+Le centre $Z(A)$ d'une $R$-algèbre $A$ est égal à $\top$ (c'est-à-dire $Z(A)=A$) si et seulement si
+$A$ est commutative.
+\end{lemme}
+\begin{proof}
+Si $Z(A)=A$, tout élément de $A$ est central, donc commute avec tout. Réciproquement, si $A$ est
+commutative, chaque élément est central, donc $Z(A)=A$.
+\end{proof}
+
+\begin{corollaire}\lf{algebra\_center\_eq\_top, algebra\_center\_eq\_top\_of\_mul\_comm, Centres.lean}
+Une $R$-algèbre commutative a pour centre tout l'anneau : $Z(A)=A$.
+\end{corollaire}
+
+\begin{remarque}
+Le théorème 2.2.1 du document (isomorphisme canonique $\Phi:Z(A)\simeq Z(B)$ entre les centres de
+deux algèbres Morita-équivalentes) et le sens réciproque du corollaire 2.3.1 ne sont
+\emph{pas} formalisés : ils exigent la théorie des bimodules projectifs de type fini. En revanche,
+la proposition 2.1.1 — l'isomorphisme $Z(M)\simeq Z(eMe)$ pour un idempotent plein $e$ — est
+formalisée ci-dessous (théorème \ref{thm:centre}).
+\end{remarque}
+
+\subsection{L'anneau-coin $eMe$}\label{sub:coin}
+
+\begin{definition}[anneau-coin]\lf{corner, Corner.lean}
+Pour $e$ idempotent, l'\emph{anneau-coin} $eMe$ (noté \texttt{corner\,e} en Lean) est le type porté
+par $\{x\in M \mid exe=x\}$, muni d'une structure d'anneau dont l'unité est $e$ (et non $1$). C'est
+la traduction du « sous-anneau de $M$ d'unité $e$ » du §1.1, et la résolution de l'obstacle « $eMe$
+n'est pas un sous-anneau de $M$ au sens de Mathlib ».
+\end{definition}
+
+\begin{proposition}\lf{corner.coe\_one, coe\_add, coe\_mul, e\_mul\_e, cornerEquiv, Corner.lean}
+L'unité de l'anneau-coin est $e$ ; son addition, sa multiplication, son opposé et son élément neutre
+sont ceux de $M$ ; tout élément $x$ de l'anneau-coin vérifie $exe=x$. L'anneau-coin est isomorphe au
+sous-type $\{x\in M\mid exe=x\}$, c'est-à-dire à la composante $eAe$ de la décomposition de Pierce.
+\end{proposition}
+\begin{proof}
+Ce sont des égalités définitnelles (les opérations de l'anneau-coin sont celles de $M$ par
+construction). L'isomorphisme avec $eAe$ utilise les règles de fermeture \texttt{left\_of} et
+\texttt{right\_of} pour vérifier qu'un $x$ avec $exe=x$ est bien dans l'anneau-coin.
+\end{proof}
+
+\subsection{Le centre de l'anneau-coin (proposition 2.1.1)}\label{sub:21}
+
+\begin{proposition}[injectivité de $m\mapsto eme$]\lf{centerMap\_injective, Corner.lean}
+Si $\IsFull(e)$ et si $m$ est central dans $M$ avec $eme=0$, alors $m=0$. L'application
+$m\mapsto eme$ est donc injective sur le centre de $M$.
+\end{proposition}
+\begin{proof}
+Como $m$ est central, $eme=e(me)=e(em)=(ee)m=em$, donc $eme=0$ entraîne $em=0$. Como
+$\IsFull(e)$, on a $1=\sum_i a_i e b_i$. L'application $y\mapsto ym$ est un morphisme de
+sous-monoïdes additifs ; chaque générateur $a_i e b_i$ tombe dans son noyau car
+$(a_i e b_i)m = a_i e(b_i m)=a_i e(m b_i)=a_i(em)b_i=0$. La fermeture additive contient donc $1$,
+d'où $m=1\cdot m=0$.
+\end{proof}
+
+\begin{proposition}[relèvement du centre]\lf{centerMap\_mem\_center, centerMap\_e\_mul\_e, corner\_centerMap, Corner.lean}
+Pour une décomposition complète $1=\sum_i m_i e\mu_i$ et $z$ vérifiant $ez=z$, $ze=z$ et central sur
+les blocs $eae$, l'élément $g(z)=\sum_i m_i z\mu_i$ est \emph{central dans $M$} et vérifie
+$e\,g(z)\,e=z$. Autrement dit, $g$ est une section de la restriction $m\mapsto eme$ entre les
+centres.
+\end{proposition}
+\begin{proof}
+\emph{Centralité.} On insère $1=\sum_j m_j e\mu_j$ à droite de $e\mu_i y$ pour former le bloc
+$e\mu_i y m_j e\in eMe$, dont la centralité de $z$ déplace $ez$ ; la somme double se factorise via
+$\sum_i m_i e\mu_i=1$. \emph{Section.} On développe $e\,g(z)\,e=\sum_i e m_i z\mu_i e$, on commute
+$z$ à travers le bloc $e m_i e\in eMe$ (centralité), puis on factorise
+$(ze)\big(\sum_i m_i e\mu_i\big)e=(ze)\cdot 1\cdot e=z$. La version « anneau-coin »
+(\texttt{corner\_centerMap}) déduit $ez=z$, $ze=z$ et la centralité sur les blocs de la structure
+d'anneau-coin.
+\end{proof}
+
+
+\subsection{L'isomorphisme $Z(M)\simeq Z(eMe)$ (proposition 2.1.1)}
+
+\begin{theoreme}[isomorphisme des centres]\label{thm:centre}\lf{centerCornerEquiv, CenterEquiv.lean}
+Soit $M$ un anneau et $e$ un idempotent \emph{plein} ($\IsFull(e)$). L'application
+\[
+f:\; Z(M)\longrightarrow Z(eMe),\qquad c\longmapsto e\,c,
+\]
+où $e\,c$ est vu dans l'anneau-coin, est un isomorphisme d'anneaux ; son inverse est
+$g:\;Z(eMe)\to Z(M)$, $z\mapsto \sum_i m_i\,z\,\mu_i$, pour une décomposition complète
+$1=\sum_i m_i e\mu_i$. Autrement dit, $Z(M)\simeq Z(eMe)$ : c'est la proposition 2.1.1 du document.
+\end{theoreme}
+\begin{proof}
+L'application $c\mapsto e\,c$ est à valeurs dans l'anneau-coin
+(\texttt{mem\_corner\_of\_center}) et y est centrale
+(\texttt{mem\_corner\_of\_center\_central}). Réciproquement, $g(z)=\sum_i m_i z\mu_i$ est central
+dans $M$ et vérifie $e\,g(z)\,e=z$ (\texttt{corner\_centerMap}). Les deux compositions sont
+l'identité : $g(f(c))=\sum_i m_i e c\mu_i=(\sum_i m_i e\mu_i)c=c$ (car $c$ est central), et
+$f(g(z))=e\,g(z)=e\,g(z)\,e=z$ (car $g(z)$ est central, donc $g(z)e=eg(z)$). La multiplicité et
+l'additivité de $f$ découlent de $e\,c_1\,e\,c_2=e\,c_1c_2$ et $e(c_1+c_2)=ec_1+ec_2$. L'ensemble
+de ces faits est assemblé en \texttt{centerCornerEquiv}.
+\end{proof}
+
+\section{Le théorème principal et les résultats non formalisés}
+\label{sec:final}
+
+\begin{remarque}[théorème 2.3.1, non formalisé]\label{rem:231}
+Le théorème 2.3.1 du document — deux $R$-algèbres Morita-équivalentes $A$ et $B$ ont des centres
+isomorphes, $Z(A)\simeq Z(B)$ — n'est \emph{pas} formalisé. Sa preuve passerait par la chaîne
+\[
+Z(A)\simeq Z(eAe)\simeq Z(\Mat)\simeq Z(fBf)\simeq Z(B),
+\]
+dont seul le maillon $Z(M)\simeq Z(eMe)$ (théorème \ref{thm:centre}) est formalisé. Les briques
+formalisées disponibles sont : l'isomorphisme des centres d'un anneau et de son anneau-coin plein
+(\texttt{centerCornerEquiv}), la surjectivité de $u$ et $v$ (\texttt{surj\_u}, \texttt{surj\_v}) et
+le fait qu'une donnée d'équivalence donne une algèbre de Morita
+(\texttt{moritaAlg\_isMoritaAlgebra}).
+\end{remarque}
+
+\begin{proposition}[théorèmes 1.4.2 et 1.4.4, directions non formalisées]
+Les équivalences de catégories $R$-peq $\simeq$ $R$-alg\textsuperscript{*} des théorèmes 1.4.2 et
+1.4.4 (foncteurs $\mathfrak{M}$ et $\mathfrak{P}$) ne sont \emph{pas} formalisées, ni la
+construction des données d'équivalence à partir d'un isomorphisme d'algèbres, ni le théorème 1.3.2.
+\end{proposition}
+\begin{proof}
+Elles exigent la théorie des bimodules projectifs de type fini et une quantité substantielle de
+théorie des catégories (la structure d'équivalence, la fonctorialité de $\mathfrak{P}$). La direction
+« donnée d'équivalence $\Rightarrow$ algèbre de Morita » du théorème 1.4.4 est, elle, formalisée
+(\texttt{moritaAlg\_isMoritaAlgebra}).
+\end{proof}
+
+\section{Synthèse des résultats formalisés}
+\label{sec:synthese}
+
+\begin{center}
+\small
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Résultat} & \textbf{Nom Lean (fichier)}\\
+\hline
+\hline
+R-foncteur : foncteur $R$-linéaire & IsRFoncteur (RFoncteur.lean)\\
+Stabilité par identité et composé & isRFoncteur\_id, isRFoncteur\_comp\\
+Caractérisation $F(r\,\mathrm{id})=r\,\mathrm{id}$ & isRFoncteur\_iff\_map\_id\\
+Morita-équivalence & IsMoritaEquivalent, morita\_iff\_exists\_REquivalence\\
+Relation d'équivalence & morita\_refl, morita\_symm, morita\_trans\\
+Données de pré-équivalence / d'équivalence & PreEquivalenceData, IsEquivalenceData\\
+Contexte de Morita (bimodules $R$-centraux) & MoritaContext (MoritaAlgebra.lean)\\
+Algèbre de Morita $\Mat$ (anneau, $R$-algèbre) & MoritaAlg (MoritaAlgebra.lean)\\
+$R$-algèbre pointée, catégorie $R$-alg$^*$ & PointedAlgebra, PointedAlgebraHom\\
+Algèbre de Morita pointée ($e$ et $1-e$ pleins) & IsMoritaAlgebra, idem\_isFull\_of\_g\_surj, oneSubIdem\_isFull\_of\_f\_surj\\
+Idempotents fondamentaux $e$, $1-e$ & MoritaAlg.idem, oneSubIdem\\
+Décomposition de Pierce & Pierce.decomposition\\
+Règles de fermeture par produit & left\_of, right\_of, mul\_of, mul\_cross\\
+$e$ plein : $\IsFull(e)\Leftrightarrow 1\in\overline{\{aeb\}}^+$ & IsFull, IsFull.of\_two, of\_sum\\
+Surjectivité de $u$ et $v$ (thé. 1.4.3) & surj\_u, surj\_v, morita\_isEquivalenceData\\
+Théorème 1.4.4, direction 2 & moritaAlg\_isMoritaAlgebra\\
+Centre = tout l'anneau si commutatif & algebra\_center\_eq\_top\\
+Anneau-coin $eMe$ & corner, cornerEquiv, e\_mul\_e\\
+Injectivité $m\mapsto eme$ & centerMap\_injective\\
+Relèvement du centre & centerMap\_mem\_center, centerMap\_e\_mul\_e, corner\_centerMap\\
+Isomorphisme $Z(M)\simeq Z(eMe)$ (prop. 2.1.1) & centerCornerEquiv (CenterEquiv.lean)\\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{remarque}[limites de la formalisation]
+Les résultats \emph{non} formalisés sont : les équivalences de catégories $R$-peq
+$\simeq$ $R$-alg\textsuperscript{*} (théorèmes 1.4.2 et 1.4.4), les foncteurs $\mathfrak{M}$ et
+$\mathfrak{P}$, l'isomorphisme de bimodules $g$, le théorème 1.3.2, et le théorème 2.3.1
+($Z(A)\simeq Z(B)$ pour $A$ et $B$ Morita-équivalentes). La réciproque du corollaire 2.3.1
+($Z(A)\simeq Z(B)\Rightarrow$ Morita-équivalence) ne l'est pas non plus. En revanche, l'isomorphisme
+$Z(M)\simeq Z(eMe)$ pour un idempotent plein est formalisé (\texttt{centerCornerEquiv}), ainsi que
+la surjectivité de $u$ et $v$ et la direction « donnée d'équivalence $\Rightarrow$ algèbre de
+Morita » du théorème 1.4.4.
+\end{remarque}
+
+\end{document}

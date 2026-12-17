@@ -1,1 +1,10 @@
 import Moritaéquivalence.Basic
+import Moritaéquivalence.RFoncteur
+import Moritaéquivalence.Centres
+import Moritaéquivalence.MoritaAlgebra
+import Moritaéquivalence.Pierce
+import Moritaéquivalence.PierceSurj
+import Moritaéquivalence.Corner
+import Moritaéquivalence.CenterEquiv
+import Moritaéquivalence.Pointed
+import Moritaéquivalence.Converse

@@ -1,1 +1,11 @@
 /.lake
+
+# Artefacts LaTeX (Morita-lean) : le .tex est versionné, le .pdf et les intermédiaires non.
+Morita-lean.pdf
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
