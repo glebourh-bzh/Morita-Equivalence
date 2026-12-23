@@ -7,4 +7,9 @@ import Moritaéquivalence.PierceSurj
 import Moritaéquivalence.Corner
 import Moritaéquivalence.CenterEquiv
 import Moritaéquivalence.Pointed
+import Moritaéquivalence.Category
 import Moritaéquivalence.Converse
+import Moritaéquivalence.Foncteurs
+import Moritaéquivalence.ABRbimodule
+import Moritaéquivalence.TensorBimodules
+import Moritaéquivalence.ProjectiveSeparableAlgebra

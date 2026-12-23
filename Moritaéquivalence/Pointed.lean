@@ -60,6 +60,15 @@ structure PointedAlgebraHom (R : Type u) {A : Type v} {B : Type w}
   /-- Compatibilité avec les idempotents : `f (e_A) = e_B`. -/
   map_e : hom S.e = T.e
 
+/-- Extensionnalité : deux morphismes d'algèbres pointées sont égaux dès que leurs morphismes
+sous-jacents le sont (le champ `map_e` étant une preuve, il est égal par irrélevance). -/
+theorem PointedAlgebraHom.ext {R : Type u} {A : Type v} {B : Type w} [CommRing R] [Ring A]
+    [Algebra R A] [Ring B] [Algebra R B] {S : PointedAlgebra R A} {T : PointedAlgebra R B}
+    {f g : PointedAlgebraHom R S T} (h : f.hom = g.hom) : f = g := by
+  cases f; cases g
+  cases h
+  congr
+
 /-! ### Algèbres de Morita (§1.4.3) -/
 
 /-- **Algèbre de Morita** (§1.4.3, définition 1.4.3) : algèbre pointée `(A, e)` telle que
@@ -77,10 +86,10 @@ structure EquivalenceContext (R A B P Q : Type u)
     [AddCommGroup Q] [Module R Q] [Module B Q] [Module Aᵐᵒᵖ Q] [IsScalarTower R B Q]
     [SMulCommClass B Aᵐᵒᵖ Q]
     extends MoritaContext R A B P Q where
-  /-- `f : P ⊗_B Q → A` est surjective. -/
-  f_surj : ∀ a : A, ∃ p q, f p q = a
-  /-- `g : Q ⊗_A P → B` est surjective. -/
-  g_surj : ∀ b : B, ∃ q p, g q p = b
+  /-- `f : P ⊗_B Q → A` est surjective : tout élément de `A` est une somme finie `Σᵢ f (pᵢ) (qᵢ)`. -/
+  f_surj : ∀ a : A, ∃ l : List (P × Q), (l.map fun pq => f pq.1 pq.2).sum = a
+  /-- `g : Q ⊗_A P → B` est surjective : tout élément de `B` est une somme finie `Σⱼ g (qⱼ) (pⱼ)`. -/
+  g_surj : ∀ b : B, ∃ l : List (Q × P), (l.map fun qp => g qp.1 qp.2).sum = b
 
 namespace MoritaAlg
 
@@ -168,44 +177,83 @@ theorem pierce_sum (x : MoritaAlg R A B P Q d) :
 Le théorème 1.4.4 du document (direction « donnée d'équivalence ⇒ algèbre de Morita ») affirme
 que l'algèbre de Morita `MoritaAlg R A B P Q d`, pointée par `e = (1 0; 0 0)`, est une algèbre
 de Morita au sens de la définition 1.4.3, c'est-à-dire `AeA = A(1-e)A = A`. La moitié
-`AeA = A` se ramène à la surjectivité de `g : Q ⊗_A P → B`, via deux produits :
+`AeA = A` se ramène à la surjectivité de `g : Q ⊗_A P → B`, sous la forme « somme finie de
+produits » (cf. `EquivalenceContext.g_surj`) :
 
-* `e * e * e = e` (idempotence) fournit la composante (1,1) ;
-* `(0 0; q 0) * e * (0 p; 0 0) = (0 0; 0 g q p)` fournit la composante (2,2).
+* `idem d * idem d * idem d = idem d` (idempotence) fournit la composante (1,1) ;
+* chaque couple `(q, p)` donne `(0 0; q 0) * e * (0 p; 0 0) = (0 0; 0 g q p)`, et la somme
+  sur la liste fournie par `g_surj 1` vaut `⟨0, 0, 0, Σ g qⱼ pⱼ⟩ = ⟨0, 0, 0, 1⟩ = oneSubIdem d`.
 
 Comme `1 = e + (1-e)`, l'unité est dans la fermeture additive des produits `a * e * b`. -/
 theorem idem_isFull_of_g_surj (d : MoritaContext R A B P Q)
-    (hg : ∀ b : B, ∃ q p, d.g q p = b) : Pierce.IsFull (idem d) := by
-  obtain ⟨q, p, hgp⟩ := hg 1
-  have key1 : idem d * idem d * idem d = idem d := by
+    (hg : ∀ b : B, ∃ l : List (Q × P), (l.map fun qp => d.g qp.1 qp.2).sum = b) :
+    Pierce.IsFull (idem d) := by
+  obtain ⟨l, hl⟩ := hg 1
+  -- Somme des produits matriciels `(⟨0,0,q,0⟩, ⟨0,p,0,0⟩)` le long de la liste.
+  -- (induction sur une variable générale `k`, car `hl` dépend de `l` ; la forme de `h2`
+  --  reproduit exactement celle du but, avec `List.map` appliqué à `k.map`.)
+  have h2 : ∀ k : List (Q × P),
+      (List.map (fun p => p.1 * idem d * p.2)
+        (k.map (fun qp => (⟨0, 0, qp.1, 0⟩, ⟨0, qp.2, 0, 0⟩)))).sum
+        = ⟨0, 0, 0, (k.map fun qp => d.g qp.1 qp.2).sum⟩ := by
+    intro k
+    induction k with
+    | nil => ext <;> simp
+    | cons qp qs ih =>
+        simp only [List.map_cons, List.sum_cons, ih]
+        have h : (⟨0, 0, qp.1, 0⟩ : MoritaAlg R A B P Q d) * idem d * ⟨0, qp.2, 0, 0⟩
+            = ⟨0, 0, 0, d.g qp.1 qp.2⟩ := by ext <;> simp [idem]
+        rw [h]
+        ext <;> simp
+  have h1 : idem d * idem d * idem d = idem d := by
     rw [mul_assoc, idem_idem d, idem_idem d]
-  have key2 : (⟨0, 0, q, 0⟩ : MoritaAlg R A B P Q d) * idem d * ⟨0, p, 0, 0⟩ = oneSubIdem d := by
-    ext <;> simp [oneSubIdem, idem, hgp]
-  refine Pierce.IsFull.of_two (idem d) (idem d) (idem d) ⟨0, 0, q, 0⟩ ⟨0, p, 0, 0⟩ ?_
-  rw [key1, key2, ← one_sub_idem d]
-  abel
+  -- `1 = idem + oneSubIdem = idem*idem*idem + Σ (⟨0,0,q,0⟩ * idem * ⟨0,p,0,0⟩)`
+  have key : (List.map (fun p => p.1 * idem d * p.2)
+      ((idem d, idem d) :: l.map (fun qp => (⟨0, 0, qp.1, 0⟩, ⟨0, qp.2, 0, 0⟩)))).sum = 1 := by
+    simp only [List.map_cons, List.sum_cons, h1, h2 l, hl]
+    ext <;> simp [idem, oneSubIdem]
+  exact Pierce.IsFull.of_list (idem d) key
 
 /-- **`MoritaAlg.oneSubIdem` est plein dès que `f` est surjective.**
 
 Autre moitié de la définition 1.4.3, à savoir `A(1-e)A = A` pour `e = (1 0; 0 0)` ; on utilise
-`1 - e = oneSubIdem d = (0 0; 0 1)`. Elle se
-ramène à la surjectivité de `f : P ⊗_B Q → A`, via :
+`1 - e = oneSubIdem d = (0 0; 0 1)`. Elle se ramène à la surjectivité de `f : P ⊗_B Q → A`,
+sous la forme « somme finie de produits » (cf. `EquivalenceContext.f_surj`), via :
 
-* `(0 p; q 0) * (1-e) * (0 0; q' 0) = (f p q' 0; 0 0)`, qui fournit la composante (1,1) ;
+* `(0 p; q 0) * (1-e) * (0 0; q' 0) = (f p q' 0; 0 0)`, qui fournit la composante (1,1) ; la
+  somme sur la liste fournie par `f_surj 1` vaut `⟨Σ f pᵢ qᵢ, 0, 0, 0⟩ = ⟨1, 0, 0, 0⟩ = idem d` ;
 * `(1-e) * (1-e) * (1-e) = 1-e`, qui fournit la composante (2,2).
 
 Comme `1 = e + (1-e)`, l'unité est dans la fermeture additive des produits `a * (1-e) * b`. -/
 theorem oneSubIdem_isFull_of_f_surj (d : MoritaContext R A B P Q)
-    (hf : ∀ a : A, ∃ p q, d.f p q = a) : Pierce.IsFull (oneSubIdem d) := by
-  obtain ⟨p, q, hfq⟩ := hf 1
-  have key1 : (⟨0, p, q, 0⟩ : MoritaAlg R A B P Q d) * oneSubIdem d * ⟨0, 0, q, 0⟩ = idem d := by
-    ext <;> simp [idem, oneSubIdem, hfq]
-  have key2 : oneSubIdem d * oneSubIdem d * oneSubIdem d = oneSubIdem d := by
+    (hf : ∀ a : A, ∃ l : List (P × Q), (l.map fun pq => d.f pq.1 pq.2).sum = a) :
+    Pierce.IsFull (oneSubIdem d) := by
+  obtain ⟨l, hl⟩ := hf 1
+  -- Somme des produits matriciels `(⟨0,p,q,0⟩, ⟨0,0,q,0⟩)` le long de la liste.
+  -- (induction sur une variable générale `k`, car `hl` dépend de `l` ; la forme de `h2`
+  --  reproduit exactement celle du but, avec `List.map` appliqué à `k.map`.)
+  have h2 : ∀ k : List (P × Q),
+      (List.map (fun p => p.1 * oneSubIdem d * p.2)
+        (k.map (fun pq => (⟨0, pq.1, pq.2, 0⟩, ⟨0, 0, pq.2, 0⟩)))).sum
+        = ⟨(k.map fun pq => d.f pq.1 pq.2).sum, 0, 0, 0⟩ := by
+    intro k
+    induction k with
+    | nil => ext <;> simp
+    | cons pq qs ih =>
+        simp only [List.map_cons, List.sum_cons, ih]
+        have h : (⟨0, pq.1, pq.2, 0⟩ : MoritaAlg R A B P Q d) * oneSubIdem d
+            * ⟨0, 0, pq.2, 0⟩ = ⟨d.f pq.1 pq.2, 0, 0, 0⟩ := by ext <;> simp [oneSubIdem]
+        rw [h]
+        ext <;> simp
+  have h1 : oneSubIdem d * oneSubIdem d * oneSubIdem d = oneSubIdem d := by
     rw [oneSubIdem_idem d, oneSubIdem_idem d]
-  refine Pierce.IsFull.of_two (oneSubIdem d) ⟨0, p, q, 0⟩ ⟨0, 0, q, 0⟩ (oneSubIdem d)
-    (oneSubIdem d) ?_
-  rw [key1, key2, ← one_sub_idem d]
-  abel
+  -- `1 = oneSubIdem + idem = oneSubIdem*oneSubIdem*oneSubIdem + Σ (⟨0,p,q,0⟩ * (1-e) * ⟨0,0,q,0⟩)`
+  have key : (List.map (fun p => p.1 * oneSubIdem d * p.2)
+      ((oneSubIdem d, oneSubIdem d) ::
+        l.map (fun pq => (⟨0, pq.1, pq.2, 0⟩, ⟨0, 0, pq.2, 0⟩)))).sum = 1 := by
+    simp only [List.map_cons, List.sum_cons, h1, h2 l, hl]
+    ext <;> simp [idem, oneSubIdem]
+  exact Pierce.IsFull.of_list (oneSubIdem d) key
 
 end MoritaAlg
 

@@ -17,6 +17,11 @@ contextes de Morita, décomposition de Pierce, algèbres de Morita et théorème
 | `Moritaéquivalence/CenterEquiv.lean` | Isomorphisme `centerCornerEquiv : Z(M) ≃+* Z(eMe)` pour `e` plein (prop. 2.1.1) |
 | `Moritaéquivalence/Converse.lean` | Direction réciproque de 1.4.1 : règles d'associativité extraites de l'associativité matricielle (`Mat4`, `mulMat`) |
 | `Moritaéquivalence/Pointed.lean` | `PointedAlgebra`, `IsMoritaAlgebra`, `EquivalenceContext`, `moritaAlg_isMoritaAlgebra` |
+| `Moritaéquivalence/Category.lean` | §1.4.1 : catégories `R-𝔭𝔢𝔮` (`PreEqCat`, `PreEqHom`) et `R-𝔞𝔩𝔤*` (`PointedAlgCat`), instances `Category`, sous-catégories pleines `R-𝔐𝔬𝔯` (`MoritaAlgSubcat`) et `R-𝔢𝔮` (`EqSubcat`) |
+| `Moritaéquivalence/Foncteurs.lean` | §1.4.2 : foncteur 𝔐 (`MoritaFunctor`), composantes de Pierce (`eAf`, `fAe`, `pierceData`, `piercePreEqCat`), foncteur 𝔓 (`PierceFunctor`, univers standards `PointedAlgCatStd`) et counit de l'adjonction `𝔐 ⊣ 𝔓` (`counitMap`, `counitInv`, `counit : 𝔐(𝔓(T)) ≅ T`) |
+| `Moritaéquivalence/ABRbimodule.lean` | Bimodules `A-B/R` : classe `Bimodule R A B M` (action à gauche de `A`, à droite de `B` via `Bᵐᵒᵖ`), `Bimodule.toEnd` (`A ⊗[R] Bᵐᵒᵖ →ₐ[R] End R M`) et `Bimodule.toTensorModule` |
+| `Moritaéquivalence/TensorBimodules.lean` | Produit tensoriel balancé `P ⊗_B Q` d'un `A-B` et d'un `B-A` bimodule : `(P ⊗[R] Q) ⧸ rel`, tenseur `TensorBimodule.tmul`, équilibrage `smul_tmul`, principe d'induction `induction_on`, actions à gauche de `A` et à droite de `Aᵐᵒᵖ`, et `Bimodule R A A (P ⊗_B Q)` |
+| `Moritaéquivalence/ProjectiveSeparableAlgebra.lean` | Algèbres séparables projectives (définitions) : algèbre enveloppante `Aᵉ = A ⊗[R] Aᵐᵒᵖ`, module enveloppant `envelopingModule`, classes `Algebra.IsSeparableRing` et `Algebra.IsProjectiveSeparable` |
 
 L'état de la formalisation résultat par résultat est consigné dans **[COUVERTURE.md](COUVERTURE.md)**.
 

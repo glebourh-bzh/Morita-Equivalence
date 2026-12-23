@@ -294,4 +294,172 @@ theorem corner_centerMap (e : M) (he : e * e = e)
   exact ⟨centerMap_mem_center e he s m μ hdecomp (z : M) hz hze hzc,
          centerMap_e_mul_e e he s m μ hdecomp (z : M) hz hze hzc⟩
 
+/-! ### Structure d'algèbre sur l'anneau-coin `eMe` -/
+
+section AlgebraCorner
+
+variable {R : Type u} [CommRing R] {A : Type u} [Ring A] [Algebra R A]
+
+/-- Construire un élément de l'anneau-coin à partir des conditions d'absorption bilatérales
+`e * x = x` et `x * e = x`. -/
+def cornerMk {e : A} (he : e * e = e) (x : A) (h1 : e * x = x) (h2 : x * e = x) : corner e he :=
+  ⟨x, (Subsemigroup.mem_corner_iff (isIdempotentElem_iff.mpr he)).mpr ⟨h1, h2⟩⟩
+
+@[simp] theorem cornerMk_val {e : A} (he : e * e = e) (x : A) (h1 : e * x = x) (h2 : x * e = x) :
+    (cornerMk he x h1 h2 : A) = x := rfl
+
+theorem corner_left_mul {e : A} (he : e * e = e) (x : corner e he) : e * (x : A) = (x : A) :=
+  left_of he (corner.e_mul_e he x)
+
+theorem corner_right_mul {e : A} (he : e * e = e) (x : corner e he) : (x : A) * e = (x : A) :=
+  right_of he (corner.e_mul_e he x)
+
+/-- L'application `r ↦ algebraMap r * e` est un homomorphisme d'anneaux de `R` vers l'anneau-coin. -/
+noncomputable def cornerAlgMapFn (e : A) (he : e * e = e) (r : R) : corner e he :=
+  cornerMk he (algebraMap R A r * e)
+    (by
+      calc e * (algebraMap R A r * e)
+          = (e * algebraMap R A r) * e := by rw [mul_assoc]
+        _ = (algebraMap R A r * e) * e := by rw [Algebra.commutes]
+        _ = algebraMap R A r * (e * e) := by rw [mul_assoc]
+        _ = algebraMap R A r * e := by rw [he])
+    (by
+      calc (algebraMap R A r * e) * e
+          = algebraMap R A r * (e * e) := by rw [mul_assoc]
+        _ = algebraMap R A r * e := by rw [he])
+
+@[simp] theorem cornerAlgMapFn_coe (e : A) (he : e * e = e) (r : R) :
+    (cornerAlgMapFn e he r : A) = algebraMap R A r * e := rfl
+
+/-- L'homomorphisme d'anneaux `R →+* eMe` défini par `r ↦ algebraMap r * e`. -/
+noncomputable def cornerAlgMap (e : A) (he : e * e = e) : R →+* corner e he where
+  toFun := cornerAlgMapFn e he
+  map_one' := by
+    apply Subtype.ext
+    show (algebraMap R A 1 * e : A) = e
+    calc algebraMap R A 1 * e = 1 * e := by rw [map_one]
+      _ = e := one_mul e
+  map_mul' := by
+    intro r s
+    apply Subtype.ext
+    show (algebraMap R A (r * s) * e : A) = (algebraMap R A r * e) * (algebraMap R A s * e)
+    have h : (algebraMap R A r * e) * (algebraMap R A s * e) = algebraMap R A r * algebraMap R A s * e := by
+      calc (algebraMap R A r * e) * (algebraMap R A s * e)
+          = algebraMap R A r * (e * (algebraMap R A s * e)) := by rw [mul_assoc]
+        _ = algebraMap R A r * (e * (e * algebraMap R A s)) := by
+            rw [show e * (algebraMap R A s * e) = e * (e * algebraMap R A s) from by
+              rw [Algebra.commutes s e]]
+        _ = algebraMap R A r * ((e * e) * algebraMap R A s) := by rw [mul_assoc]
+        _ = algebraMap R A r * (e * algebraMap R A s) := by rw [he]
+        _ = (algebraMap R A r * e) * algebraMap R A s := by rw [mul_assoc]
+        _ = algebraMap R A r * (e * algebraMap R A s) := by rw [mul_assoc]
+        _ = algebraMap R A r * (algebraMap R A s * e) := by rw [Algebra.commutes s e]
+        _ = algebraMap R A r * algebraMap R A s * e := by rw [← mul_assoc]
+    calc algebraMap R A (r * s) * e
+        = (algebraMap R A r * algebraMap R A s) * e := by rw [map_mul]
+      _ = algebraMap R A r * algebraMap R A s * e := by rw [mul_assoc]
+      _ = (algebraMap R A r * e) * (algebraMap R A s * e) := by rw [← h]
+  map_zero' := by
+    apply Subtype.ext
+    show (algebraMap R A 0 * e : A) = 0
+    calc algebraMap R A 0 * e = 0 * e := by rw [map_zero]
+      _ = 0 := zero_mul e
+  map_add' := by
+    intro r s
+    apply Subtype.ext
+    show (algebraMap R A (r + s) * e : A) = (algebraMap R A r * e) + (algebraMap R A s * e)
+    calc algebraMap R A (r + s) * e
+        = (algebraMap R A r + algebraMap R A s) * e := by rw [map_add]
+      _ = (algebraMap R A r * e) + (algebraMap R A s * e) := by rw [add_mul]
+
+theorem cornerAlgMap_coe (e : A) (he : e * e = e) (r : R) : (cornerAlgMap e he r : A) = algebraMap R A r * e := rfl
+
+/-- L'action scalaire de `R` sur l'anneau-coin `eMe` définie par `r • x = algebraMap r * x`. -/
+noncomputable def cornerSMul (e : A) (he : e * e = e) (r : R) (x : corner e he) : corner e he :=
+  cornerMk he (algebraMap R A r * (x : A))
+    (by
+      calc e * (algebraMap R A r * (x : A))
+          = (e * algebraMap R A r) * (x : A) := by rw [mul_assoc]
+        _ = (algebraMap R A r * e) * (x : A) := by rw [Algebra.commutes]
+        _ = algebraMap R A r * (e * (x : A)) := by rw [← mul_assoc]
+        _ = algebraMap R A r * (x : A) := by rw [corner_left_mul he x])
+    (by
+      calc (algebraMap R A r * (x : A)) * e
+          = algebraMap R A r * ((x : A) * e) := by rw [mul_assoc]
+        _ = algebraMap R A r * (x : A) := by rw [corner_right_mul he x])
+
+@[simp] theorem cornerSMul_coe (e : A) (he : e * e = e) (r : R) (x : corner e he) :
+    (cornerSMul e he r x : A) = algebraMap R A r * (x : A) := rfl
+
+noncomputable instance cornerAlgebra (e : A) (he : e * e = e) : Algebra R (corner e he) where
+  smul := cornerSMul e he
+  algebraMap := cornerAlgMap e he
+  smul_def' := by
+    intro r x
+    apply Subtype.ext
+    show (algebraMap R A r * (x : A) : A) = (algebraMap R A r * e) * (x : A)
+    calc algebraMap R A r * (x : A)
+        = algebraMap R A r * (e * (x : A)) := congrArg (algebraMap R A r * ·) (corner_left_mul he x).symm
+        _ = (algebraMap R A r * e) * (x : A) := by rw [← mul_assoc]
+  commutes' := by
+    intro r x
+    apply Subtype.ext
+    show (algebraMap R A r * e) * (x : A) = (x : A) * (algebraMap R A r * e)
+    have hx1 : e * (x : A) = (x : A) := corner_left_mul he x
+    have hx2 : (x : A) * e = (x : A) := corner_right_mul he x
+    have hce : e * algebraMap R A r = algebraMap R A r * e := (Algebra.commutes r e).symm
+    calc (algebraMap R A r * e) * (x : A)
+        = algebraMap R A r * (e * (x : A)) := by rw [mul_assoc]
+      _ = algebraMap R A r * (x : A) := by rw [hx1]
+      _ = (x : A) * algebraMap R A r := by rw [Algebra.commutes]
+      _ = (x : A) * (e * algebraMap R A r) := by
+          rw [← mul_assoc, hx2]
+      _ = (x : A) * (algebraMap R A r * e) := by rw [hce]
+
+end AlgebraCorner
+
+/-! ### Les actions des coins de Pierce sur l'anneau ambiant et leurs classes d'action
+
+Chacun des coins `eMe` et `(1-e)M(1-e)` agit à gauche et à droite sur l'anneau ambiant `A` par
+multiplication. Ce sont de simples actions (`SMul`) : l'unité `e` d'un coin n'est pas `1`, donc
+ces actions ne sont pas unitaires et ne s'élèvent pas en modules. Les vraies structures
+bimodules portées par les composantes de Pierce (`eA(1-e)` et `(1-e)Ae`) sont construites dans
+`Foncteurs.lean` à partir de ces actions. -/
+
+section ModuleActions
+
+variable {A : Type u} [Ring A] (e : A) (he : e * e = e)
+
+/-- L'action à gauche du coin `eMe` sur l'anneau ambiant `A` : `c • a = c * a`. -/
+instance instSMulCornerA : SMul (corner e he) A where
+  smul c a := (c : A) * a
+
+/-- L'action à droite du coin `eMe` sur l'anneau ambiant `A` : `op c • a = a * c`. -/
+instance instSMulCornerAOp : SMul (corner e he)ᵐᵒᵖ A where
+  smul c a := a * (c.unop : A)
+
+/-- L'action à gauche du coin `(1-e)A(1-e)` sur l'anneau ambiant `A` : `c • a = c * a`. -/
+instance instSMulCornerOneSubEA : SMul (corner (1 - e) (oneSubE_idem e he)) A where
+  smul c a := (c : A) * a
+
+/-- L'action à droite du coin `(1-e)A(1-e)` sur l'anneau ambiant `A` : `op c • a = a * c`. -/
+instance instSMulCornerOneSubEAOp : SMul (corner (1 - e) (oneSubE_idem e he))ᵐᵒᵖ A where
+  smul c a := a * (c.unop : A)
+
+/-- Les actions à gauche de `eMe` et à droite de `(1-e)A(1-e)` sur `A` commutent. -/
+instance instSMulCommClassCornerCornerOneSubE :
+    SMulCommClass (corner e he) (corner (1 - e) (oneSubE_idem e he))ᵐᵒᵖ A where
+  smul_comm c b a := by
+    show (c : A) * ((a : A) * (b.unop : A)) = (c : A) * (a : A) * (b.unop : A)
+    exact (mul_assoc _ _ _).symm
+
+/-- Les actions à gauche de `(1-e)A(1-e)` et à droite de `eMe` sur `A` commutent. -/
+instance instSMulCommClassCornerOneSubECorner :
+    SMulCommClass (corner (1 - e) (oneSubE_idem e he)) (corner e he)ᵐᵒᵖ A where
+  smul_comm b c a := by
+    show (b : A) * ((a : A) * (c.unop : A)) = (b : A) * (a : A) * (c.unop : A)
+    exact (mul_assoc _ _ _).symm
+
+end ModuleActions
+
 end Pierce

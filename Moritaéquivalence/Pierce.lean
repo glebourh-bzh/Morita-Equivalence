@@ -157,4 +157,23 @@ theorem IsFull.of_sum (e : M) {s : Finset (M × M)}
   intro x _
   exact AddSubmonoid.subset_closure ⟨x.1, x.2, rfl⟩
 
+/-- **Pont liste → `IsFull`** (surjectivité « somme finie de produits »).
+
+`Pierce.surj_u` / `surj_v` et les hypothèses `f_surj` / `g_surj` d'`EquivalenceContext` donnent
+des *listes* `l` de couples `(a, b)` avec `Σ (aᵢ * e * bᵢ) = 1`. Ce lemme en déduit `IsFull e`,
+par induction sur la liste (le cas nil utilise `0 ∈ closure`, le cas cons `add_mem`). -/
+theorem IsFull.of_list (e : M) {l : List (M × M)}
+    (h : (l.map fun p => p.1 * e * p.2).sum = 1) : IsFull e := by
+  have key : ∀ k : List (M × M), (k.map fun p => p.1 * e * p.2).sum ∈
+      AddSubmonoid.closure {x | ∃ a b : M, x = a * e * b} := by
+    intro k
+    induction k with
+    | nil => exact AddSubmonoid.zero_mem _
+    | cons x xs ih =>
+        rw [List.map_cons, List.sum_cons]
+        exact AddSubmonoid.add_mem _
+          (AddSubmonoid.subset_closure ⟨x.1, x.2, rfl⟩) ih
+  rw [IsFull, ← h]
+  exact key l
+
 end Pierce

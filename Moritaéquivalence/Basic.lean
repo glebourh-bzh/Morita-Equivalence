@@ -87,15 +87,20 @@ structure PreEquivalenceData
   assoc_right : ∀ q p q', g q p • q' = MulOpposite.op (f p q') • q
 
 /-- Equivalence data: a pre-equivalence data where `f` and `g` are surjective, hence
-isomorphisms (theorem 1.3.2 of the document). -/
+isomorphisms (theorem 1.3.2 of the document).
+
+Surjectivity is expressed as « finite sum of products », faithfully mirroring the document's
+tensor product `P ⊗_B Q → A` (cf. `Morita.tex`, §1.3.2) : every element of `A` is a finite
+sum `Σᵢ f (pᵢ) (qᵢ)`, not a single product. This matches `Pierce.surj_u` / `Pierce.surj_v`
+(`PierceSurj.lean`), which provide exactly this decomposition. -/
 structure IsEquivalenceData
     (P Q : Type*)
     [AddCommGroup P] [Module A P] [Module Bᵐᵒᵖ P] [SMulCommClass A Bᵐᵒᵖ P]
     [AddCommGroup Q] [Module B Q] [Module Aᵐᵒᵖ Q] [SMulCommClass B Aᵐᵒᵖ Q] extends
     PreEquivalenceData A B P Q where
-  /-- `f` is surjective. -/
-  f_surj : ∀ a : A, ∃ p q, f p q = a
-  /-- `g` is surjective. -/
-  g_surj : ∀ b : B, ∃ q p, g q p = b
+  /-- `f` is surjective: every element of `A` is a finite sum `Σᵢ f (pᵢ) (qᵢ)`. -/
+  f_surj : ∀ a : A, ∃ l : List (P × Q), (l.map fun pq => f pq.1 pq.2).sum = a
+  /-- `g` is surjective: every element of `B` is a finite sum `Σⱼ g (qⱼ) (pⱼ)`. -/
+  g_surj : ∀ b : B, ∃ l : List (Q × P), (l.map fun qp => g qp.1 qp.2).sum = b
 
 end PreEquivalence

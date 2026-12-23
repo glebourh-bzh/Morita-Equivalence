@@ -8,8 +8,12 @@
 \usepackage{mathrsfs}
 \usepackage{enumitem}
 \usepackage{xcolor}
+\usepackage{array}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+% Les identifiants Lean (\texttt{...}) sont longs et non coupables : on donne à TeX
+% de la matière pour réajuster les lignes et éviter les débordements en marge.
+\emergencystretch=3em
 
 %--- Environnements théorèmes ---
 \theoremstyle{definition}
@@ -34,6 +38,10 @@
 % Symboles : \Mat = algèbre de Morita (MoritaAlg) ; \IsFull = prédicat « e est plein »
 \newcommand{\Mat}{\mathcal{M}}
 \newcommand{\IsFull}{\operatorname{IsFull}}
+% Catégories : R-peq (PreEqCat) et R-alg* (PointedAlgCat)
+\newcommand{\peq}{\operatorname{peq}}
+\newcommand{\algstar}{\mathfrak{alg}^*}
+\newcommand{\AlgCat}{\operatorname{AlgCat}}
 
 \title{\bfseries La Morita-équivalence formalisée en Lean\\
 \large Lemmes, théorèmes et preuves formalisés (Lean 4 / Mathlib)}
@@ -149,18 +157,137 @@ Les morphismes $f$ et $g$ satisfont les \emph{règles d'associativité} :
 \]
 \end{definition}
 
-\begin{remarque}
-Dans Mathlib, il n'existe pas de produit tensoriel équilibré sur un anneau non commutatif ; les
-morphismes $f$ et $g$ sont donc codés élément par élément ($f:P\to Q\to A$, $g:Q\to P\to B$),
-exactement comme les règles d'associativité du document. La $R$-linéarité, l'additivité et
-l'équilibrage de $f$ et $g$ font partie des données de la structure.
+\begin{remarque}\label{rem:tensor}
+Dans \texttt{Basic.lean}, les morphismes $f$ et $g$ sont codés élément par élément
+($f:P\to Q\to A$, $g:Q\to P\to B$), exactement comme les règles d'associativité du document ; la
+$R$-linéarité, l'additivité et l'équilibrage de $f$ et $g$ font partie des données de la structure.
+Ce choix était imposé par l'absence d'un produit tensoriel équilibré sur un anneau non commutatif
+dans Mathlib : \textbf{\texttt{TensorBimodules.lean} fournit désormais cette construction}, voir
+§\ref{sub:tensor}.
 \end{remarque}
 
 \begin{definition}[donnée d'équivalence]\lf{IsEquivalenceData, Basic.lean}
 Une donnée de pré-équivalence $(A,B,P,Q,f,g)$ est une \emph{donnée d'équivalence} si $f$ et $g$
-sont des isomorphismes de bimodules. Formellement, on suppose $f$ et $g$ surjectives ; le théorème
-1.3.2 du document en déduit qu'elles sont alors des isomorphismes.
+sont des isomorphismes de bimodules. Formellement, on suppose $f$ et $g$ surjectives sous la forme
+« somme finie de produits » : tout élément de $A$ (resp. $B$) est $\sum_i f(p_i,q_i)$ (resp.
+$\sum_j g(q_j,p_j)$). Le théorème 1.3.2 du document en déduit qu'elles sont alors des isomorphismes.
 \end{definition}
+
+\section{Briques bimodules : actions, tenseurs balancés et séparabilité}
+\label{sec:briques}
+
+Cette section réunit les trois briques (\texttt{ABRbimodule.lean}, \texttt{TensorBimodules.lean},
+\texttt{ProjectiveSeparableAlgebra.lean}) mises en place pour aborder le théorème 1.3.2. Il s'agit
+de \emph{structures} : elles ne portent pas encore les énoncés des équivalences de catégories de
+modules des théorèmes 1.3.1 à 1.3.5.
+
+\subsection{Le $A$-$B/R$-bimodule}\label{sub:bimodule}
+
+\begin{definition}[bimodule $A$-$B/R$]\lf{Bimodule, ABRbimodule.lean}
+Soient $R$ un anneau commutatif, $A$ et $B$ deux $R$-algèbres et $M$ un $R$-module additif muni d'une
+action à gauche de $A$ et d'une action à droite de $B$ (codée par une structure de
+$B^{\circ}$-module à gauche). La classe \texttt{Bimodule R A B M}, à valeurs dans \texttt{Prop},
+résume les trois conditions de compatibilité :
+\begin{itemize}[nosep]
+\item $M$ est un $R$-module à gauche compatible avec la $R$-algèbre $A$,
+i.e.\ \texttt{IsScalarTower R A M} ;
+\item $M$ est un $R$-module à droite, i.e.\ \texttt{IsScalarTower R B\textsuperscript{op} M} ;
+\item les deux actions commutent, i.e.\ \texttt{SMulCommClass A B\textsuperscript{op} M}, ce qui
+s'écrit $(a\cdot m)\cdot b=a\cdot(m\cdot b)$.
+\end{itemize}
+\end{definition}
+
+\begin{proposition}[action via l'algèbre tensorielle]\lf{Bimodule.toEnd, Bimodule.toTensorModule, ABRbimodule.lean}
+Un $A$-$B/R$-bimodule $M$ est la même chose qu'un module à gauche sur $A\otimes_R B^{\circ}$ :
+\texttt{Bimodule.toEnd} construit le morphisme d'$R$-algèbres
+$A\otimes_R B^{\circ}\to\End_R(M)$ et \texttt{Bimodule.toTensorModule} la structure de
+$(A\otimes_R B^{\circ})$-module sur $M$.
+\end{proposition}
+\begin{proof}
+Les deux actions $A\to\End_R(M)$ et $B^{\circ}\to\End_R(M)$ sont des morphismes d'$R$-algèbres : la
+composition des actions correspond à la multiplicativité (\texttt{mul\_smul}) et la $R$-centralité
+à \texttt{algebraMap\_smul}. Comme elles commutent — c'est exactement \texttt{SMulCommClass} — le
+lemme universel du produit tensoriel (\texttt{Algebra.TensorProduct.lift}) fournit le morphisme
+unique $A\otimes_R B^{\circ}\to\End_R(M)$, dont le module sous-jacent est celui cherché.
+\end{proof}
+
+\subsection{Le produit tensoriel balancé $P\otimes_B Q$}\label{sub:tensor}
+
+\begin{definition}[produit tensoriel balancé sur un anneau non commutatif]\lf{TensorBimodule, TensorBimodule.rel, TensorBimodule.tmul, TensorBimodule.smul\_tmul, TensorBimodules.lean}
+Soient $P$ un $A$-$B/R$-bimodule et $Q$ un $B$-$A/R$-bimodule. On note $\mathrm{rel}$ le sous-$R$-module
+de $P\otimes_R Q$ engendré par les
+\[
+(b\cdot p)\otimes q-p\otimes(b\cdot q)\quad (p\in P,\ q\in Q,\ b\in B),
+\]
+et le \textbf{produit tensoriel balancé} est le quotient
+$P\otimes_B Q:=(P\otimes_R Q)/\mathrm{rel}$ (notation \texttt{TensorBimodule R B P Q}). Le tenseur
+élémentaire $p\otimes_B q$ est noté \texttt{TensorBimodule.tmul} et l'équilibrage
+\texttt{TensorBimodule.smul\_tmul} s'écrit $(b\cdot p)\otimes_B q=p\otimes_B(b\cdot q)$.
+\end{definition}
+
+\begin{proposition}[principe d'induction sur les tenseurs]\lf{TensorBimodule.induction\_on, TensorBimodules.lean}
+Soit $C$ une propriété sur $P\otimes_B Q$. Si $C$ est vraie en $0$, stable par addition et vérifiée
+sur tous les tenseurs élémentaires, alors $C$ est vraie en tout point.
+\end{proposition}
+\begin{proof}
+On applique deux principes d'induction en cascade : d'abord
+\texttt{Submodule.Quotient.induction\_on} pour remonter du quotient $(P\otimes_R Q)/\mathrm{rel}$ à
+$P\otimes_R Q$, puis \texttt{TensorProduct.induction\_on} pour traiter un tenseur de $P\otimes_R Q$.
+Les trois cas obtenus (nul, tenseur élémentaire, somme) correspondent exactement aux trois
+hypothèses.
+\end{proof}
+
+\begin{proposition}[structure de $A$-$A/R$-bimodule]\lf{TensorBimodule.smul\_tmul\_left, TensorBimodule.smul\_tmul\_right, TensorBimodules.lean}
+$P\otimes_B Q$ est naturellement un $A$-$A/R$-bimodule : l'action à gauche de $A$ provient de celle
+de $P$ et l'action à droite de celle de $Q$, avec
+\[
+a\cdot(p\otimes q)=(a\cdot p)\otimes q,\qquad (p\otimes q)\cdot a=p\otimes(q\cdot a).
+\]
+\end{proposition}
+\begin{proof}
+\emph{Puits bien défini.} Sur $P\otimes_R Q$, l'application $(a,x)\mapsto a\cdot x$ est
+$R$-linéaire (construction par \texttt{TensorProduct.map}) et \emph{stabilise} $\mathrm{rel}$. C'est
+le point délicat : il utilise la compatibilité $R$-centrale des actions,
+$a\cdot(b\cdot p)=b\cdot(a\cdot p)$, de sorte que
+$a\cdot\big((b\cdot p)\otimes q-p\otimes(b\cdot q)\big)=(b\cdot(a\cdot p))\otimes q-(a\cdot p)\otimes(b\cdot q)$
+reste dans $\mathrm{rel}$ (\texttt{leftMulRaw\_mem\_rel}, et de même
+\texttt{rightMulRaw\_mem\_rel} à droite). Les applications descendent donc au quotient
+(\texttt{Submodule.mapQ}), d'où \texttt{leftMul} et \texttt{rightMul}.
+
+\emph{Lois de module.} Chacune se vérifie sur les tenseurs élémentaires — où elle se réduit à une
+loi dans $P$ ou dans $Q$ — puis se propage à tout $P\otimes_B Q$ par
+\texttt{TensorBimodule.induction\_on}. La compatibilité avec $R$ des deux actions donne
+\texttt{IsScalarTower R A} et \texttt{IsScalarTower R A\textsuperscript{op}}, et leur commutation
+\texttt{SMulCommClass A A\textsuperscript{op}} ; les trois conditions ensemble fournissent
+\texttt{Bimodule R A A (TensorBimodule R B P Q)}.
+\end{proof}
+
+\subsection{Algèbres séparables projectives}\label{sub:separable}
+
+\begin{definition}[algèbre enveloppante]\lf{EnvelopingAlgebra, envelopingModule, ProjectiveSeparableAlgebra.lean}
+L'\textbf{algèbre enveloppante} d'une $R$-algèbre $A$ est $A^e:=A\otimes_R A^{\circ}$ (notation
+\texttt{EnvelopingAlgebra R A}). L'anneau $A$ munit $A^e$ d'une structure de module à gauche par
+\[
+(x\otimes y^{\circ})\cdot a\ =\ x\,a\,y,
+\]
+notée \texttt{envelopingModule}.
+\end{definition}
+
+\begin{definition}[séparabilité]\lf{Algebra.IsSeparableRing, Algebra.IsProjectiveSeparable, ProjectiveSeparableAlgebra.lean}
+Une $R$-algèbre $A$ est \textbf{séparable} (\texttt{Algebra.IsSeparableRing}) si $A$ est un module
+\emph{projectif} sur son algèbre enveloppante $A^e$. Elle est \textbf{séparable projective}
+(\texttt{Algebra.IsProjectiveSeparable}) si elle est en outre projective comme $R$-module ; cette
+classe étend \texttt{Algebra.IsSeparableRing}.
+\end{definition}
+
+\begin{remarque}[portée de ces briques]\label{rem:briques}
+Le théorème 1.3.1 ($-\otimes_A P$ et $-\otimes_B Q$ sont des $R$-équivalences) s'énonce désormais
+formellement : le tenseur $P\otimes_B Q$ existe (\S\ref{sub:tensor}) et les bimodules sont
+caractérisés par leur action via $A\otimes_R B^{\circ}$ (\S\ref{sub:bimodule}). Il reste à établir
+qu'il est \emph{functoriel} et qu'il induit une équivalence de catégories, ce qui exige la théorie
+des modules projectifs de type fini (théorème 1.3.2). La séparabilité
+(\S\ref{sub:separable}) intervient dans la caractérisation des algèbres de Morita « bien portées ».
+\end{remarque}
 
 \section{Algèbres de Morita}
 \label{sec:moritaalg}
@@ -217,9 +344,11 @@ $d.\mathit{central\_Q}$.
 \begin{remarque}[proposition 1.4.1]
 Ces résultats formalisent la direction « donnée de pré-équivalence $\Rightarrow$ algèbre de Morita »
 de la proposition 1.4.1 du document. La réciproque, ainsi que les équivalences de catégories
-$R$-peq $\simeq$ $R$-alg\textsuperscript{*} (foncteurs $\mathfrak{M}$ et $\mathfrak{P}$, théorèmes
-1.4.2 et 1.4.4), ne sont \emph{pas} formalisées : elles exigent la théorie des bimodules projectifs
-de type fini et une quantité substantielle de théorie des catégories.
+$R$-$\peq$ $\simeq$ $R$-$\algstar$ (théorèmes 1.4.2 et 1.4.4), ne sont \emph{pas} formalisées : elles
+exigent la théorie des bimodules projectifs de type fini. Les catégories elles-mêmes sont, elles,
+formalisées (§\ref{sub:categories}) ; le foncteur $\mathfrak{M}$ (\texttt{MoritaFunctor}) et l'objet
+$\mathfrak{P}$ (\texttt{piercePreEqCat}) de la décomposition de Pierce le sont déjà
+(§\ref{sub:foncteurs}).
 \end{remarque}
 
 \subsection{R-algèbres pointées et algèbres de Morita}
@@ -227,7 +356,8 @@ de type fini et une quantité substantielle de théorie des catégories.
 \begin{definition}[R-algèbre pointée]\lf{PointedAlgebra, PointedAlgebraHom, Pointed.lean}
 Une \emph{$R$-algèbre pointée} est un couple $(A,e)$ où $A$ est une $R$-algèbre et $e$ un idempotent
 de $A$ ($e^2=e$). Un morphisme $f:(A,e_A)\to(B,e_B)$ est un morphisme de $R$-algèbres tel que
-$f(e_A)=e_B$. Cela définit la catégorie $R\text{-}\mathfrak{alg}^*$.
+$f(e_A)=e_B$. Les couples $(A,e)$ munis de ces morphismes forment la catégorie
+$R$-$\algstar$ (voir §\ref{sub:categories}).
 \end{definition}
 
 \begin{definition}[algèbre de Morita, définition 1.4.3]\lf{IsMoritaAlgebra, Pointed.lean}
@@ -264,6 +394,157 @@ laissent que la composante correspondante). La somme des quatre projectés recom
 par composante. En Lean, la décomposition globale est \texttt{Pierce.decomposition} injectée dans
 $\Mat$, qui porte une instance $\Mat.\mathit{Ring}$.
 \end{proof}
+
+\subsection{Les catégories $R$-$\peq$ et $R$-$\algstar$ (1.4.1)}\label{sub:categories}
+
+\begin{definition}[catégorie $R$-$\peq$ des données de pré-équivalence]\lf{PreEqCat, PreEqHom, PreEqHom.map\_apb, PreEqHom.map\_bqa, Category.lean}
+La catégorie $R$-$\peq$ (notation \texttt{PreEqCat R}) a pour objets les données de pré-équivalence
+$(A,B,P,Q,f,g)$ sur $R$, portées par le \texttt{MoritaContext} de $R$-algèbres $A$, $B$ et de
+bimodules $R$-centraux $P$ ($A$-$B$) et $Q$ ($B$-$A$). Ses morphismes
+$\omega=(\omega_A,\omega_B,\omega_P,\omega_Q)$ sont les quadruples (\texttt{PreEqHom}) où
+$\omega_A:A\to A'$ et $\omega_B:B\to B'$ sont des morphismes d'anneaux, $\omega_P:P\to P'$ et
+$\omega_Q:Q\to Q'$ sont additifs et compatibles avec les structures bimodules, vérifiant les deux
+relations de compatibilité
+\[\omega_A(f(p,q))=f'(\omega_P p,\omega_Q q),\qquad \omega_B(g(q,p))=g'(\omega_Q q,\omega_P p).\]
+Les relations bilinéaires du document
+$\omega_P(a\cdot p\cdot b)=\omega_A(a)\cdot\omega_P(p)\cdot\omega_B(b)$ et
+$\omega_Q(b\cdot q\cdot a)=\omega_B(b)\cdot\omega_Q(q)\cdot\omega_A(a)$
+sont des \emph{lemmes dérivés} (\texttt{PreEqHom.map\_apb}, \texttt{PreEqHom.map\_bqa}).
+\end{definition}
+
+\begin{definition}[catégorie $R$-$\algstar$ des algèbres pointées]\lf{PointedAlgCat, PointedAlgCat.instCategory, toPointedAlgebra, ofPointedAlgebra, Category.lean}
+La catégorie $R$-$\algstar$ (notation \texttt{PointedAlgCat R}) a pour objets les couples
+$(A,e)$ avec $A$ une $R$-algèbre et $e\in A$ idempotent ; ses morphismes sont les
+\texttt{PointedAlgebraHom} ($f(e_A)=e_B$). Les foncteurs d'oubli et de reconstruction
+\texttt{toPointedAlgebra} et \texttt{ofPointedAlgebra} relient $R$-$\algstar$ aux
+\texttt{PointedAlgebra} de \texttt{Pointed.lean}. La structure de catégorie est enregistrée
+(\texttt{Category (PointedAlgCat R)}) ; l'extensionnalité des morphismes s'obtient par
+irrélevance de la preuve (\texttt{PointedAlgebraHom.ext}, \texttt{PreEqHom.ext}).
+\end{definition}
+
+\begin{definition}[sous-catégories pleines $R$-$\mathfrak{Mor}$ et $R$-$\mathfrak{eq}$]\lf{moritaObjProp, MoritaAlgSubcat, eqDataObjProp, EqSubcat, Category.lean}
+Les sous-catégories pleines (\texttt{FullSubcategory}) de \texttt{PointedAlgCat R} et
+\texttt{PreEqCat R} sélectionnent, d'une part les objets dont l'idempotent est plein
+(\texttt{IsMoritaAlgebra}, §\ref{sub:mat}), d'autre part les données d'équivalence
+(surjectivité de $f$ et de $g$, cf. \texttt{EquivalenceContext}). Leurs structures de catégorie
+sont fournies automatiquement par \texttt{FullSubcategory.category}.
+\end{definition}
+
+\subsection{Les foncteurs $\mathfrak{M}$ et $\mathfrak{P}$ (théorème 1.4.2)}\label{sub:foncteurs}
+
+\begin{definition}[le foncteur $\mathfrak{M}$]\lf{MoritaFunctor, MObj, MMap, Foncteurs.lean}
+Le foncteur $\mathfrak{M}\colon R\text{-}\peq\to R\text{-}\algstar$ (notation \texttt{MoritaFunctor})
+envoie une donnée de pré-équivalence $S=(A,B,P,Q,f,g)$ sur l'algèbre pointée
+$(\Mat(d_S),\,\Mat.\mathit{idem})$ où $\Mat.\mathit{idem}=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$
+est l'idempotent fondamental du §\ref{sub:mat}. Sur les morphismes,
+$\omega=(\omega_A,\omega_B,\omega_P,\omega_Q)$ est envoyé sur la matrice
+$(\omega_A\ \omega_P;\ \omega_Q\ \omega_B)$. Les lois de foncteur
+($\mathfrak{M}(\mathrm{id}_S)=\mathrm{id}_{\mathfrak{M}S}$ et
+$\mathfrak{M}(\zeta\circ\omega)=\mathfrak{M}(\zeta)\circ\mathfrak{M}(\omega)$) sont démontrées ; la
+préservation de l'idempotent pointé repose sur les lemmes $\omega_P(0)=0$ et $\omega_Q(0)=0$.
+\end{definition}
+
+\begin{definition}[l'objet $\mathfrak{P}$ : décomposition de Pierce à deux idempotents]\lf{piercePreEqCat, pierceData, eAf, fAe, Foncteurs.lean}
+Soient $e$ et $f$ deux idempotents \emph{indépendants} d'une $R$-algèbre $A$ ($e^2=e$, $f^2=f$). On
+pose les composantes croisées
+\[
+eAf:=\{x\in A\mid e\,x\,f=x\},\qquad fAe:=\{x\in A\mid f\,x\,e=x\},
+\]
+qui sont des sous-$R$-modules de $A$ (notation \texttt{eAf}, \texttt{fAe}). L'objet
+$\mathfrak{P}(A,e,f)$ de $R$-$\peq$ (notation \texttt{piercePreEqCat}) est le contexte de Morita
+\[
+\big(\mathrm{corner}\,e,\ \mathrm{corner}\,f,\ eAf,\ fAe,\ u,\ v\big),
+\]
+où les deux algèbres sont les anneaux-coin \texttt{corner e} et \texttt{corner f} (cf.
+§\ref{sub:coin}), les bimodules $P=eAf$ et $Q=fAe$ sont munis de leurs structures de bimodules
+($A$-$\mathrm{corner}\,f$ pour $P$, $\mathrm{corner}\,f$-$A$ pour $Q$, etc.), et les produits
+croisés sont $u(p,q)=p\,q\in eAe$ et $v(q,p)=q\,p\in fAf$ (notation \texttt{pierceData}). Les lois
+de bimodules, la $R$-centralité (\texttt{central\_P}, \texttt{central\_Q}) et les règles
+d'associativité de $u$ et $v$ sont démontrées.
+\end{definition}
+
+\begin{definition}[le foncteur $\mathfrak{P}$]\lf{PierceFunctor, pierceObj, PierceMap, cornerMapRingHom, eAfMap, fAeMap, Foncteurs.lean}
+Le foncteur $\mathfrak{P}\colon R\text{-}\algstar\to R\text{-}\peq$ (notation
+\texttt{PierceFunctor}) envoie une algèbre pointée $(A,e)$ sur l'objet de Pierce construit pour la
+paire d'idempotents indépendants $(e,\,1-e)$ :
+\[
+\mathfrak{P}(A,e)=\big(\mathrm{corner}\,e,\ \mathrm{corner}\,(1-e),\ eA(1-e),\ (1-e)Ae,\ u,\ v\big),
+\]
+c'est-à-dire $\mathfrak{P}(A,e)=\mathfrak{P}(A,e,1-e)$ de la définition précédente (notation
+\texttt{pierceObj}) ; les deux anneaux-coin sont les facteurs de Pierce de $A$. Un morphisme pointé
+$\varphi:(A,e)\to(A',e')$, c'est-à-dire $\varphi(e)=e'$, est envoyé sur le quadruple des restrictions
+de $\varphi$ aux quatre composantes,
+\[
+\mathfrak{P}(\varphi)=\big(\varphi|_{eAe},\ \varphi|_{(1-e)A(1-e)},\ \varphi|_{eA(1-e)},\ \varphi|_{(1-e)Ae}\big),
+\]
+soit le morphisme $\texttt{PreEqHom}$ construit à partir de $\texttt{cornerMapRingHom}\,\varphi$,
+$\texttt{cornerMapRingHom}\,\varphi$, $\texttt{eAfMap}\,\varphi$ et $\texttt{fAeMap}\,\varphi$
+(notation \texttt{PierceMap}). Les lois de foncteur ($\mathfrak{P}(\mathrm{id})=\mathrm{id}$ et
+$\mathfrak{P}(\zeta\circ\varphi)=\mathfrak{P}(\zeta)\circ\mathfrak{P}(\varphi)$) sont démontrées,
+par extensionnalité sur les coins et sur les composantes.
+\end{definition}
+
+\begin{lemme}[orthogonalité de Pierce]\lf{pierce\_mul\_orthogonal, pierce\_annihilate, Foncteurs.lean}
+Soient $L_1,R_1,L_2,R_2,u,v$ six éléments d'un anneau $M$ tels que
+$u=L_1\,u\,R_1$, $v=L_2\,v\,R_2$ et $R_1\,L_2=0$. Alors $u\,v=0$.
+Plus généralement, si $u=L'\,u\,R'$ et si $L\,L'=0$ ou $R'\,R=0$, alors $L\,u\,R=0$.
+\end{lemme}
+\begin{proof}
+Dans le premier cas, par associativité,
+\[
+u\,v=(L_1\,u\,R_1)(L_2\,v\,R_2)=L_1\,u\,\big(R_1\,L_2\big)\,v\,R_2=0,
+\]
+car le facteur central $R_1L_2$ est nul. Dans le second, on remplace $u$ par $L'\,u\,R'$ :
+$L\,u\,R=L\,(L'\,u\,R')\,R=(L\,L')\,u\,(R'\,R)$, et l'un des deux facteurs $L\,L'$ ou $R'\,R$ est
+nul par hypothèse.
+\end{proof}
+
+\begin{proposition}[counit de l'adjonction $\mathfrak{M}\dashv\mathfrak{P}$]\lf{MoritaEq.counit, counitMap, counitInv, Foncteurs.lean}
+Pour toute algèbre pointée $T=(A,e)$, l'algèbre $\mathfrak{M}(\mathfrak{P}(T))$ est canoniquement
+isomorphe à $T$ :
+\[
+\varepsilon_T\colon\ \mathfrak{M}(\mathfrak{P}(T))\ \xrightarrow{\ \sim\ }\ T .
+\]
+\end{proposition}
+\begin{proof}
+L'algèbre $\Mat(d_{\mathfrak{P}(T)})$ est, par définition de $\mathfrak{M}$, l'algèbre des matrices
+$2\times2$ dont les coefficients vivent dans les quatre composantes de Pierce de $A$ :
+\[
+x=\begin{psmallmatrix} a & p \\ q & b\end{psmallmatrix},\qquad
+a\in eAe,\quad p\in eA(1-e),\quad q\in(1-e)Ae,\quad b\in(1-e)A(1-e).
+\]
+
+\emph{Sens direct} (\texttt{counitMap}) : $\varepsilon_T(x)=a+p+q+b$, la somme des quatre composantes
+replongées dans $A$ — c'est l'isomorphisme de décomposition de Pierce. \emph{Sens réciproque}
+(\texttt{counitInv}) : $x\mapsto(exe,\ ex(1-e),\ (1-e)xe,\ (1-e)x(1-e))$, ses quatre composantes de
+Pierce.
+
+\emph{Que les deux composées soient l'identité.} Pour
+$\varepsilon_T^{-1}\circ\varepsilon_T=\mathrm{id}_{\mathfrak{M}(\mathfrak{P}(T))}$, on se ramène,
+composante par composante, à l'absorption par son propre couple d'idempotents
+($e\,x_{aa}\,e=x_{aa}$, $e\,x_{pp}\,(1-e)=x_{pp}$, $(1-e)\,x_{qq}\,e=x_{qq}$,
+$(1-e)\,x_{bb}\,(1-e)=x_{bb}$). Il reste une identité non commutative dans un anneau : le produit des
+matrices développe seize termes dont les douze termes croisés s'annulent exactement par ces
+propriétés d'absorption et l'orthogonalité $e(1-e)=(1-e)e=0$. Le calcul est confié à
+\texttt{noncomm\_ring}, augmenté du lemme d'orthogonalité de Pierce ci-dessus. Pour
+$\varepsilon_T\circ\varepsilon_T^{-1}=\mathrm{id}_T$, la somme des quatre composantes recompose tout
+élément : c'est précisément \texttt{MoritaAlg.pierce\_sum}, elle-même conséquence de
+\texttt{Pierce.decomposition}.
+\end{proof}
+
+\begin{remarque}[théorème 1.4.2, état restant]\label{rem:etat142}
+Le foncteur $\mathfrak{M}$ (\texttt{MoritaFunctor}) est \emph{entièrement formalisé} (action sur les
+objets et sur les morphismes) ; le foncteur $\mathfrak{P}$ (\texttt{PierceFunctor}) l'est
+à son tour, à la fois sur les objets (\texttt{pierceObj}) et sur les morphismes
+(\texttt{PierceMap}) ; et le counit $\varepsilon_T:\mathfrak{M}(\mathfrak{P}(T))\simeq T$ est
+démontré. \textbf{Manquent} l'unité $\eta_S:S\simeq\mathfrak{P}(\mathfrak{M}(S))$ du côté des
+données de pré-équivalence, les triangles d'isomorphisme
+($\mathfrak{M}\circ\mathfrak{P}\Rightarrow\mathrm{id}$ et
+$\mathfrak{P}\circ\mathfrak{M}\Rightarrow\mathrm{id}$) et l'équivalence
+\texttt{moritaEquivalence} : cela exige la théorie des bimodules projectifs de type fini du
+théorème 1.3.2. Les briques correspondantes sont en place (§\ref{sec:briques}), mais les énoncés des
+théorèmes 1.3.1 à 1.3.5 ne sont pas encore formalisés.
+\end{remarque}
 
 
 \section{Décomposition de Pierce}\label{sec:pierce}
@@ -351,12 +632,15 @@ On utilise la fermeture additive d'un sous-monoïde (\texttt{AddSubmonoid.closur
 tandis que $AeA$ est l'idéal \emph{bilatère} engendré par $e$.
 \end{remarque}
 
-\begin{proposition}[constructions de $\IsFull$]\lf{IsFull.of\_two, IsFull.of\_sum, Pierce.lean}
-Si $1 = a_1 e b_1 + a_2 e b_2$ (resp. $1=\sum_i a_i e b_i$, somme finie), alors $\IsFull(e)$.
+\begin{proposition}[constructions de $\IsFull$]\lf{IsFull.of\_two, IsFull.of\_sum, IsFull.of\_list, Pierce.lean}
+Si $1 = a_1 e b_1 + a_2 e b_2$ (resp. $1=\sum_i a_i e b_i$, somme finie de produits), alors
+$\IsFull(e)$. Le lemme \texttt{IsFull.of\_list} déduit $\IsFull(e)$ d'une liste $l$ de couples
+$(a,b)$ avec $\sum (a_i e b_i) = 1$, forme fournie par la surjectivité « somme finie » de $f$ et $g$.
 \end{proposition}
 \begin{proof}
 Chaque produit $a_i e b_i$ appartient à l'ensemble générateur, donc sa fermeture additive contient
-la somme $\sum_i a_i e b_i = 1$.
+la somme $\sum_i a_i e b_i = 1$. Pour \texttt{IsFull.of\_list}, on procède par induction sur la
+liste (cas nil : $0 \in$ fermeture ; cas cons : \texttt{add\_mem}).
 \end{proof}
 
 
@@ -428,12 +712,14 @@ Dans l'algèbre de Morita $\Mat$, si $g$ est surjective alors $e=\begin{psmallma
 est plein ; si $f$ est surjective alors $1-e$ est plein.
 \end{proposition}
 \begin{proof}
-Par surjectivité de $g$ en $1$, il existe $q,p$ avec $g(q,p)=1$. On utilise les deux produits
-$e\cdot e\cdot e = e$ et
+Par surjectivité de $g$ (forme « somme finie de produits », cf. \texttt{EquivalenceContext.g\_surj}),
+il existe une liste $l$ de couples $(q,p)$ avec $\sum_i g(q_i,p_i)=1$. On utilise les deux produits
+$e\cdot e\cdot e = e$ et, pour chaque couple $(q,p)$,
 $\begin{psmallmatrix}0&0\\q&0\end{psmallmatrix}\cdot e\cdot\begin{psmallmatrix}0&p\\0&0\end{psmallmatrix}
-= \begin{psmallmatrix}0&0\\0&g(q,p)\end{psmallmatrix} = 1-e$. Donc
-$1 = e+(1-e)$ est somme de deux produits $a e b$ : par \texttt{IsFull.of\_two}, $\IsFull(e)$.
-La moitié $f$ est symétrique, avec $(1-e)^3=1-e$ et un produit fournissant la composante $(1,1)$.
+= \begin{psmallmatrix}0&0\\0&g(q,p)\end{psmallmatrix}$ ; la somme sur la liste vaut
+$\begin{psmallmatrix}0&0\\0&1\end{psmallmatrix} = 1-e$. Donc $1 = e+(1-e)$ est dans la fermeture
+additive des produits $a e b$ : par \texttt{IsFull.of\_list}, $\IsFull(e)$.
+La moitié $f$ est symétrique, avec $(1-e)^3=1-e$ et une liste fournissant la composante $(1,1)$.
 \end{proof}
 
 \begin{theoreme}[théorème 1.4.4, direction 2]\lf{moritaAlg\_isMoritaAlgebra, Pointed.lean}
@@ -449,8 +735,10 @@ $1-e=\Mat.\mathit{oneSubIdem}$.
 \begin{remarque}
 La réciproque (théorème 1.4.4, direction « algèbre de Morita $\Rightarrow$ donnée d'équivalence »)
 passe par le foncteur $\mathfrak{P}$ et la décomposition de Pierce ; sa partie « surjectivité de
-$u$ et $v$ » est formalisée ci-dessus, mais le foncteur $\mathfrak{P}$ lui-même exige la théorie
-des catégories de modules et n'est pas formalisé.
+$u$ et $v$ » est formalisée ci-dessus, et l'objet $\mathfrak{P}(A,e,f)$ de la décomposition de Pierce
+est défini (\texttt{piercePreEqCat}, §\ref{sub:foncteurs}), mais le foncteur $\mathfrak{P}$
+(\texttt{PierceFunctor}, action sur les morphismes) lui-même exige la théorie des catégories de
+modules et n'est pas formalisé.
 \end{remarque}
 
 
@@ -569,15 +857,18 @@ le fait qu'une donnée d'équivalence donne une algèbre de Morita
 \end{remarque}
 
 \begin{proposition}[théorèmes 1.4.2 et 1.4.4, directions non formalisées]
-Les équivalences de catégories $R$-peq $\simeq$ $R$-alg\textsuperscript{*} des théorèmes 1.4.2 et
-1.4.4 (foncteurs $\mathfrak{M}$ et $\mathfrak{P}$) ne sont \emph{pas} formalisées, ni la
+Les équivalences de catégories $R$-$\peq$ $\simeq$ $R$-$\algstar$ des théorèmes 1.4.2 et
+1.4.4 ne sont \emph{pas} formalisées, ni la
 construction des données d'équivalence à partir d'un isomorphisme d'algèbres, ni le théorème 1.3.2.
 \end{proposition}
 \begin{proof}
-Elles exigent la théorie des bimodules projectifs de type fini et une quantité substantielle de
-théorie des catégories (la structure d'équivalence, la fonctorialité de $\mathfrak{P}$). La direction
-« donnée d'équivalence $\Rightarrow$ algèbre de Morita » du théorème 1.4.4 est, elle, formalisée
-(\texttt{moritaAlg\_isMoritaAlgebra}).
+Les \emph{catégories} $R$-$\peq$ et $R$-$\algstar$ sont formalisées (\S\ref{sub:categories} :
+\texttt{PreEqCat}, \texttt{PointedAlgCat}, sous-catégories pleines) ; les deux foncteurs
+$\mathfrak{M}$ (\texttt{MoritaFunctor}) et $\mathfrak{P}$ (\texttt{PierceFunctor}) le sont aussi,
+ainsi que le counit $\varepsilon_T$ (§\ref{sub:foncteurs}) ; mais l'unité $\eta_S$, la quasi-inverse
+et les triangles d'isomorphisme exigent la théorie des bimodules projectifs de type fini. La
+direction « donnée d'équivalence $\Rightarrow$ algèbre de Morita » du théorème 1.4.4 est, elle,
+formalisée (\texttt{moritaAlg\_isMoritaAlgebra}).
 \end{proof}
 
 \section{Synthèse des résultats formalisés}
@@ -585,10 +876,10 @@ théorie des catégories (la structure d'équivalence, la fonctorialité de $\ma
 
 \begin{center}
 \small
-\begin{tabular}{|l|l|}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}@{}>{\raggedright\arraybackslash}p{0.52\textwidth}@{}}
 \hline
 \textbf{Résultat} & \textbf{Nom Lean (fichier)}\\
-\hline
 \hline
 R-foncteur : foncteur $R$-linéaire & IsRFoncteur (RFoncteur.lean)\\
 Stabilité par identité et composé & isRFoncteur\_id, isRFoncteur\_comp\\
@@ -598,7 +889,17 @@ Relation d'équivalence & morita\_refl, morita\_symm, morita\_trans\\
 Données de pré-équivalence / d'équivalence & PreEquivalenceData, IsEquivalenceData\\
 Contexte de Morita (bimodules $R$-centraux) & MoritaContext (MoritaAlgebra.lean)\\
 Algèbre de Morita $\Mat$ (anneau, $R$-algèbre) & MoritaAlg (MoritaAlgebra.lean)\\
-$R$-algèbre pointée, catégorie $R$-alg$^*$ & PointedAlgebra, PointedAlgebraHom\\
+$R$-algèbre pointée, catégorie $R$-$\algstar$ & PointedAlgebra, PointedAlgebraHom, PointedAlgCat (Category.lean)\\
+Catégorie $R$-$\peq$ des données de pré-équivalence & PreEqCat, PreEqHom, PreEqHom.ext (Category.lean)\\
+Sous-catégories pleines $R$-$\mathfrak{eq}$ et $R$-$\mathfrak{Mor}$ & MoritaAlgSubcat, EqSubcat (Category.lean)\\
+Foncteur $\mathfrak{M}\colon R\text{-}\peq\to R\text{-}\algstar$ (théorème 1.4.2) & MoritaFunctor, MObj, MMap (Foncteurs.lean)\\
+Objet $\mathfrak{P}$ de Pierce (deux idempotents $e$, $f$) & piercePreEqCat, pierceData, eAf, fAe (Foncteurs.lean)\\
+Foncteur $\mathfrak{P}\colon R\text{-}\algstar\to R\text{-}\peq$ (théorème 1.4.2) & PierceFunctor, pierceObj, PierceMap (Foncteurs.lean)\\
+Counit $\varepsilon_T:\mathfrak{M}(\mathfrak{P}(T))\simeq T$ & MoritaEq.counit, counitMap, counitInv (Foncteurs.lean)\\
+Orthogonalité de Pierce & pierce\_mul\_orthogonal, pierce\_annihilate (Foncteurs.lean)\\
+$A$-$B/R$-bimodule et action via $A\otimes_R B^{\circ}$ & Bimodule, Bimodule.toEnd (ABRbimodule.lean)\\
+Produit tensoriel balancé $P\otimes_B Q$ & TensorBimodule, TensorBimodule.induction\_on (TensorBimodules.lean)\\
+Algèbre enveloppante, séparabilité projective & EnvelopingAlgebra, Algebra.IsSeparableRing (ProjectiveSeparableAlgebra.lean)\\
 Algèbre de Morita pointée ($e$ et $1-e$ pleins) & IsMoritaAlgebra, idem\_isFull\_of\_g\_surj, oneSubIdem\_isFull\_of\_f\_surj\\
 Idempotents fondamentaux $e$, $1-e$ & MoritaAlg.idem, oneSubIdem\\
 Décomposition de Pierce & Pierce.decomposition\\
@@ -616,11 +917,16 @@ Isomorphisme $Z(M)\simeq Z(eMe)$ (prop. 2.1.1) & centerCornerEquiv (CenterEquiv.
 \end{center}
 
 \begin{remarque}[limites de la formalisation]
-Les résultats \emph{non} formalisés sont : les équivalences de catégories $R$-peq
-$\simeq$ $R$-alg\textsuperscript{*} (théorèmes 1.4.2 et 1.4.4), les foncteurs $\mathfrak{M}$ et
-$\mathfrak{P}$, l'isomorphisme de bimodules $g$, le théorème 1.3.2, et le théorème 2.3.1
+Les résultats \emph{non} formalisés sont : les équivalences de catégories $R$-$\peq$
+$\simeq$ $R$-$\algstar$ (théorèmes 1.4.2 et 1.4.4), l'unité
+$\eta_S:S\simeq\mathfrak{P}(\mathfrak{M}(S))$, la quasi-inverse et les triangles d'isomorphisme,
+l'isomorphisme de bimodules $g$, le théorème 1.3.2, et le théorème 2.3.1
 ($Z(A)\simeq Z(B)$ pour $A$ et $B$ Morita-équivalentes). La réciproque du corollaire 2.3.1
-($Z(A)\simeq Z(B)\Rightarrow$ Morita-équivalence) ne l'est pas non plus. En revanche, l'isomorphisme
+($Z(A)\simeq Z(B)\Rightarrow$ Morita-équivalence) ne l'est pas non plus. En revanche, les catégories
+elles-mêmes ($R$-$\peq$, $R$-$\algstar$ et leurs sous-catégories pleines) sont formalisées
+(\S\ref{sub:categories}), les deux foncteurs $\mathfrak{M}$ (\texttt{MoritaFunctor}) et
+$\mathfrak{P}$ (\texttt{PierceFunctor}) de la décomposition de Pierce le sont, ainsi que leur counit
+$\varepsilon_T$ (\S\ref{sub:foncteurs}), l'isomorphisme
 $Z(M)\simeq Z(eMe)$ pour un idempotent plein est formalisé (\texttt{centerCornerEquiv}), ainsi que
 la surjectivité de $u$ et $v$ et la direction « donnée d'équivalence $\Rightarrow$ algèbre de
 Morita » du théorème 1.4.4.
