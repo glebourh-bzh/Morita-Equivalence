@@ -8,6 +8,7 @@ import Moritaéquivalence.Corner
 import Moritaéquivalence.CenterEquiv
 import Moritaéquivalence.Pointed
 import Moritaéquivalence.Category
+import Moritaéquivalence.CatEquiv
 import Moritaéquivalence.Converse
 import Moritaéquivalence.Foncteurs
 import Moritaéquivalence.ABRbimodule

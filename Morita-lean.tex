@@ -865,8 +865,11 @@ construction des données d'équivalence à partir d'un isomorphisme d'algèbres
 Les \emph{catégories} $R$-$\peq$ et $R$-$\algstar$ sont formalisées (\S\ref{sub:categories} :
 \texttt{PreEqCat}, \texttt{PointedAlgCat}, sous-catégories pleines) ; les deux foncteurs
 $\mathfrak{M}$ (\texttt{MoritaFunctor}) et $\mathfrak{P}$ (\texttt{PierceFunctor}) le sont aussi,
-ainsi que le counit $\varepsilon_T$ (§\ref{sub:foncteurs}) ; mais l'unité $\eta_S$, la quasi-inverse
-et les triangles d'isomorphisme exigent la théorie des bimodules projectifs de type fini. La
+ainsi que le counit $\varepsilon_T$ (§\ref{sub:foncteurs}), la phase 1 du théorème 1.4.4
+(\texttt{pierceObj\_isEqData}, \texttt{Morita144.lean}) et le \emph{morphisme} unitaire
+$\eta_S : S \to \mathfrak{P}(\mathfrak{M}(S))$ (\texttt{unitHom}, \texttt{CatEquiv.lean}) ; mais
+l'-inverse, l'isomorphisme $S \simeq \mathfrak{P}(\mathfrak{M}(S))$, la naturalité et les triangles
+d'isomorphisme exigent la théorie des bimodules projectifs de type fini. La
 direction « donnée d'équivalence $\Rightarrow$ algèbre de Morita » du théorème 1.4.4 est, elle,
 formalisée (\texttt{moritaAlg\_isMoritaAlgebra}).
 \end{proof}
