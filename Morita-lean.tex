@@ -840,6 +840,89 @@ l'additivité de $f$ découlent de $e\,c_1\,e\,c_2=e\,c_1c_2$ et $e(c_1+c_2)=ec_
 de ces faits est assemblé en \texttt{centerCornerEquiv}.
 \end{proof}
 
+\section{Bimodules inversibles et fidèle projectivité}\label{sec:bimodules}
+
+\subsection{Bimodules et produit tensoriel balancé}\label{sub:bimodules}
+
+\begin{definition}[bimodule sur un anneau non commutatif]\lf{Bimodule, Bimodule.toEnd, Bimodule.toTensorModule, ABRbimodule.lean}
+Soient $A$ et $B$ deux $R$-algèbres (non nécessairement commutatives) et $M$ un $R$-module. Un
+\textbf{$(A,B)$-bimodule sur $R$} (classe \texttt{Bimodule R A B M}) est un module à gauche $M$ sur
+$A$ et à droite sur $B$ — ces deux actions étant compatibles sur $R$ et commutant entre elles
+(\texttt{IsScalarTower R A M}, \texttt{IsScalarTower R Bᵐᵒᵖ M}, \texttt{SMulCommClass A Bᵐᵒᵖ M}). La
+structure d'anneau (et non d'$R$-algèbre) de $A$ et $B$ impose d'énoncer la structure bimodule via
+ces trois conditions. L'action d'un bimodule donne un morphisme d'anneaux
+$A\otimes_R B^{\circ}\to\End_R(M)$ (\texttt{Bimodule.toEnd}).
+\end{definition}
+
+\begin{definition}[produit tensoriel balancé]\lf{BalancedTensorProduct.rel, BalancedTensorProduct, BalancedTensorProduct.tmul, BalancedTensorProduct.smul\_tmul\_left, BalancedTensorProduct.lift, BalancedTensorProduct.ext, BalancedTensorProduct.lean}
+Pour un $(A,B)$-bimodule $P$ et un $(B,A)$-bimodule $Q$ sur deux $R$-algèbres non commutatives, le
+produit tensoriel balancé $P\otimes_B Q$ est le quotient $(P\otimes_R Q)\big/\langle
+(p\cdot b)\otimes q-p\otimes(b\cdot q)\rangle$ (\texttt{BalancedTensorProduct.rel}). Il est muni d'un
+$(A,A)$-bimodule et sa propriété universelle (factorisation des applications équilibrées) permet de
+définir des applications $P\otimes_B Q\to M$ par les tenseurs seuls
+(\texttt{BalancedTensorProduct.lift}, \texttt{ext}).
+\end{definition}
+
+\subsection{Bimodules inversibles}\label{sub:bimodules-inversibles}
+
+\begin{definition}[bimodule inversible]\lf{IsInvertibleBimodule, InvertibleBimodule.lean}
+Un $(A,B)/R$-bimodule $P$ est dit \textbf{inversible} s'il existe un $(B,A)/R$-bimodule $Q$ et deux
+isomorphismes de bimodules
+$\varphi\colon P\otimes_B Q\xrightarrow{\ \sim\ }A$ et $\psi\colon Q\otimes_A P\xrightarrow{\ \sim\ }B$,
+compatibles par associativité :
+$\varphi(x\otimes q)\cdot y = x\cdot\psi(q\otimes y)$ pour tous $x,y\in P$ et $q\in Q$. En Lean, la
+structure \texttt{IsInvertibleBimodule R A B P Q} porte les données des isomorphismes
+(\texttt{phi}, \texttt{psi}), de leur $\varphi$-à-gauche et $\psi$-à-droite linéarité
+(\texttt{phi\_smul}, \texttt{psi\_smul}) et de la condition d'associativité \texttt{compat}.
+\end{definition}
+
+\begin{proposition}[relations de dualité]\lf{exists\_sum\_phi\_tmul\_eq\_one, exists\_sum\_psi\_tmul\_eq\_one, InvertibleBimodule.lean}
+Pour un bimodule inversible $(P,Q)$ sur $R$, les isomorphismes $\varphi$ et $\psi$ sont surjectifs,
+donc l'unité s'écrit comme une somme finie d'images de tenseurs purs : il existe $n$, $(p_i)_i$ et
+$(q_i)_i$ tels que $\sum_i\varphi(p_i\otimes q_i)=1_A$ et $\sum_i\psi(q_i\otimes p_i)=1_B$.
+\end{proposition}
+\begin{proof}
+Par surjectivité de $\varphi$, $1_A$ est l'image d'un élément de $P\otimes_B Q$ ; or tout élément d'un
+tenseur balancé est une somme finie de tenseurs purs
+(\texttt{BalancedTensorProduct.exists\_sum\_tmul\_eq\_balanced}), appliquée à $\varphi^{-1}(1_A)$ (resp.
+$\psi^{-1}(1_B)$).
+\end{proof}
+
+\subsection{Projectivité et type fini d'un bimodule inversible}\label{sub:projectivite}
+
+\begin{definition}[modules projectifs]\lf{IsProjectiveLeft, IsProjectiveRight, IsProjectiveBimodule, ProjectiveModule.lean}
+Un $A$-module à gauche $M$ est \textbf{projectif à gauche} s'il est projectif vu comme $A$-module à
+gauche (\texttt{IsProjectiveLeft A M := Module.Projective A M}) ; un $B$-module à droite est
+projectif à droite s'il est projectif comme $B^{\circ}$-module à gauche (\texttt{IsProjectiveRight}).
+Un $(A,B)$-bimodule est \textbf{projectif} (\texttt{IsProjectiveBimodule}) s'il est projectif à gauche
+et à droite.
+\end{definition}
+
+\begin{proposition}[base duale finie, à gauche]\lf{projective\_left\_finite, InvertibleBimodule.lean}
+Un bimodule inversible $(P,Q)$ est projectif et de type fini à gauche sur $A$.
+\end{proposition}
+\begin{proof}
+La surjectivité de $\psi$ fournit $\sum_i\psi(q_i\otimes p_i)=1_B$. On pose les applications
+$f_i\colon P\to A$, $f_i(x)=\varphi(x\otimes q_i)$, $A$-linéaires à gauche. La compatibilité donne
+$f_i(x)\cdot p_i=\varphi(x\otimes q_i)\cdot p_i=x\cdot\psi(q_i\otimes p_i)$, et par associativité
+$\sum_i f_i(x)\cdot p_i=x\cdot\sum_i\psi(q_i\otimes p_i)=x$ : la famille $(p_i,f_i)_i$ est une
+\emph{base duale finie} de ${}_AP$. Le lemme de la base duale fournit l'inclusion
+$i\colon P\to_{\ell}(Fin\,n\to A)$ et le scindement $s\colon(Fin\,n\to A)\to_\ell P$, d'où la
+projectivité (\texttt{Module.Projective.of\_split}), et $s$ surjectif donne le type fini
+(\texttt{Module.Finite.of\_surjective}).
+\end{proof}
+
+\begin{proposition}[base duale finie, à droite]\lf{projective\_right\_finite, InvertibleBimodule.lean}
+Un bimodule inversible $(P,Q)$ est projectif et de type fini à droite sur $B$ (vu comme $B^{\circ}$-module
+à gauche).
+\end{proposition}
+\begin{proof}
+Symétrique : la surjectivité de $\varphi$ fournit $\sum_i\varphi(p_i\otimes q_i)=1_A$ ; les applications
+$g_j\colon P\to B^{\circ}$, $g_j(x)=\psi(q_j\otimes x)$, sont $B^{\circ}$-linéaires et forment une base
+duale finie $\sum_j g_j(x)\cdot p_j=x$ de $P_B$, d'où la projectivité et le type fini à droite.
+\end{proof}
+
+
 \section{Le théorème principal et les résultats non formalisés}
 \label{sec:final}
 
@@ -874,6 +957,53 @@ direction « donnée d'équivalence $\Rightarrow$ algèbre de Morita » du théo
 formalisée (\texttt{moritaAlg\_isMoritaAlgebra}).
 \end{proof}
 
+\subsection{Générateur et fidèle projectivité}\label{sub:generateur}
+
+\begin{definition}[idéal trace]\lf{traceIdeal, InvertibleBimodule.lean}
+Pour un $A$-module à gauche $P$, son \textbf{idéal trace} est l'idéal de $A$
+$\mathrm{Tr}_A(P)=\sum_{f\in\Hom_A(P,A)}\Im(f)$, engendré par les valeurs $f(x)$ pour $f\colon
+P\to_\ell A$ et $x\in P$ (en Lean, \texttt{traceIdeal A P := Submodule.span A
+\{a | ∃ (g : P →ₗ[A] A) (x : P), g x = a\}}).
+\end{definition}
+
+\begin{proposition}[un bimodule inversible est un générateur]\lf{traceIdeal\_eq\_top\_left, traceIdeal\_eq\_top\_right, InvertibleBimodule.lean}
+Pour un bimodule inversible $(P,Q)$, l'idéal trace vaut tout :
+$\mathrm{Tr}_A(P)=A$ et $\mathrm{Tr}_{B^{\circ}}(P)=B$ (c'est-à-dire \texttt{traceIdeal A P = ⊤} et
+\texttt{traceIdeal Bᵐᵒᵖ P = ⊤}).
+\end{proposition}
+\begin{proof}
+Avec $1_A=\sum_i f_i(p_i)$ des relations de dualité et $f_i\colon P\to_\ell A$, chaque $f_i(p_i)$
+appartient à $\mathrm{Tr}_A(P)$ ; donc $1_A\in\mathrm{Tr}_A(P)$ et l'idéal est tout. La moitié droite
+est symétrique, avec les applications $g_j\colon P\to_\ell B^{\circ}$.
+\end{proof}
+
+\begin{definition}[fidèlement projectif]\lf{IsFaithfullyProjectiveLeft, IsFaithfullyProjectiveRight, InvertibleBimodule.lean}
+Un $A$-module à gauche $P$ est \textbf{fidèlement projectif à gauche} s'il est projectif, de type fini
+à gauche sur $A$ et générateur :
+$\mathrm{Tr}_A(P)=A$. Un $B$-module à droite est \textbf{fidèlement projectif à droite} s'il est
+projectif, de type fini à droite sur $B$ et $\mathrm{Tr}_{B^{\circ}}(P)=B$.
+\end{definition}
+
+\begin{theoreme}[un bimodule inversible est fidèlement projectif]\lf{invertible\_bimodule\_faithfully\_projective\_left, invertible\_bimodule\_faithfully\_projective\_right, InvertibleBimodule.lean}
+Soient $A$ et $B$ deux $R$-algèbres et $P$ un $(A,B)/R$-bimodule inversible, $Q$ son inverse. Alors
+$P$ est fidèlement projectif à gauche sur $A$ et fidèlement projectif à droite sur $B$.
+\end{theoreme}
+\begin{proof}
+Par les deux propositions de base duale, $P$ est projectif et de type fini à gauche sur $A$ et à droite
+sur $B$ ; par la proposition générateur, $\mathrm{Tr}_A(P)=A$ et $\mathrm{Tr}_{B^{\circ}}(P)=B$. Les
+trois conditions de la définition de fidèle projectivité sont donc vérifiées des deux côtés.
+\end{proof}
+
+\begin{remarque}
+Cette formalisation suit exactement le raisonnement de la note
+\texttt{bimodule\_inversible\_fidelement\_projectif.tex} : projectivité et type fini par la
+\emph{base duale finie} fournie par les relations de dualité $\sum_i\varphi(p_i\otimes q_i)=1_A$ et
+$\sum_i\psi(q_i\otimes p_i)=1_B$, puis fidélité par l'égalité $\mathrm{Tr}_A(P)=A$ (l'idéal trace est
+tout car $1_A$ est une somme d'éléments $f_i(p_i)$). La preuve du document est ainsi portée en Lean
+sans hypothèse de fidélité à priori : elle découle de l'inversibilité.
+\end{remarque}
+
+
 \section{Synthèse des résultats formalisés}
 \label{sec:synthese}
 
@@ -903,6 +1033,7 @@ Orthogonalité de Pierce & pierce\_mul\_orthogonal, pierce\_annihilate (Foncteur
 $A$-$B/R$-bimodule et action via $A\otimes_R B^{\circ}$ & Bimodule, Bimodule.toEnd (ABRbimodule.lean)\\
 Produit tensoriel balancé $P\otimes_B Q$ & TensorBimodule, TensorBimodule.induction\_on (TensorBimodules.lean)\\
 Algèbre enveloppante, séparabilité projective & EnvelopingAlgebra, Algebra.IsSeparableRing (ProjectiveSeparableAlgebra.lean)\\
+Bimodules inversibles, générateur, fidèlement projectifs & IsInvertibleBimodule, traceIdeal\_eq\_top\_left, invertible\_bimodule\_faithfully\_projective\_left, invertible\_bimodule\_faithfully\_projective\_right (InvertibleBimodule.lean)\\
 Algèbre de Morita pointée ($e$ et $1-e$ pleins) & IsMoritaAlgebra, idem\_isFull\_of\_g\_surj, oneSubIdem\_isFull\_of\_f\_surj\\
 Idempotents fondamentaux $e$, $1-e$ & MoritaAlg.idem, oneSubIdem\\
 Décomposition de Pierce & Pierce.decomposition\\
@@ -932,7 +1063,9 @@ $\mathfrak{P}$ (\texttt{PierceFunctor}) de la décomposition de Pierce le sont, 
 $\varepsilon_T$ (\S\ref{sub:foncteurs}), l'isomorphisme
 $Z(M)\simeq Z(eMe)$ pour un idempotent plein est formalisé (\texttt{centerCornerEquiv}), ainsi que
 la surjectivité de $u$ et $v$ et la direction « donnée d'équivalence $\Rightarrow$ algèbre de
-Morita » du théorème 1.4.4.
+Morita » du théorème 1.4.4. De plus, un bimodule inversible est formalisé comme
+\textbf{fidèlement projectif} à gauche et à droite (\texttt{IsInvertibleBimodule},
+\texttt{invertible\_bimodule\_faithfully\_projective\_left}, §\ref{sec:bimodules}).
 \end{remarque}
 
 \end{document}

@@ -1,0 +1,224 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{tikz-cd}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={Théorème de Morita et équivalences de catégories de modules},
+    pdfauthor={Synthèse mathématique}
+}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Définition}[section]
+\newtheorem{remarque}{Remarque}[section]
+
+\theoremstyle{plain}
+\newtheorem{theoreme}{Théorème}[section]
+\newtheorem{proposition}{Proposition}[section]
+
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Id}{Id}
+\newcommand{\Mod}{\mathbf{Mod}}
+\newcommand{\op}{\mathrm{op}}
+
+\title{\textbf{Équivalence de Morita entre $R$-algèbres}\\[0.3em]
+\large Structure des foncteurs, démonstration et invariants}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\noindent Soient $R$ un anneau commutatif unitaire, et $A, B$ deux $R$-algèbres. On considère deux $R$-foncteurs quasi-inverses
+\[
+F : A\text{-}\Mod \longrightarrow B\text{-}\Mod \qquad \text{et} \qquad G : B\text{-}\Mod \longrightarrow A\text{-}\Mod
+\]
+réalisant une $R$-équivalence entre les catégories de modules à gauche sur $A$ et sur $B$. On dit alors que les $R$-algèbres $A$ et $B$ sont \emph{Morita-équivalentes}.
+
+\section{Énoncé du théorème de Morita et invariants}
+
+\subsection{Structure des foncteurs et bimodules associés}
+
+\begin{theoreme}[Théorème de Morita]
+Si $(F, G)$ réalise une $R$-équivalence entre $A\text{-}\Mod$ et $B\text{-}\Mod$, alors en posant $P = F(A)$ et $Q = G(B)$ :
+\begin{enumerate}[label=\arabic*.]
+    \item $P$ est naturellement muni d'une structure de $(B, A)$-bimodule et $Q$ d'une structure de $(A, B)$-bimodule (sur lesquels $R$ agit symétriquement).
+    \item Il existe des isomorphismes naturels de foncteurs :
+    \[
+    F(-) \cong P \otimes_A - \cong \Hom_A(Q, -) \qquad \text{et} \qquad G(-) \cong Q \otimes_B - \cong \Hom_B(P, -).
+    \]
+    \item On dispose des isomorphismes canoniques de bimodules :
+    \[
+    P \otimes_A Q \cong B \quad (\text{en tant que }(B, B)\text{-bimodules}), \qquad Q \otimes_B P \cong A \quad (\text{en tant que }(A, A)\text{-bimodules}).
+    \]
+    \item $P$ est un \emph{progénérateur} de $B\text{-}\Mod$, c'est-à-dire un $B$-module à gauche projectif, de type fini et générateur (de même pour $Q$ dans $A\text{-}\Mod$).
+    \item Les algèbres d'endomorphismes vérifient :
+    \[
+    A \cong \End_B(P)^{\op} \qquad \text{et} \qquad B \cong \End_A(Q)^{\op}.
+    \]
+\end{enumerate}
+\end{theoreme}
+
+\begin{remarque}
+En particulier, $B$ est isomorphe à une algèbre de la forme $e M_n(A) e$, où $n \ge 1$ et $e \in M_n(A)$ est un idempotent plein, c'est-à-dire tel que $M_n(A) e M_n(A) = M_n(A)$.
+\end{remarque}
+
+\subsection{Invariants de Morita}
+
+Bien que $A$ et $B$ ne soient pas nécessairement isomorphes (par exemple, $A$ et $M_n(A)$ sont toujours Morita-équivalentes), toute propriété définie uniquement à partir de la catégorie des modules est conservée :
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{} >{\bfseries}p{4.5cm} p{10.8cm} @{}}
+\toprule
+Propriété / Structure & Conservation entre $A$ et $B$ \\
+\midrule
+Centres & Isomorphisme de $R$-algèbres : $Z(A) \cong Z(B)$. \\
+Cas commutatif & Si $A$ et $B$ sont commutatives, elles sont isomorphes : $A \cong B$. \\
+Treillis des idéaux & Isomorphisme entre les treillis des idéaux bilatères de $A$ et de $B$. \\
+Propriétés d'anneaux & Être semi-simple, simple, artinien, noethérien ou premier est conservé. \\
+Homologie et $K$-théorie & Mêmes dimensions globales (homologiques), mêmes groupes de $K$-théorie algébrique $K_i(A) \cong K_i(B)$ et même homologie de Hochschild. \\
+Modules particuliers & $F$ et $G$ préservent les modules simples, projectifs, injectifs, plats, de type fini et indécomposables. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Démonstration : représentation $F(-) \cong P \otimes_A -$}
+
+Cette première partie de la preuve correspond au sens direct du théorème d'Eilenberg--Watts, qui caractérise les foncteurs exacts à droite commutant aux sommes directes arbitraires.
+
+\subsection{Construction du $(B, A)$-bimodule $P$}
+
+On pose $P = F(A)$, où $A$ est considéré comme un $A$-module à gauche sur lui-même.
+\begin{itemize}
+    \item \textbf{Action à gauche de $B$ :} Comme $F$ est à valeurs dans $B\text{-}\Mod$, $P$ est naturellement un $B$-module à gauche.
+    \item \textbf{Action à droite de $A$ :} Pour tout $a \in A$, la multiplication à droite $\rho_a : A \to A$, définie par $\rho_a(x) = xa$, est un endomorphisme de $A$-module à gauche. Par fonctorialité de $F$, $F(\rho_a) \in \End_B(P)$. On pose alors :
+    \[
+    p \cdot a = F(\rho_a)(p), \qquad \forall p \in P, \; \forall a \in A.
+    \]
+    Puisque $\rho_{ab} = \rho_b \circ \rho_a$, la fonctorialité donne $(p \cdot a) \cdot b = F(\rho_b)(F(\rho_a)(p)) = F(\rho_{ab})(p) = p \cdot (ab)$. De plus, comme $F(\rho_a)$ est $B$-linéaire à gauche, les actions de $B$ et de $A$ commutent. Ainsi, $P$ est un $(B, A)$-bimodule.
+\end{itemize}
+
+\subsection{Définition du morphisme naturel $\Phi_M : P \otimes_A M \to F(M)$}
+
+Soit $M \in A\text{-}\Mod$. Tout élément $m \in M$ détermine un unique morphisme de $A$-modules à gauche $\mu_m : A \to M$ donné par $\mu_m(a) = am$. En appliquant $F$, on obtient un morphisme $B$-linéaire :
+\[
+F(\mu_m) : P = F(A) \longrightarrow F(M).
+\]
+Considérons l'application $(p, m) \mapsto F(\mu_m)(p)$ de $P \times M$ dans $F(M)$. Elle est $R$-bilinéaire et $A$-équilibrée : en effet, pour tout $a \in A$, on a $\mu_{am} = \mu_m \circ \rho_a$, d'où par fonctorialité :
+\[
+F(\mu_{am})(p) = F(\mu_m)\big(F(\rho_a)(p)\big) = F(\mu_m)(p \cdot a).
+\]
+Par la propriété universelle du produit tensoriel, on obtient un morphisme de $B$-modules à gauche, naturel en $M$ :
+\[
+\Phi_M : P \otimes_A M \longrightarrow F(M), \qquad p \otimes m \longmapsto F(\mu_m)(p).
+\]
+
+\subsection{Vérification sur les modules libres}
+
+\begin{enumerate}[label=\arabic*.]
+    \item \textbf{Cas $M = A$ :} Pour tout $a \in A$, on a $\mu_a = \rho_a$, donc $\Phi_A(p \otimes a) = F(\rho_a)(p) = p \cdot a$. L'application $P \otimes_A A \to P$ donnée par $p \otimes a \mapsto p \cdot a$ étant l'isomorphisme canonique, $\Phi_A$ est un isomorphisme.
+    \item \textbf{Exactitude à droite et sommes directes :} Comme $F$ est une équivalence de catégories, il est adjoint à gauche et à droite à son quasi-inverse $G$. En tant qu'adjoint à gauche, $F$ préserve toutes les colimites : il est donc exact à droite et commute aux sommes directes arbitraires. Le foncteur $P \otimes_A -$ possède ces mêmes propriétés.
+    \item \textbf{Cas d'un module libre $L = A^{(I)}$ :} Par naturalité de $\Phi$ et commutation aux sommes directes, le diagramme suivant commute :
+    \[
+    \begin{tikzcd}[column sep=large]
+    (P \otimes_A A)^{(I)} \arrow[r, "\sim"] \arrow[d, "\Phi_A^{(I)}"'] & P \otimes_A A^{(I)} \arrow[d, "\Phi_L"] \\
+    F(A)^{(I)} \arrow[r, "\sim"] & F(A^{(I)})
+    \end{tikzcd}
+    \]
+    Puisque $\Phi_A$ est un isomorphisme, $\Phi_A^{(I)}$ l'est aussi, et par suite $\Phi_L$ est un isomorphisme pour tout $A$-module libre $L$.
+\end{enumerate}
+
+\subsection{Extension à un module quelconque $M$}
+
+Tout $A$-module $M$ admet une présentation libre (suite exacte à droite) :
+\[
+L_1 \longrightarrow L_0 \longrightarrow M \longrightarrow 0
+\]
+où $L_0$ et $L_1$ sont des $A$-modules libres. Par exactitude à droite de $P \otimes_A -$ et de $F$, et par naturalité de $\Phi$, on obtient le diagramme commutatif aux lignes exactes :
+\[
+\begin{tikzcd}[column sep=large]
+P \otimes_A L_1 \arrow[r] \arrow[d, "\Phi_{L_1}"', "\sim"] & P \otimes_A L_0 \arrow[r] \arrow[d, "\Phi_{L_0}"', "\sim"] & P \otimes_A M \arrow[r] \arrow[d, "\Phi_M"] & 0 \\
+F(L_1) \arrow[r] & F(L_0) \arrow[r] & F(M) \arrow[r] & 0
+\end{tikzcd}
+\]
+Puisque $\Phi_{L_1}$ et $\Phi_{L_0}$ sont des isomorphismes, le lemme des cinq (ou une simple chasse au diagramme) entraîne que $\Phi_M$ est un isomorphisme pour tout $M \in A\text{-}\Mod$.
+
+\section{Démonstration : bimodules inverses et progénérateur}
+
+Par symétrie en posant $Q = G(B)$, on obtient de même un isomorphisme naturel $G(-) \cong Q \otimes_B -$. Exploitons maintenant le fait que $F$ et $G$ sont quasi-inverses.
+
+\subsection{Isomorphismes de bimodules $P \otimes_A Q \cong B$ et $Q \otimes_B P \cong A$}
+
+Il existe un isomorphisme naturel de foncteurs $\eta : F \circ G \xrightarrow{\sim} \Id_{B\text{-}\Mod}$. En l'évaluant en $B$ et en composant avec l'isomorphisme $P \otimes_A Q \cong F(G(B))$, on obtient un isomorphisme de $B$-modules à gauche :
+\[
+\psi : P \otimes_A Q \xrightarrow{\;\sim\;} F(G(B)) \xrightarrow{\;\eta_B\;} B.
+\]
+Vérifions que $\psi$ est compatible avec l'action à droite de $B$. Par construction de la structure à droite sur $Q = G(B)$, l'action de $b \in B$ est donnée par $G(\rho_b)$, où $\rho_b : B \to B$ est la multiplication à droite par $b$. Par naturalité de $\eta$ appliquée à $\rho_b$, le diagramme suivant commute :
+\[
+\begin{tikzcd}[column sep=large]
+P \otimes_A Q \arrow[r, "\sim"] \arrow[d, "\Id_P \otimes G(\rho_b)"'] & F(G(B)) \arrow[r, "\eta_B"] \arrow[d, "F(G(\rho_b))"'] & B \arrow[d, "\rho_b"] \\
+P \otimes_A Q \arrow[r, "\sim"] & F(G(B)) \arrow[r, "\eta_B"] & B
+\end{tikzcd}
+\]
+La flèche verticale de gauche correspond à la multiplication à droite par $b$ sur $P \otimes_A Q$, et celle de droite à la multiplication à droite par $b$ sur $B$. Ainsi, $\psi(x \cdot b) = \psi(x)b$ pour tous $x \in P \otimes_A Q$ et $b \in B$.
+
+Par conséquent, $\psi : P \otimes_A Q \xrightarrow{\sim} B$ est un isomorphisme de $(B, B)$-bimodules (et symétriquement $Q \otimes_B P \cong A$ en tant que $(A, A)$-bimodules).
+
+\subsection{$P$ est un progénérateur de $B\text{-}\Mod$}
+
+\paragraph{1. Projectivité et finitude.}
+Comme $\psi : P \otimes_A Q \to B$ est surjectif, l'élément neutre $1_B \in B$ admet un antécédent qui s'écrit comme une somme finie de tenseurs élémentaires :
+\[
+1_B = \psi\left(\sum_{i=1}^n p_i \otimes q_i\right).
+\]
+Définissons deux applications $B$-linéaires à gauche :
+\begin{align*}
+\pi &: B^n \longrightarrow P, & (b_1, \dots, b_n) &\longmapsto \sum_{i=1}^n b_i p_i, \\
+\sigma &: P \longrightarrow B^n, & p &\longmapsto \big(\psi(p \otimes q_1), \dots, \psi(p \otimes q_n)\big).
+\end{align*}
+Via les isomorphismes d'associativité cohérents d'un contexte de Morita :
+\[
+(P \otimes_A Q) \otimes_B P \xrightarrow{\;\sim\;} P \otimes_A (Q \otimes_B P) \xrightarrow{\;\sim\;} P \otimes_A A \xrightarrow{\;\sim\;} P,
+\]
+l'élément $\big(\sum_{i=1}^n p_i \otimes q_i\big) \otimes p$ s'envoie d'une part sur $1_B \cdot p = p$, et d'autre part sur $\sum_{i=1}^n \psi(p \otimes q_i) p_i = (\pi \circ \sigma)(p)$. On a donc :
+\[
+\pi \circ \sigma = \Id_P.
+\]
+Cela montre que $P$ est un facteur direct du $B$-module libre de rang fini $B^n$ : $P$ est donc un $B$-module à gauche projectif et de type fini.
+
+\paragraph{2. Propriété de générateur.}
+Soit $N \in B\text{-}\Mod$ un module quelconque. On a $N \cong F(G(N)) \cong P \otimes_A G(N)$. Choisissons une famille génératrice $\{x_j\}_{j \in J}$ du $A$-module à gauche $G(N)$, ce qui fournit une surjection canonique $A^{(J)} \twoheadrightarrow G(N)$. Le foncteur $P \otimes_A -$ étant exact à droite, il préserve les épimorphismes, d'où une surjection de $B$-modules à gauche :
+\[
+P^{(J)} \cong P \otimes_A A^{(J)} \twoheadrightarrow P \otimes_A G(N) \cong N.
+\]
+Tout $B$-module à gauche $N$ est quotient d'une somme directe de copies de $P$ : $P$ est donc un générateur de $B\text{-}\Mod$.
+
+\subsection{Isomorphisme d'algèbres $A \cong \End_B(P)^{\op}$}
+
+Puisque $F : A\text{-}\Mod \to B\text{-}\Mod$ est une équivalence de catégories, il est pleinement fidèle. Appliqué à l'objet $A$, il induit un isomorphisme de $R$-algèbres :
+\[
+F : \End_A(A) \xrightarrow{\;\sim\;} \End_B(F(A)) = \End_B(P).
+\]
+Or, tout endomorphisme de $A$-module à gauche de $A$ est déterminé par l'image de $1_A$ et coïncide avec une multiplication à droite $\rho_a$. L'application $a \mapsto \rho_a$ est un anti-isomorphisme de $R$-algèbres $A \xrightarrow{\sim} \End_A(A)$ (puisque $\rho_{ab} = \rho_b \circ \rho_a$). Par composition, on obtient :
+\[
+A^{\op} \cong \End_B(P) \iff A \cong \End_B(P)^{\op}.
+\]
+
+\end{document}

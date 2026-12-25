@@ -9,7 +9,7 @@ Les références « l. N » sont des numéros de ligne de `Morita.tex`. Les fich
 `Moritaéquivalence/Basic.lean`, `RFoncteur.lean`, `Centres.lean`, `MoritaAlgebra.lean`,
 `Pierce.lean`, `PierceSurj.lean`, `Corner.lean`, `CenterEquiv.lean`, `Pointed.lean`,
 `Category.lean`, `CatEquiv.lean`, `Converse.lean`, `Foncteurs.lean`, `Morita144.lean`, `ABRbimodule.lean`,
-`TensorBimodules.lean` et `ProjectiveSeparableAlgebra.lean`.
+`BalancedTensorProduct.lean`, `ProjectiveSeparableAlgebra.lean`, `ProjectiveModule.lean` et `InvertibleBimodule.lean`.
 
 ---
 
@@ -19,10 +19,10 @@ Les références « l. N » sont des numéros de ligne de `Morita.tex`. Les fich
 |---|---|---|---|---|---|
 | 1.1 | l. 5–12 | Définitions : `R`-foncteur, `R`-équivalence de catégories | ✅ | `IsRFoncteur R F` (`RFoncteur.lean`), `isRFoncteur_id`, `isRFoncteur_comp`, `isRFoncteur_iff_map_id`, `morita_iff_exists_REquivalence`, `isRFoncteur_of_morita`, `isRFoncteur_inverse_of_morita` | `R`-foncteur = `CategoryTheory.Functor.Linear R F` ; `R`-équivalence = `MoritaEquivalence R A B`. La `R`-structure de `ModuleCat A` est une instance **`scoped`** (`ModuleCat/Basic.lean`, `instLinear`) : sans `open scoped ModuleCat.Algebra`, la résolution d'instances échoue et `Functor.Linear R F` n'est pas énonçable. |
 | 1.2 | l. 14–18 | Définition : `A` et `B` `R`-Morita-équivalentes, notation `A ⊩[R] B` | ✅ | notation `A ⊩[R] B`, `morita_refl`, `morita_symm`, `morita_trans`, `morita_of_algEquiv` | — (s'appuie sur `IsMoritaEquivalent` de `Mathlib.RingTheory.Morita.Basic`) |
-| 1.3 | l. 21–41 | Définition : donnée de pré-équivalence `(A,B,P,Q,f,g)`, bimodules `A-B/R` et `B-A/R`, règles d'associativité `(p·q)·p' = p(q·p')` et `(q·p)·q' = q(p·q')` ; donnée d'équivalence si `f` et `g` sont des isomorphismes | ✅ | `PreEquivalenceData` (`f`, `g`, `f_add`, `f_add_right`, `g_add`, `g_add_right`, `f_smul_left`, `f_smul_right`, `f_balanced`, `g_smul_left`, `g_smul_right`, `g_balanced`, `assoc_left`, `assoc_right`) ; `IsEquivalenceData` (`f_surj`, `g_surj`) | Les tenseurs `P ⊗_B Q` et `Q ⊗_A P` sont remplacés par une écriture élément par élément `f p q` / `g q p`. Ce choix était imposé par l'absence d'un produit tensoriel balancé sur un anneau non commutatif dans Mathlib ; **`TensorBimodules.lean` fournit désormais cette construction** (`P ⊗_B Q` comme quotient `(P ⊗[R] Q) ⧸ rel`, avec équilibrage et principe d'induction), ce qui permettrait de réécrire `PreEquivalenceData` en langage tensoriel. |
+| 1.3 | l. 21–41 | Définition : donnée de pré-équivalence `(A,B,P,Q,f,g)`, bimodules `A-B/R` et `B-A/R`, règles d'associativité `(p·q)·p' = p(q·p')` et `(q·p)·q' = q(p·q')` ; donnée d'équivalence si `f` et `g` sont des isomorphismes | ✅ | `PreEquivalenceData` (`f`, `g`, `f_add`, `f_add_right`, `g_add`, `g_add_right`, `f_smul_left`, `f_smul_right`, `f_balanced`, `g_smul_left`, `g_smul_right`, `g_balanced`, `assoc_left`, `assoc_right`) ; `IsEquivalenceData` (`f_surj`, `g_surj`) | Les tenseurs `P ⊗_B Q` et `Q ⊗_A P` sont remplacés par une écriture élément par élément `f p q` / `g q p`. Ce choix était imposé par l'absence d'un produit tensoriel balancé sur un anneau non commutatif dans Mathlib ; **`BalancedTensorProduct.lean` fournit désormais cette construction** (`P ⊗_B Q` comme quotient `(P ⊗[R] Q) ⧸ rel`, avec équilibrage `smul_tmul`, principe d'induction `induction_on`, **propriété universelle** `rel_le_ker`/`lift`/`lift_tmul`/`ext`, et structure `(A, A)`-bimodule `Bimodule R A A`), ce qui permettrait de réécrire `PreEquivalenceData` en langage tensoriel. |
 | 1.3.1 | l. 44–91 | Théorème (BA 3.1) : `- ⊗_A P` et `- ⊗_B Q` sont des `R`-équivalences ; réciproque | ❌ | — | Théorie des catégories de modules et des foncteurs tensoriels. |
 | 1.3.2 | l. 93–123 | Théorème (BA 3.4) : si `f` est surjective alors `f` est un isomorphisme, `P`/`Q` sont générateurs et projectifs de type fini, isomorphismes `Hom` et `End` | ❌ | — | Théorie des modules projectifs de type fini et des foncteurs `Hom`/`End`. |
-| 1.3.3 | l. 127–161 | Théorème (BA 3.5) : propriétés des données d'équivalence (bimodules inversibles, fidèlement projectifs, `Hom`, `End`) | ❌ | — | Idem 1.3.2. |
+| 1.3.3 | l. 127–161 | Théorème (BA 3.5) : propriétés des données d'équivalence (bimodules inversibles, fidèlement projectifs, `Hom`, `End`) | 🟡 | **Bimodules inversibles fidèlement projectifs** (`InvertibleBimodule.lean`) : classe `IsInvertibleBimodule R A B P Q`, relations de dualité `exists_sum_phi_tmul_eq_one`/`exists_sum_psi_tmul_eq_one`, projectivité et type fini (`projective_left_finite`, `projective_right_finite`), idéal trace `traceIdeal` et générateur (`traceIdeal_eq_top_left`, `traceIdeal_eq_top_right`), **fidèle projectivité** (`IsFaithfullyProjectiveLeft`, `IsFaithfullyProjectiveRight`, `invertible_bimodule_faithfully_projective_left`, `invertible_bimodule_faithfully_projective_right`) | La formalisation porte la notion de bimodule inversible et son fidèle projectivité ; les isomorphismes `Hom`/`End` des données d'équivalence et le lien avec l'équivalence de catégories restent à faire. |
 | 1.3.4 | l. 164–196 | Théorème (BA 4.4) : construction `A = End_B(P)`, `Q = Hom_B(P,B)`, `f_P`, `g_P` | ❌ | — | Idem 1.3.2. |
 | 1.3.5 | l. 199–223 | Proposition : `f` surjective + `P` fidèlement projectif ⇒ donnée d'équivalence | ❌ | — | Idem 1.3.2. |
 | 1.3.5 | l. 199–223 | Notion de « donnée d'équivalence » utilisée comme hypothèse des théorèmes 1.4.2 et 1.4.4 | 🟡 | `EquivalenceContext` (`Pointed.lean`) : `MoritaContext` + `f_surj` + `g_surj` (forme « somme finie » : `∀ a, ∃ l : List (P × Q), (l.map fun pq => f pq.1 pq.2).sum = a`) | La surjectivité remplace l'isomorphisme ; l'équivalence des deux notions passe par le théorème 1.3.2, non formalisé. |
@@ -39,7 +39,7 @@ Les références « l. N » sont des numéros de ligne de `Morita.tex`. Les fich
 | 1.4.1 | l. 342 | `R`-algèbre pointée `(A, e)`, morphisme pointé, catégorie `R-𝔞𝔩𝔤*` | ✅ | **Données** (`Pointed.lean`) : `PointedAlgebra` (champs `e`, `e_idem`), `PointedAlgebraHom` (champs `hom`, `map_e`), `PointedAlgebraHom.ext` ; **catégorie** (`Category.lean`) : `PointedAlgCat R` (objet = couple `(carrier, e)`), instance `Category (PointedAlgCat R)` (`PointedAlgCat.instCategory`), lois `PointedAlgCat.id_hom`, `PointedAlgCat.comp_hom`, ponts `toPointedAlgebra`/`ofPointedAlgebra` | — |
 | 1.4.2 | l. 344–393 | **Théorème 1.4.2** : équivalence de catégories `R-𝔭𝔢𝔮 ≃ R-𝔞𝔩𝔤*` via les foncteurs `𝔐` (algèbre pointée) et `𝔓` (décomposition de Pierce) | 🟡 | **Objet `𝔐`** : `MoritaAlg.idem` (`e = (1 0; 0 0)`), `MoritaAlg.oneSubIdem`, `MoritaAlg.idem_idem`, `oneSubIdem_idem`, `one_sub_idem`. **Foncteur `𝔐`** (`Foncteurs.lean`) : `MoritaFunctor : PreEqCat R ⥤ PointedAlgCat R`, avec `MObj` (action sur les objets : `S ↦ (MoritaAlg d_S, e)`), `MMap` (action sur les morphismes : `(a p; q b) ↦ (ω_A a  ω_P p; ω_Q q  ω_B b)`) et les lois `map_id`/`map_comp` ; lemmes `wP_map_zero`/`wQ_map_zero`. **Décomposition de Pierce `𝔓`** : `Pierce.eAe`, `eA1e`, `A1eA`, `A1eA1`, `Pierce.decomposition`, `Pierce.oneSubE_idem`, règles de fermeture `Pierce.mul_eAe`, `mul_cross`, `mul_eA1e_A1eA` (`u`), `mul_A1eA_eA1e` (`v`), `mul_A1eA1` ; version matricielle `MoritaAlg.idem_mul_mul_idem`, `idem_mul_mul_oneSubIdem`, `oneSubIdem_mul_mul_idem`, `oneSubIdem_mul_mul_oneSubIdem`, `pierce_decomposition`, `pierce_sum`. **Objet `𝔓`** (`Foncteurs.lean`) : `piercePreEqCat : PreEqCat R` et `pierceData : MoritaContext R (corner e he) (corner f hf) ↥(eAf …) ↥(fAe …)`, généralisés à deux idempotents indépendants `e`, `f` ; composantes croisées `eAf`, `fAe` et instances de bimodules (`instModuleCornerP`, `instModuleCornerPBop`, `instModuleCornerAopQ`, `instModuleCornerBQ`, `instIsScalarTower*`, `instSMulCommClass*`). **Foncteur `𝔓`** (`Foncteurs.lean`) : `pierceObj T := piercePreEqCat T.e (1 - T.e)`, `cornerMapRingHom`, `eAfMap`, `fAeMap`, `PierceMap` et `PierceFunctor : PointedAlgCatStd R ⥤ PreEqCat R` avec `map_id`/`map_comp`. **Counit de l'adjonction `𝔐 ⊣ 𝔓`** (`Foncteurs.lean`) : `counitMap : 𝔐(𝔓(T)) → T` (`(a p; q b) ↦ a + p + q + b`), `counitInv : T → 𝔐(𝔓(T))` (`x ↦ (e·x·e, e·x·(1-e), (1-e)·x·e, (1-e)·x·(1-e))`) et l'isomorphisme `counit : 𝔐(𝔓(T)) ≅ T`, dont `hom_inv_id` repose sur les deux lemmes d'orthogonalité `pierce_mul_orthogonal` (le produit de deux pièces de Pierce orthogonales est nul) et `pierce_annihilate` (une pièce absorbée par un couple orthogonal est tuée). **Catégories cibles** (`Category.lean`) : `PreEqCat` et `PointedAlgCat` enregistrées en `CategoryTheory` (voir §1.4.1). | Les deux foncteurs `𝔐` (`MoritaFunctor`) et `𝔓` (`PierceFunctor`) sont **entièrement formalisés**, ainsi que le **counit** `ε_T : 𝔐(𝔓(T)) ≅ T` (décomposition de Pierce, sans `sorry`). **Manquent** l'unité `η_S : S ≅ 𝔓(𝔐(S))`, les triangles d'isomorphisme et l'équivalence `moritaEquivalence` : l'unité exige la reconstruction de la donnée d'équivalence, donc la théorie des bimodules projectifs de type fini du théorème 1.3.2. |
 | 1.4.3 | l. 397–409 | **Définition 1.4.3** : algèbre de Morita = algèbre pointée `(A,e)` telle que `AeA = A(1-e)A = A` ; sous-catégories `R-𝔐𝔬𝔯` et `R-𝔢𝔮` | ✅ | `IsMoritaAlgebra R A e := Pierce.IsFull e ∧ Pierce.IsFull (1 - e)`, avec `Pierce.IsFull e : (1:M) ∈ AddSubmonoid.closure {x | ∃ a b, x = a * e * b}` ; constructeurs `Pierce.IsFull.of_two`, `IsFull.of_sum`, `IsFull.of_list`, `IsFull.exists_list` | `Ideal.span {e}` est un idéal **à gauche** en Mathlib pour un anneau non commutatif ; `IsFull` utilise donc `AddSubmonoid.closure`, qui encode exactement l'idéal **bilatère** `AeA`. |
-| 1.4.4 | l. 411–503 | **Théorème 1.4.4** : équivalence de catégories `R-𝔢𝔮 ≃ R-𝔐𝔬𝔯` | 🟡 | **Direction « donnée d'équivalence ⇒ algèbre de Morita »** : `moritaAlg_isMoritaAlgebra` (`Pointed.lean`), combinant `MoritaAlg.idem_isFull_of_g_surj` (`AeA = A` via la surjectivité de `g`) et `MoritaAlg.oneSubIdem_isFull_of_f_surj` (`A(1-e)A = A` via la surjectivité de `f`). **Direction « algèbre de Morita ⇒ donnée d'équivalence » (phase 1, `Morita144.lean`)** : `pierceObj_isEqData` — si `T` est une algèbre pointée avec `IsFull T.e` et `IsFull (1 - T.e)` (`IsMoritaAlgebra R T.carrier T.e`), alors `pierceObj T` satisfait `eqDataObjProp R` : c'est un objet de `EqSubcat R = R-𝔢𝔮`, les produits croisés `f` et `g` de la donnée de Pierce étant surjectifs au sens « somme finie de produits ». La preuve transporte les surjectivités `Pierce.surj_u`/`Pierce.surj_v` (`PierceSurj.lean`, formulées dans `M`) vers les coins `eAf`/`fAe` de `pierceObj T` via une conversion auxiliaire par induction sur les listes. **Unité `η_S` (`CatEquiv.lean`)** : le morphisme `unitHom : S ⟶ 𝔓(𝔐(S))` est construit ; ses composantes `unitA`/`unitB`/`unitP`/`unitQ` envoient `A`, `B`, `P`, `Q` dans les coins `corner(eS)`, `corner(1-eS)`, `eAf`, `fAe` de la décomposition de Pierce de `MoritaAlg(d_S)` (identités `idem_mul_mul_idem`/`oneSubIdem_mul_mul_oneSubIdem`). **Catégories cibles** (`Category.lean`) : `MoritaAlgSubcat` (`R-𝔐𝔬𝔯`) et `EqSubcat` (`R-𝔢𝔮`) enregistrées comme sous-catégories pleines de `CategoryTheory`. | **Manquent** pour l'équivalence complète `R-𝔢𝔮 ≃ R-𝔐𝔬𝔯` : l'-inverse `unitInv`, l'isomorphisme `η_S : S ≅ 𝔓(𝔐(S))` (le morphisme direct `unitHom` est construit, `CatEquiv.lean`), la naturalité (paquet `NatIso`) et les triangles d'adjonction ; `Equivalence.mk` requiert `𝟭 ≅ 𝔐⋙𝔓` et `𝔓⋙𝔐 ≅ 𝟭`. La surjectivité de `u` et `v` est formalisée (`Pierce.surj_u`, `Pierce.surj_v`, `Pierce.morita_isEquivalenceData` dans `PierceSurj.lean`) et son transport vers `eqDataObjProp` est fait par `pierceObj_isEqData` (`Morita144.lean`) ; mais la conclusion « `u` et `v` sont des isomorphismes » (théorème 1.3.2) et la reconstruction complète de la donnée d'équivalence exigent la théorie des bimodules projectifs de type fini. |
+| 1.4.4 | l. 411–503 | **Théorème 1.4.4** : équivalence de catégories `R-𝔢𝔮 ≃ R-𝔐𝔬𝔯` | 🟡 | **Direction « donnée d'équivalence ⇒ algèbre de Morita »** : `moritaAlg_isMoritaAlgebra` (`Pointed.lean`), combinant `MoritaAlg.idem_isFull_of_g_surj` (`AeA = A` via la surjectivité de `g`) et `MoritaAlg.oneSubIdem_isFull_of_f_surj` (`A(1-e)A = A` via la surjectivité de `f`). **Direction « algèbre de Morita ⇒ donnée d'équivalence » (phase 1, `Morita144.lean`)** : `pierceObj_isEqData` — si `T` est une algèbre pointée avec `IsFull T.e` et `IsFull (1 - T.e)` (`IsMoritaAlgebra R T.carrier T.e`), alors `pierceObj T` satisfait `eqDataObjProp R` : c'est un objet de `EqSubcat R = R-𝔢𝔮`, les produits croisés `f` et `g` de la donnée de Pierce étant surjectifs au sens « somme finie de produits ». La preuve transporte les surjectivités `Pierce.surj_u`/`Pierce.surj_v` (`PierceSurj.lean`, formulées dans `M`) vers les coins `eAf`/`fAe` de `pierceObj T` via une conversion auxiliaire par induction sur les listes. **Unité `η_S` (`CatEquiv.lean`)** : le morphisme `unitHom : S ⟶ 𝔓(𝔐(S))` est construit ; ses composantes `unitA`/`unitB`/`unitP`/`unitQ` envoient `A`, `B`, `P`, `Q` dans les coins `corner(eS)`, `corner(1-eS)`, `eAf`, `fAe` de la décomposition de Pierce de `MoritaAlg(d_S)` (identités `idem_mul_mul_idem`/`oneSubIdem_mul_mul_oneSubIdem`). **Inverse de l'unité (`CatEquiv.lean`)** : le morphisme `unitInv : 𝔓(𝔐(S)) ⟶ S` est construit ; ses composantes `unitInvA`/`unitInvB` (homomorphismes d'anneaux lisant les coins `aa`/`bb` de `MoritaAlg(d_S)`) et `unitInvP`/`unitInvQ` (projections `pp`/`qq`) relisent les quatre composantes de Pierce. **Catégories cibles** (`Category.lean`) : `MoritaAlgSubcat` (`R-𝔐𝔬𝔯`) et `EqSubcat` (`R-𝔢𝔮`) enregistrées comme sous-catégories pleines de `CategoryTheory`. | **Manquent** pour l'équivalence complète `R-𝔢𝔮 ≃ R-𝔐𝔬𝔯` : l'assemblage des deux morphismes `unitHom : S ⟶ 𝔓(𝔐(S))` et `unitInv : 𝔓(𝔐(S)) ⟶ S` (tous deux construits, `CatEquiv.lean`) en un isomorphisme `η_S : S ≅ 𝔓(𝔐(S))`, la naturalité (paquet `NatIso`) et les triangles d'adjonction ; `Equivalence.mk` requiert `𝟭 ≅ 𝔐⋙𝔓` et `𝔓⋙𝔐 ≅ 𝟭`. La surjectivité de `u` et `v` est formalisée (`Pierce.surj_u`, `Pierce.surj_v`, `Pierce.morita_isEquivalenceData` dans `PierceSurj.lean`) et son transport vers `eqDataObjProp` est fait par `pierceObj_isEqData` (`Morita144.lean`) ; mais la conclusion « `u` et `v` sont des isomorphismes » (théorème 1.3.2) et la reconstruction complète de la donnée d'équivalence exigent la théorie des bimodules projectifs de type fini. |
 | 1.4.4 | l. 471–502 | Lemme de la preuve : `eM` est un `M`-module à droite projectif de type fini et **fidèle** | ❌ | — | Nécessite la fidélité/fidèlement projectif et les isomorphismes de bimodules du théorème 1.3.3. |
 
 ---
@@ -84,12 +84,12 @@ Les références « l. N » sont des numéros de ligne de `Morita.tex`. Les fich
 
 | Chapitre | Résultats | ✅ | 🟡 | ❌ |
 |---|---|---|---|---|
-| §1.1–§1.3 | 9 | 3 | 1 | 5 |
+| §1.1–§1.3 | 9 | 3 | 2 | 4 |
 | §1.4 | 8 | 5 | 2 | 1 |
 | §1.5 | 2 | 0 | 0 | 2 |
 | §2 | 5 | 1 | 1 | 3 |
 | §3 | 8 | 0 | 0 | 8 |
-| **Total** | **32** | **9** | **4** | **19** |
+| **Total** | **32** | **9** | **5** | **18** |
 
 **Axiômes.** Aucun `sorry`, `admit` ou `native_decide` dans le dépôt. Les théorèmes nouveaux de
 `Pointed.lean` (`MoritaAlg.idem_isFull_of_g_surj`, `MoritaAlg.oneSubIdem_isFull_of_f_surj`,
@@ -99,9 +99,19 @@ Les références « l. N » sont des numéros de ligne de `Morita.tex`. Les fich
 `propext`, `Classical.choice` et `Quot.sound` ; le counit `MoritaEq.counit` et ses deux composants
 `MoritaEq.counitMap`/`MoritaEq.counitInv` (`Foncteurs.lean`) n'utilisent que `propext` et
 `Quot.sound` ; `MoritaEq.pierceObj_isEqData` (`Morita144.lean`) n'utilise que `propext`,
-`Classical.choice` et `Quot.sound`.
+`Classical.choice` et `Quot.sound` ; l'unité `MoritaEq.unitHom` et son inverse
+`MoritaEq.unitInv` (`CatEquiv.lean`), avec leurs composantes `unitA`/`unitB`/`unitP`/`unitQ` et
+`unitInvA`/`unitInvB`/`unitInvP`/`unitInvQ`, n'utilisent que `propext` et `Quot.sound` ; les
+constructions et théorèmes de `BalancedTensorProduct.lean` (`lift`, `lift_tmul`, `ext`,
+`induction_on`, `smul_tmul`, `smul_tmul_left`, `smul_tmul_right`, `rel_le_ker`) n'utilisent que `propext`, `Classical.choice` et
+`Quot.sound` (`lift` étant non calculable, via `Submodule.liftQ`) ; les théorèmes de
+`InvertibleBimodule.lean` (`exists_sum_phi_tmul_eq_one`, `exists_sum_psi_tmul_eq_one`,
+`projective_left_finite`, `projective_right_finite`, `traceIdeal_eq_top_left`,
+`traceIdeal_eq_top_right`, `invertible_bimodule_faithfully_projective_left`,
+`invertible_bimodule_faithfully_projective_right`) n'utilisent que `propext`, `Classical.choice` et
+`Quot.sound`.
 
-**Obstacle transversal.** Les 19 résultats non formalisés (et les 4 partiellement couverts) partagent la
+**Obstacle transversal.** Les 18 résultats non formalisés (et les 5 partiellement couverts) partagent la
 même racine : ils énoncent des **équivalences de catégories de modules**. La formalisation de `Mod-A`
 comme catégorie abélienne, des foncteurs tensoriels `- ⊗_A P` et de la `R`-linéarité des `Hom` dépasse
 la portée de ce dépôt, qui se concentre sur le **cœur algébrique** : données d'équivalence
@@ -113,26 +123,42 @@ foncteurs `𝔐` (`MoritaFunctor`) et `𝔓` (`PierceFunctor`), l'objet `𝔓` d
 et le counit `ε_T : 𝔐(𝔓(T)) ≅ T` (`Foncteurs.lean`), ainsi que la direction « algèbre de Morita ⇒
 donnée d'équivalence » du théorème 1.4.4 au niveau des objets (`pierceObj_isEqData`, `Morita144.lean`).
 
-**Évolution en cours.** Trois fichiers ajoutés ouvrent la voie au traitement de cet obstacle :
+**Évolution en cours.** Deux briques et une **formalisation complète** ouvrent la voie au traitement de
+cet obstacle :
 `ABRbimodule.lean` (classe `Bimodule R A B M` et algèbre d'endomorphismes `A ⊗[R] Bᵐᵒᵖ → End R M`),
-`TensorBimodules.lean` (produit tensoriel balancé `P ⊗_B Q` et sa structure de `(A, A)`-bimodule) et
-`ProjectiveSeparableAlgebra.lean` (algèbre enveloppante `Aᵉ` et classes `Algebra.IsSeparableRing` /
-`Algebra.IsProjectiveSeparable`). Ils ne portent pas encore les énoncés des théorèmes 1.3.x : ce sont
-des **briques** (bimodules, tenseurs balancés, séparabilité), pas encore les équivalences de
-catégories de modules.
+`BalancedTensorProduct.lean` (produit tensoriel balancé `P ⊗[B] Q` d'un `(A, B)`-bimodule `P` et d'un `(B, A)`-bimodule `Q` sur deux algèbres non commutatives `A` et `B`, muni de la propriété universelle `lift`/`lift_tmul`/`ext` et d'une structure `(A, A)`-bimodule),
+`ProjectiveModule.lean` (modules projectifs `IsProjectiveLeft`/`IsProjectiveRight` et bimodule projectif `IsProjectiveBimodule`) et
+`ProjectiveSeparableAlgebra.lean` (algèbre enveloppante `Aᵉ` et classes `Algebra.IsSeparableRing` / `Algebra.IsProjectiveSeparable`).
+
+**Bimodule inversible.** `InvertibleBimodule.lean` formalise la notion de **bimodule inversible**
+(classe `IsInvertibleBimodule R A B P Q` : isomorphismes `φ : P ⊗_B Q ≃ A` et `ψ : Q ⊗_A P ≃ B`
+compatibles), puis en déduit :
+- les relations de dualité `exists_sum_phi_tmul_eq_one` (`1_A = ∑ φ(p_i ⊗ q_i)`) et
+  `exists_sum_psi_tmul_eq_one` (`1_B = ∑ ψ(q_j ⊗ p_j)`) ;
+- la projectivité et le type fini d'un bimodule inversible via une base duale finie
+  (`projective_left_finite`, `projective_right_finite`) ;
+- l'idéal trace `traceIdeal A P` et le fait qu'un bimodule inversible est un **générateur**
+  (`traceIdeal_eq_top_left`, `traceIdeal_eq_top_right`) ;
+- le théorème principal : un bimodule inversible est **fidèlement projectif** à gauche et à droite
+  (`IsFaithfullyProjectiveLeft`, `IsFaithfullyProjectiveRight`,
+  `invertible_bimodule_faithfully_projective_left`, `invertible_bimodule_faithfully_projective_right`).
+
+Ces résultats ne portent pas encore les énoncés des théorèmes 1.3.x (qui exigent les foncteurs
+tensoriels entre catégories de modules) : ce sont des **briques** (bimodules inversibles, fidèle
+projectivité) qui constituent le cœur algébrique des équivalences de Morita.
 
 ---
 
 ## Points de blocage
 
-Les 23 points non couverts (19 ❌ + 4 🟡) se regroupent en **7 foyers** d'obstacles distincts. Le foyer
+Les 22 points non couverts (18 ❌ + 5 🟡) se regroupent en **7 foyers** d'obstacles distincts. Le foyer
 **A** est largement dominant et cause directe ou indirecte de la moitié d'entre eux.
 
 | # | Foyer | Obstacle technique | Points | Lignes concernées |
 |---|---|---|---|---|
 | **A** | Bimodules projectifs de type fini et foncteurs `- ⊗_A P` | Aucune formalisation des foncteurs tensoriels entre catégories de modules ; `MoritaEquivalence` de Mathlib est une boîte noire non décomposable (`Equivalence.mk'` est protégé) | **12** | §1.3.1–§1.3.5 (×6), §1.4.4 l. 471–502, §1.5.1, §1.5.2, §2.2, §2.3 (réciproque), §2.4.1 |
 | **G** | Séparabilité, Azumaya, étales finies, décomposition spectrale du centre | Théorie d'Azumaya absente ; récurrence sur le rang du centre et `Spec` | **5** | §3.4–§3.8 |
-| **B** | Foncteurs et équivalences non enregistrés en tant que `CategoryTheory` | Les catégories `R-𝔭𝔢𝔮` (`PreEqCat`), `R-𝔞𝔩𝔤*` (`PointedAlgCat`) et les sous-catégories `R-𝔢𝔮`/`R-𝔐𝔬𝔯` sont enregistrées (`Category.lean`, foyer levé) ; les foncteurs `𝔐` (`MoritaFunctor`) et `𝔓` (`PierceFunctor`) sont **formalisés** (objets et morphismes, `Foncteurs.lean`), le counit `ε_T : 𝔐(𝔓(T)) ≅ T` est démontré et la phase 1 du théorème 1.4.4 est faite (`pierceObj_isEqData`, `Morita144.lean` : `𝔓` envoie les objets de `R-𝔐𝔬𝔯` sur les objets de `R-𝔢𝔮`) ; **restent** l'-inverse `unitInv`, l'isomorphisme `η_S` (le morphisme direct `unitHom` est construit, `CatEquiv.lean`), la naturalité et les triangles d'adjonction | **2** | §1.4.2, §1.4.4 l. 411–503 |
+| **B** | Foncteurs et équivalences non enregistrés en tant que `CategoryTheory` | Les catégories `R-𝔭𝔢𝔮` (`PreEqCat`), `R-𝔞𝔩𝔤*` (`PointedAlgCat`) et les sous-catégories `R-𝔢𝔮`/`R-𝔐𝔬𝔯` sont enregistrées (`Category.lean`, foyer levé) ; les foncteurs `𝔐` (`MoritaFunctor`) et `𝔓` (`PierceFunctor`) sont **formalisés** (objets et morphismes, `Foncteurs.lean`), le counit `ε_T : 𝔐(𝔓(T)) ≅ T` est démontré et la phase 1 du théorème 1.4.4 est faite (`pierceObj_isEqData`, `Morita144.lean` : `𝔓` envoie les objets de `R-𝔐𝔬𝔯` sur les objets de `R-𝔢𝔮`) ; **restent** l'assemblage en isomorphisme `η_S : S ≅ 𝔓(𝔐(S))` (les deux morphismes `unitHom` et `unitInv` sont construits, `CatEquiv.lean`), la naturalité et les triangles d'adjonction | **2** | §1.4.2, §1.4.4 l. 411–503 |
 | **E** | Morita sur un produit de anneaux `R × S` | L'instance `instRing` existe (`Mathlib/Algebra/Ring/Prod.lean`) mais pas l'équivalence de Morita produit | **2** | §3.1, §3.2 |
 | **C** | ~~`eMe` n'est pas un sous-anneau de `M`~~ **(résolu)** | Obstacle **levé** : `IsIdempotentElem.Corner` fournit l'anneau-coin `Pierce.corner e he` (type `Ring`, unité `e`) sans passer par `Subring` ; `Corner.lean` établit l'injectivité **et la surjectivité** (via `g(x) = Σᵢ mᵢ·x·μᵢ`, avec `e * g(z) * e = z`) de `Z(M) → Z(eMe)`. | **0** | §2.1 (passé à ✅) |
 | **D** | Tenseur de deux données d'équivalence | Nécessite le produit tensoriel de deux bimodules | **1** | §3.3 |
@@ -148,8 +174,7 @@ via `exists_finset_decomp`), et `Category.lean` enregistre `PreEqCat`, `PointedA
 sous-catégories pleines comme `CategoryTheory`. Les foncteurs `𝔐` (`MoritaFunctor`) et `𝔓` (`PierceFunctor`) de la décomposition de Pierce sont
 formalisés (`Foncteurs.lean`), le counit `ε_T : 𝔐(𝔓(T)) ≅ T` est démontré, et la phase 1 du théorème
 1.4.4 est faite : `pierceObj_isEqData` (`Morita144.lean`) montre que `𝔓` envoie un objet de
-`R-𝔐𝔬𝔯` sur un objet de `R-𝔢𝔮` ; seule l'unité `η_S : S ≅ 𝔓(𝔐(S))`, la quasi-inverse et les
-triangles manquent encore.
+`R-𝔐𝔬𝔯` sur un objet de `R-𝔢𝔮` ; les deux morphismes de l'unité (`unitHom : S ⟶ 𝔓(𝔐(S))` et `unitInv : 𝔓(𝔐(S)) ⟶ S`, `CatEquiv.lean`) sont construits ; manquent leur assemblage en isomorphisme `η_S : S ≅ 𝔓(𝔐(S))`, la quasi-inverse et les triangles.
 
 **Piste de travail.** `Mathlib/RingTheory/Morita/Matrix.lean` fournit `moritaEquivalenceMatrix`,
 `ModuleCat.toMatrixModCat` et `MatrixModCat.toModuleCat`, qui correspondent exactement à `MoritaAlg`

@@ -132,4 +132,181 @@ noncomputable def unitHom : S ⟶ pierceObj (MObj S) where
     simp only [unitB_val, pierceData_coe_g, unitQ_val, unitP_val]
     ext <;> simp
 
+
+/-! ### Lecture des quatre composantes : les éléments des coins et des composantes croisées
+sont déterminés par leur composante « diagonale » -/
+
+/-- Un élément du coin `e·𝔐(S)·e` est sa composante `aa` : les autres composantes s'annulent. -/
+private theorem cornerE_val (c : Pierce.corner eS heS) : (c : 𝔐S) = ⟨(c : 𝔐S).aa, 0, 0, 0⟩ := by
+  have h : eS * (c : 𝔐S) * eS = ⟨(c : 𝔐S).aa, 0, 0, 0⟩ := by
+    ext <;> simp [MoritaAlg.mul_aa, MoritaAlg.mul_pp, MoritaAlg.mul_qq, MoritaAlg.mul_bb,
+      MoritaAlg.idem_aa, MoritaAlg.idem_pp, MoritaAlg.idem_qq, MoritaAlg.idem_bb,
+      MoritaAlg.f_zero_right, MoritaAlg.f_zero_left, MoritaAlg.g_zero_right,
+      MoritaAlg.g_zero_left, one_smul, zero_smul, smul_zero, MulOpposite.op_zero, one_mul, mul_one,
+      mul_zero, zero_mul, add_zero, zero_add]
+  exact (Pierce.corner.e_mul_e heS c).symm.trans h
+
+private theorem cornerF_val (c : Pierce.corner fS hfS) : (c : 𝔐S) = ⟨0, 0, 0, (c : 𝔐S).bb⟩ := by
+  have h : fS * (c : 𝔐S) * fS = ⟨0, 0, 0, (c : 𝔐S).bb⟩ := by
+    ext <;> simp [MoritaAlg.mul_aa, MoritaAlg.mul_pp, MoritaAlg.mul_qq, MoritaAlg.mul_bb,
+      MoritaAlg.one_sub_idem, MoritaAlg.oneSubIdem_aa, MoritaAlg.oneSubIdem_pp,
+      MoritaAlg.oneSubIdem_qq, MoritaAlg.oneSubIdem_bb,
+      MoritaAlg.f_zero_right, MoritaAlg.f_zero_left, MoritaAlg.g_zero_right,
+      MoritaAlg.g_zero_left, one_smul, zero_smul, smul_zero, MulOpposite.op_zero, one_mul, mul_one,
+      mul_zero, zero_mul, add_zero, zero_add]
+  exact (Pierce.corner.e_mul_e hfS c).symm.trans h
+
+/-- Un élément de `e·𝔐(S)·f` est sa composante `pp`. -/
+private theorem eAf_val (p : ↥(eAf (R := R) eS fS heS hfS)) :
+    (p : 𝔐S) = ⟨0, (p : 𝔐S).pp, 0, 0⟩ := by
+  have hp : eS * (p : 𝔐S) * fS = (p : 𝔐S) := by
+    have h := p.property
+    simp only [eAf, Submodule.mem_mk] at h
+    exact h
+  have h : eS * (p : 𝔐S) * fS = ⟨0, (p : 𝔐S).pp, 0, 0⟩ := by
+    ext <;> simp [MoritaAlg.mul_aa, MoritaAlg.mul_pp, MoritaAlg.mul_qq, MoritaAlg.mul_bb,
+      MoritaAlg.idem_aa, MoritaAlg.idem_pp, MoritaAlg.idem_qq, MoritaAlg.idem_bb,
+      MoritaAlg.one_sub_idem, MoritaAlg.oneSubIdem_aa, MoritaAlg.oneSubIdem_pp,
+      MoritaAlg.oneSubIdem_qq, MoritaAlg.oneSubIdem_bb,
+      MoritaAlg.f_zero_right, MoritaAlg.f_zero_left, MoritaAlg.g_zero_right,
+      MoritaAlg.g_zero_left, one_smul, zero_smul, smul_zero, MulOpposite.op_zero, one_mul, mul_one,
+      mul_zero, zero_mul, add_zero, zero_add]
+  exact hp.symm.trans h
+
+/-- Un élément de `f·𝔐(S)·e` est sa composante `qq`. -/
+private theorem fAe_val (q : ↥(fAe (R := R) eS fS heS hfS)) :
+    (q : 𝔐S) = ⟨0, 0, (q : 𝔐S).qq, 0⟩ := by
+  have hq : fS * (q : 𝔐S) * eS = (q : 𝔐S) := by
+    have h := q.property
+    simp only [fAe, Submodule.mem_mk] at h
+    exact h
+  have h : fS * (q : 𝔐S) * eS = ⟨0, 0, (q : 𝔐S).qq, 0⟩ := by
+    ext <;> simp [MoritaAlg.mul_aa, MoritaAlg.mul_pp, MoritaAlg.mul_qq, MoritaAlg.mul_bb,
+      MoritaAlg.one_sub_idem, MoritaAlg.oneSubIdem_aa, MoritaAlg.oneSubIdem_pp,
+      MoritaAlg.oneSubIdem_qq, MoritaAlg.oneSubIdem_bb,
+      MoritaAlg.f_zero_right, MoritaAlg.f_zero_left, MoritaAlg.g_zero_right,
+      MoritaAlg.g_zero_left, one_smul, zero_smul, smul_zero, MulOpposite.op_zero, one_mul, mul_one,
+      mul_zero, zero_mul, add_zero, zero_add]
+  exact hq.symm.trans h
+
+@[simp] private theorem cornerE_pp (c : Pierce.corner eS heS) : (c : 𝔐S).pp = 0 := by
+  rw [cornerE_val]
+
+@[simp] private theorem cornerE_qq (c : Pierce.corner eS heS) : (c : 𝔐S).qq = 0 := by
+  rw [cornerE_val]
+
+@[simp] private theorem cornerE_bb (c : Pierce.corner eS heS) : (c : 𝔐S).bb = 0 := by
+  rw [cornerE_val]
+
+@[simp] private theorem cornerF_aa (c : Pierce.corner fS hfS) : (c : 𝔐S).aa = 0 := by
+  rw [cornerF_val]
+
+@[simp] private theorem cornerF_pp (c : Pierce.corner fS hfS) : (c : 𝔐S).pp = 0 := by
+  rw [cornerF_val]
+
+@[simp] private theorem cornerF_qq (c : Pierce.corner fS hfS) : (c : 𝔐S).qq = 0 := by
+  rw [cornerF_val]
+
+@[simp] private theorem eAf_aa (p : ↥(eAf (R := R) eS fS heS hfS)) : (p : 𝔐S).aa = 0 := by
+  rw [eAf_val]
+
+@[simp] private theorem eAf_qq (p : ↥(eAf (R := R) eS fS heS hfS)) : (p : 𝔐S).qq = 0 := by
+  rw [eAf_val]
+
+@[simp] private theorem eAf_bb (p : ↥(eAf (R := R) eS fS heS hfS)) : (p : 𝔐S).bb = 0 := by
+  rw [eAf_val]
+
+@[simp] private theorem fAe_aa (q : ↥(fAe (R := R) eS fS heS hfS)) : (q : 𝔐S).aa = 0 := by
+  rw [fAe_val]
+
+@[simp] private theorem fAe_pp (q : ↥(fAe (R := R) eS fS heS hfS)) : (q : 𝔐S).pp = 0 := by
+  rw [fAe_val]
+
+@[simp] private theorem fAe_bb (q : ↥(fAe (R := R) eS fS heS hfS)) : (q : 𝔐S).bb = 0 := by
+  rw [fAe_val]
+
+
+/-! ### Le morphisme inverse `𝔓(𝔐(S)) ⟶ S` : lecture des quatre composantes de Pierce -/
+
+/-- L'inverse de `η_S` sur la composante `A` : lit le coin `aa` de `𝔓(𝔐(S))`. -/
+noncomputable def unitInvA : Pierce.corner eS heS →+* S.A where
+  toFun c := (c : 𝔐S).aa
+  map_one' := by
+    show ((1 : Pierce.corner eS heS) : 𝔐S).aa = 1
+    rw [Pierce.corner.coe_one]
+    rfl
+  map_mul' := fun c₁ c₂ => by
+    show ((c₁ * c₂ : Pierce.corner eS heS) : 𝔐S).aa = (c₁ : 𝔐S).aa * (c₂ : 𝔐S).aa
+    rw [Pierce.corner.coe_mul, MoritaAlg.mul_aa, cornerE_pp, cornerE_qq,
+      MoritaAlg.f_zero_left, add_zero]
+  map_zero' := by
+    show ((0 : Pierce.corner eS heS) : 𝔐S).aa = 0
+    rw [Pierce.corner.coe_zero]
+    rfl
+  map_add' := fun c₁ c₂ => by
+    show ((c₁ + c₂ : Pierce.corner eS heS) : 𝔐S).aa = (c₁ : 𝔐S).aa + (c₂ : 𝔐S).aa
+    rw [Pierce.corner.coe_add, MoritaAlg.add_aa]
+
+/-- L'inverse de `η_S` sur la composante `B` : lit le coin `bb` de `𝔓(𝔐(S))`. -/
+noncomputable def unitInvB : Pierce.corner fS hfS →+* S.B where
+  toFun c := (c : 𝔐S).bb
+  map_one' := by
+    show ((1 : Pierce.corner fS hfS) : 𝔐S).bb = 1
+    rw [Pierce.corner.coe_one, MoritaAlg.one_sub_idem, MoritaAlg.oneSubIdem_bb]
+  map_mul' := fun c₁ c₂ => by
+    show ((c₁ * c₂ : Pierce.corner fS hfS) : 𝔐S).bb = (c₁ : 𝔐S).bb * (c₂ : 𝔐S).bb
+    rw [Pierce.corner.coe_mul, MoritaAlg.mul_bb, cornerF_qq, cornerF_pp,
+      MoritaAlg.g_zero_right, zero_add]
+  map_zero' := by
+    show ((0 : Pierce.corner fS hfS) : 𝔐S).bb = 0
+    rw [Pierce.corner.coe_zero]
+    rfl
+  map_add' := fun c₁ c₂ => by
+    show ((c₁ + c₂ : Pierce.corner fS hfS) : 𝔐S).bb = (c₁ : 𝔐S).bb + (c₂ : 𝔐S).bb
+    rw [Pierce.corner.coe_add, MoritaAlg.add_bb]
+
+/-- L'inverse de `η_S` sur la composante `P` : lit la composante `pp` de `𝔓(𝔐(S))`. -/
+def unitInvP : ↥(eAf (R := R) eS fS heS hfS) → S.P := fun p => (p : 𝔐S).pp
+
+/-- L'inverse de `η_S` sur la composante `Q` : lit la composante `qq` de `𝔓(𝔐(S))`. -/
+def unitInvQ : ↥(fAe (R := R) eS fS heS hfS) → S.Q := fun q => (q : 𝔐S).qq
+
+/-- **L'inverse de l'unité** : le morphisme de données de pré-équivalence
+`𝔓(𝔐(S)) ⟶ S` qui relit les quatre composantes de Pierce de `MoritaAlg(d_S)`. -/
+noncomputable def unitInv : pierceObj (MObj S) ⟶ S where
+  wA := unitInvA
+  wB := unitInvB
+  wP := unitInvP
+  wQ := unitInvQ
+  wP_add := fun p p' => by
+    show ((p + p' : ↥(eAf (R := R) eS fS heS hfS)) : 𝔐S).pp = (p : 𝔐S).pp + (p' : 𝔐S).pp
+    rw [coe_add_eAf, MoritaAlg.add_pp]
+  wP_smulA := fun (a : Pierce.corner eS heS) (p : ↥(eAf (R := R) eS fS heS hfS)) => by
+    show ((a : 𝔐S) * (p : 𝔐S)).pp = unitInvA a • unitInvP p
+    rw [MoritaAlg.mul_pp, cornerE_pp, smul_zero, add_zero]
+    rfl
+  wP_smulB := fun (b : Pierce.corner fS hfS) (p : ↥(eAf (R := R) eS fS heS hfS)) => by
+    show ((p : 𝔐S) * (b : 𝔐S)).pp = MulOpposite.op (unitInvB b) • unitInvP p
+    rw [MoritaAlg.mul_pp, eAf_aa, zero_smul, zero_add]
+    rfl
+  wQ_add := fun q q' => by
+    show ((q + q' : ↥(fAe (R := R) eS fS heS hfS)) : 𝔐S).qq = (q : 𝔐S).qq + (q' : 𝔐S).qq
+    rw [coe_add_fAe, MoritaAlg.add_qq]
+  wQ_smulB := fun (b : Pierce.corner fS hfS) (q : ↥(fAe (R := R) eS fS heS hfS)) => by
+    show ((b : 𝔐S) * (q : 𝔐S)).qq = unitInvB b • unitInvQ q
+    rw [MoritaAlg.mul_qq, fAe_aa, MulOpposite.op_zero, zero_smul, zero_add]
+    rfl
+  wQ_smulA := fun (a : Pierce.corner eS heS) (q : ↥(fAe (R := R) eS fS heS hfS)) => by
+    show ((q : 𝔐S) * (a : 𝔐S)).qq = MulOpposite.op (unitInvA a) • unitInvQ q
+    rw [MoritaAlg.mul_qq, fAe_bb, zero_smul, add_zero]
+    rfl
+  map_f := fun p q => by
+    show ((p : 𝔐S) * (q : 𝔐S)).aa = S.d.f (unitInvP p) (unitInvQ q)
+    rw [MoritaAlg.mul_aa, eAf_aa, zero_mul, zero_add]
+    rfl
+  map_g := fun q p => by
+    show ((q : 𝔐S) * (p : 𝔐S)).bb = S.d.g (unitInvQ q) (unitInvP p)
+    rw [MoritaAlg.mul_bb, fAe_bb, zero_mul, add_zero]
+    rfl
+
 end MoritaEq

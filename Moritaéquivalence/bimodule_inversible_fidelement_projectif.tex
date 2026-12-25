@@ -1,0 +1,93 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Définition}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemme}{Lemme}
+
+\title{Pourquoi un bimodule inversible est-il fidèlement projectif\,?}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{proposition}
+Soient $A$ et $B$ deux $R$-, et soit $P$ un $(A,B)$-bimodule inversible. Alors $P$ est fidèlement projectif en tant que $A$-module à gauche et en tant que $B$-module à droite.
+\end{proposition}
+
+\noindent\textbf{Idée générale.} Le foncteur produit tensoriel associé à $P$ réalise une équivalence de Morita entre les catégories de modules $\mathrm{Mod}\text{-}A$ et $\mathrm{Mod}\text{-}B$, ce qui préserve et réfléchit toutes les propriétés catégoriques exactes, dont la projectivité et la fidélité.
+
+\begin{definition}[Bimodule inversible]
+Un $(A,B)/R$-bimodule $P$ est dit \emph{inversible} s'il existe un $(B,A)/R$-bimodule $Q$ et deux isomorphismes de bimodules :
+\[
+\varphi : P \otimes_B Q \xrightarrow{\;\sim\;} A \quad \text{en tant que } (A,A)/R\text{-bimodules},
+\]
+\[
+\psi : Q \otimes_A P \xrightarrow{\;\sim\;} B \quad \text{en tant que } (B,B)/R\text{-bimodules},
+\]
+compatibles par associativité, c'est-à-dire tels que les deux isomorphismes induits de $P \otimes_B Q \otimes_A P$ vers $P$ coïncident : pour tous $x, y \in P$ et $q \in Q$,
+\[
+\varphi(x \otimes q)\, y = x\, \psi(q \otimes y).
+\]
+\end{definition}
+
+\begin{proof}
+Nous démontrons le résultat pour la structure de $A$-module à gauche ${}_A P$ ; le raisonnement pour la structure de $S$-module à droite $P_B$ est entièrement symétrique.
+
+\section*{1. ${}_A P$ est projectif et de type fini}
+
+Comme $\varphi : P \otimes_B Q \xrightarrow{\sim} A$ est surjectif, l'élément unité $1_A \in A$ s'écrit comme une somme finie d'images de tenseurs purs. Il existe donc des éléments $p_1, \dots, p_n \in P$ et $q_1, \dots, q_n \in Q$ tels que
+\[
+\sum_{i=1}^n \varphi(p_i \otimes q_i) = 1_A.
+\]
+Pour chaque $i \in \{1, \dots, n\}$, on définit une application $f_i : P \to A$ par
+\[
+f_i(x) = \varphi(x \otimes q_i) \qquad (x \in P).
+\]
+Puisque $\varphi$ est un morphisme de $(A,A)/R$-bimodules, chaque $f_i$ est $A$-linéaire à gauche : pour tous $r \in A$ et $x \in P$,
+\[
+f_i(rx) = \varphi((rx) \otimes q_i) = r\,\varphi(x \otimes q_i) = r\,f_i(x).
+\]
+
+Pour tout $x \in P$, en utilisant la condition de compatibilité entre $\varphi$ et $\psi$, on obtient :
+\begin{align*}
+x &= x \cdot 1_B
+   = \sum_{i=1}^n x\,\psi(q_i \otimes p_i) \\
+  &= \sum_{i=1}^n \varphi(x \otimes q_i)\,p_i
+   = \sum_{i=1}^n f_i(x)\,p_i,
+\end{align*}
+où les éléments $p_i, q_i$ sont choisis de sorte que $\sum_{i=1}^n \psi(q_i \otimes p_i) = 1_B$ (ce qui équivaut à $\sum_{i=1}^n \varphi(p_i \otimes q_i) = 1_A$ dans le contexte de Morita).
+
+Ainsi, la famille $\{(p_i, f_i)\}_{1 \le i \le n}$ forme une \emph{base duale} finie de ${}_A P$. Par le lemme de la base duale, ${}_A P$ est donc projectif et de type fini.
+
+\section*{2. ${}_A P$ est un générateur (fidèle)}
+
+Un module projectif de type fini est fidèlement projectif si et seulement s'il est un générateur de la catégorie ${}_A\mathrm{Mod}$, c'est-à-dire si son idéal trace
+\[
+\mathrm{Tr}_A(P) = \sum_{f \in \mathrm{Hom}_A(P, A)} \mathrm{Im}(f)
+\]
+est égal à $A$. Or, d'après la relation initiale,
+\[
+1_A = \sum_{i=1}^n \varphi(p_i \otimes q_i) = \sum_{i=1}^n f_i(p_i).
+\]
+Comme chaque terme $f_i(p_i)$ appartient à $\mathrm{Im}(f_i) \subseteq \mathrm{Tr}_A(P)$, on en déduit que $1_A \in \mathrm{Tr}_A(P)$, donc
+\[
+\mathrm{Tr}_A(P) = A.
+\]
+En particulier, pour tout $A$-module à gauche non nul $M$, on a $M = A \cdot M = \mathrm{Tr}_A(P) \cdot M \neq 0$, ce qui implique $\mathrm{Hom}_A(P, M) \neq 0$ et assure la fidélité du foncteur $\mathrm{Hom}_A(P, -)$.
+
+\section*{Conclusion}
+
+Le module ${}_A P$ étant à la fois projectif de type fini et générateur, il est fidèlement projectif à gauche. Par symétrie, $P_B$ est également fidèlement projectif à droite.
+\end{proof}
+
+\end{document}

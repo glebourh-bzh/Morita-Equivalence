@@ -12,5 +12,7 @@ import Moritaéquivalence.CatEquiv
 import Moritaéquivalence.Converse
 import Moritaéquivalence.Foncteurs
 import Moritaéquivalence.ABRbimodule
-import Moritaéquivalence.TensorBimodules
+import Moritaéquivalence.BalancedTensorProduct
 import Moritaéquivalence.ProjectiveSeparableAlgebra
+import Moritaéquivalence.ProjectiveModule
+import Moritaéquivalence.InvertibleBimodule
