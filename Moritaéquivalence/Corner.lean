@@ -122,14 +122,15 @@ theorem centerMap_injective (e : M) (he : e * e = e) (hfull : IsFull e)
   have hgen : ∀ y ∈ {x : M | ∃ a b : M, x = a * e * b}, f y = 0 := by
     intro y hy
     obtain ⟨a, b, rfl⟩ := hy
-    show a * e * b * m = 0
+    change a * e * b * m = 0
     calc a * e * b * m = a * e * (b * m) := by rw [mul_assoc]
       _ = a * e * (m * b) := by rw [hm b]
       _ = a * (e * m) * b := by simp only [mul_assoc]
       _ = a * 0 * b := by rw [hem]
       _ = 0 := by simp
   -- `ker f` est un sous-monoïde additif contenant les générateurs, donc leur fermeture
-  have hle : AddSubmonoid.closure {x : M | ∃ a b : M, x = a * e * b} ≤ (AddMonoidHom.ker f).toAddSubmonoid :=
+  have hle : AddSubmonoid.closure {x : M | ∃ a b : M, x = a * e * b} ≤
+      (AddMonoidHom.ker f).toAddSubmonoid :=
     AddSubmonoid.closure_le.mpr (fun y hy => AddMonoidHom.mem_ker.mpr (hgen y hy))
   rw [IsFull] at hfull
   -- `1` est dans la fermeture, donc dans `ker f`, donc `f 1 = m = 0`
@@ -164,7 +165,8 @@ theorem centerMap_mem_center (e : M) (he : e * e = e)
       _ = e * z := by rw [hze]
   -- le bloc `e * μ i * y * m j * e` appartient à `eMe`, donc `e * z` y est central
   have key : ∀ i j : ι,
-      m i * (e * z) * (e * μ i * y * m j * e) * μ j = m i * (e * μ i * y * m j * e) * (e * z) * μ j := by
+      m i * (e * z) * (e * μ i * y * m j * e) * μ j =
+      m i * (e * μ i * y * m j * e) * (e * z) * μ j := by
     intro i j
     have h1 : (e * z) * (e * μ i * y * m j * e) = (e * μ i * y * m j * e) * (e * z) := by
       have h2 : e * μ i * y * m j * e = e * (μ i * y * m j) * e := by
@@ -278,8 +280,9 @@ theorem centerMap_e_mul_e (e : M) (he : e * e = e)
 /-- **§2.1, proposition 2.1.1 (version anneau-coin).**
 
 Pour `z` central dans l'anneau-coin `eMe` et une décomposition complète `1 = Σᵢ mᵢ * e * μᵢ`,
-`g(z) = Σᵢ mᵢ * z * μᵢ` est central dans `M` et vérifie `e * g(z) * e = z`. Les hypothèses `e * z = z`,
-`z * e = z` et la centralité sur les blocs `e * a * e` sont déduites de la structure d'anneau-coin. -/
+`g(z) = Σᵢ mᵢ * z * μᵢ` est central dans `M` et vérifie `e * g(z) * e = z`.
+Les hypothèses `e * z = z`, `z * e = z` et la centralité sur les blocs `e * a * e` sont
+déduites de la structure d'anneau-coin. -/
 theorem corner_centerMap (e : M) (he : e * e = e)
     {ι : Type} (s : Finset ι) (m μ : ι → M) (hdecomp : ∑ i ∈ s, m i * e * μ i = 1)
     (z : corner e he) (hzcen : ∀ x : corner e he, (z : M) * (x : M) = (x : M) * (z : M)) :
@@ -314,7 +317,8 @@ theorem corner_left_mul {e : A} (he : e * e = e) (x : corner e he) : e * (x : A)
 theorem corner_right_mul {e : A} (he : e * e = e) (x : corner e he) : (x : A) * e = (x : A) :=
   right_of he (corner.e_mul_e he x)
 
-/-- L'application `r ↦ algebraMap r * e` est un homomorphisme d'anneaux de `R` vers l'anneau-coin. -/
+/-- L'application `r ↦ algebraMap r * e` est un homomorphisme d'anneaux de `R`
+vers l'anneau-coin. -/
 noncomputable def cornerAlgMapFn (e : A) (he : e * e = e) (r : R) : corner e he :=
   cornerMk he (algebraMap R A r * e)
     (by
@@ -336,14 +340,15 @@ noncomputable def cornerAlgMap (e : A) (he : e * e = e) : R →+* corner e he wh
   toFun := cornerAlgMapFn e he
   map_one' := by
     apply Subtype.ext
-    show (algebraMap R A 1 * e : A) = e
+    change (algebraMap R A 1 * e : A) = e
     calc algebraMap R A 1 * e = 1 * e := by rw [map_one]
       _ = e := one_mul e
   map_mul' := by
     intro r s
     apply Subtype.ext
-    show (algebraMap R A (r * s) * e : A) = (algebraMap R A r * e) * (algebraMap R A s * e)
-    have h : (algebraMap R A r * e) * (algebraMap R A s * e) = algebraMap R A r * algebraMap R A s * e := by
+    change (algebraMap R A (r * s) * e : A) = (algebraMap R A r * e) * (algebraMap R A s * e)
+    have h : (algebraMap R A r * e) * (algebraMap R A s * e) =
+        algebraMap R A r * algebraMap R A s * e := by
       calc (algebraMap R A r * e) * (algebraMap R A s * e)
           = algebraMap R A r * (e * (algebraMap R A s * e)) := by rw [mul_assoc]
         _ = algebraMap R A r * (e * (e * algebraMap R A s)) := by
@@ -361,18 +366,19 @@ noncomputable def cornerAlgMap (e : A) (he : e * e = e) : R →+* corner e he wh
       _ = (algebraMap R A r * e) * (algebraMap R A s * e) := by rw [← h]
   map_zero' := by
     apply Subtype.ext
-    show (algebraMap R A 0 * e : A) = 0
+    change (algebraMap R A 0 * e : A) = 0
     calc algebraMap R A 0 * e = 0 * e := by rw [map_zero]
       _ = 0 := zero_mul e
   map_add' := by
     intro r s
     apply Subtype.ext
-    show (algebraMap R A (r + s) * e : A) = (algebraMap R A r * e) + (algebraMap R A s * e)
+    change (algebraMap R A (r + s) * e : A) = (algebraMap R A r * e) + (algebraMap R A s * e)
     calc algebraMap R A (r + s) * e
         = (algebraMap R A r + algebraMap R A s) * e := by rw [map_add]
       _ = (algebraMap R A r * e) + (algebraMap R A s * e) := by rw [add_mul]
 
-theorem cornerAlgMap_coe (e : A) (he : e * e = e) (r : R) : (cornerAlgMap e he r : A) = algebraMap R A r * e := rfl
+theorem cornerAlgMap_coe (e : A) (he : e * e = e) (r : R) :
+    (cornerAlgMap e he r : A) = algebraMap R A r * e := rfl
 
 /-- L'action scalaire de `R` sur l'anneau-coin `eMe` définie par `r • x = algebraMap r * x`. -/
 noncomputable def cornerSMul (e : A) (he : e * e = e) (r : R) (x : corner e he) : corner e he :=
@@ -397,14 +403,15 @@ noncomputable instance cornerAlgebra (e : A) (he : e * e = e) : Algebra R (corne
   smul_def' := by
     intro r x
     apply Subtype.ext
-    show (algebraMap R A r * (x : A) : A) = (algebraMap R A r * e) * (x : A)
+    change (algebraMap R A r * (x : A) : A) = (algebraMap R A r * e) * (x : A)
     calc algebraMap R A r * (x : A)
-        = algebraMap R A r * (e * (x : A)) := congrArg (algebraMap R A r * ·) (corner_left_mul he x).symm
+        = algebraMap R A r * (e * (x : A)) :=
+          congrArg (algebraMap R A r * ·) (corner_left_mul he x).symm
         _ = (algebraMap R A r * e) * (x : A) := by rw [← mul_assoc]
   commutes' := by
     intro r x
     apply Subtype.ext
-    show (algebraMap R A r * e) * (x : A) = (x : A) * (algebraMap R A r * e)
+    change (algebraMap R A r * e) * (x : A) = (x : A) * (algebraMap R A r * e)
     have hx1 : e * (x : A) = (x : A) := corner_left_mul he x
     have hx2 : (x : A) * e = (x : A) := corner_right_mul he x
     have hce : e * algebraMap R A r = algebraMap R A r * e := (Algebra.commutes r e).symm
@@ -450,14 +457,14 @@ instance instSMulCornerOneSubEAOp : SMul (corner (1 - e) (oneSubE_idem e he))ᵐ
 instance instSMulCommClassCornerCornerOneSubE :
     SMulCommClass (corner e he) (corner (1 - e) (oneSubE_idem e he))ᵐᵒᵖ A where
   smul_comm c b a := by
-    show (c : A) * ((a : A) * (b.unop : A)) = (c : A) * (a : A) * (b.unop : A)
+    change (c : A) * ((a : A) * (b.unop : A)) = (c : A) * (a : A) * (b.unop : A)
     exact (mul_assoc _ _ _).symm
 
 /-- Les actions à gauche de `(1-e)A(1-e)` et à droite de `eMe` sur `A` commutent. -/
 instance instSMulCommClassCornerOneSubECorner :
     SMulCommClass (corner (1 - e) (oneSubE_idem e he)) (corner e he)ᵐᵒᵖ A where
   smul_comm b c a := by
-    show (b : A) * ((a : A) * (c.unop : A)) = (b : A) * (a : A) * (c.unop : A)
+    change (b : A) * ((a : A) * (c.unop : A)) = (b : A) * (a : A) * (c.unop : A)
     exact (mul_assoc _ _ _).symm
 
 end ModuleActions

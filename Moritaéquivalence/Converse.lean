@@ -6,8 +6,6 @@ Authors: Gilles Le Bourhis
 import Mathlib.Algebra.Algebra.Opposite
 import Moritaéquivalence.Basic
 
-set_option linter.unusedSectionVars false
-
 /-!
 # Direction réciproque de la proposition 1.4.1
 
@@ -34,6 +32,8 @@ Les lois de `R`-centralité (`MoritaContext.central_P` / `central_Q`), nécessai
 « `R`-algèbre », restent des hypothèses distinctes : elles ne se déduisent pas de l'associativité
 du produit matriciel.
 -/
+
+set_option linter.unusedSectionVars false
 
 open MulOpposite
 

@@ -232,37 +232,37 @@ private theorem fAe_val (q : ↥(fAe (R := R) eS fS heS hfS)) :
 noncomputable def unitInvA : Pierce.corner eS heS →+* S.A where
   toFun c := (c : 𝔐S).aa
   map_one' := by
-    show ((1 : Pierce.corner eS heS) : 𝔐S).aa = 1
+    change ((1 : Pierce.corner eS heS) : 𝔐S).aa = 1
     rw [Pierce.corner.coe_one]
     rfl
   map_mul' := fun c₁ c₂ => by
-    show ((c₁ * c₂ : Pierce.corner eS heS) : 𝔐S).aa = (c₁ : 𝔐S).aa * (c₂ : 𝔐S).aa
+    change ((c₁ * c₂ : Pierce.corner eS heS) : 𝔐S).aa = (c₁ : 𝔐S).aa * (c₂ : 𝔐S).aa
     rw [Pierce.corner.coe_mul, MoritaAlg.mul_aa, cornerE_pp, cornerE_qq,
       MoritaAlg.f_zero_left, add_zero]
   map_zero' := by
-    show ((0 : Pierce.corner eS heS) : 𝔐S).aa = 0
+    change ((0 : Pierce.corner eS heS) : 𝔐S).aa = 0
     rw [Pierce.corner.coe_zero]
     rfl
   map_add' := fun c₁ c₂ => by
-    show ((c₁ + c₂ : Pierce.corner eS heS) : 𝔐S).aa = (c₁ : 𝔐S).aa + (c₂ : 𝔐S).aa
+    change ((c₁ + c₂ : Pierce.corner eS heS) : 𝔐S).aa = (c₁ : 𝔐S).aa + (c₂ : 𝔐S).aa
     rw [Pierce.corner.coe_add, MoritaAlg.add_aa]
 
 /-- L'inverse de `η_S` sur la composante `B` : lit le coin `bb` de `𝔓(𝔐(S))`. -/
 noncomputable def unitInvB : Pierce.corner fS hfS →+* S.B where
   toFun c := (c : 𝔐S).bb
   map_one' := by
-    show ((1 : Pierce.corner fS hfS) : 𝔐S).bb = 1
+    change ((1 : Pierce.corner fS hfS) : 𝔐S).bb = 1
     rw [Pierce.corner.coe_one, MoritaAlg.one_sub_idem, MoritaAlg.oneSubIdem_bb]
   map_mul' := fun c₁ c₂ => by
-    show ((c₁ * c₂ : Pierce.corner fS hfS) : 𝔐S).bb = (c₁ : 𝔐S).bb * (c₂ : 𝔐S).bb
+    change ((c₁ * c₂ : Pierce.corner fS hfS) : 𝔐S).bb = (c₁ : 𝔐S).bb * (c₂ : 𝔐S).bb
     rw [Pierce.corner.coe_mul, MoritaAlg.mul_bb, cornerF_qq, cornerF_pp,
       MoritaAlg.g_zero_right, zero_add]
   map_zero' := by
-    show ((0 : Pierce.corner fS hfS) : 𝔐S).bb = 0
+    change ((0 : Pierce.corner fS hfS) : 𝔐S).bb = 0
     rw [Pierce.corner.coe_zero]
     rfl
   map_add' := fun c₁ c₂ => by
-    show ((c₁ + c₂ : Pierce.corner fS hfS) : 𝔐S).bb = (c₁ : 𝔐S).bb + (c₂ : 𝔐S).bb
+    change ((c₁ + c₂ : Pierce.corner fS hfS) : 𝔐S).bb = (c₁ : 𝔐S).bb + (c₂ : 𝔐S).bb
     rw [Pierce.corner.coe_add, MoritaAlg.add_bb]
 
 /-- L'inverse de `η_S` sur la composante `P` : lit la composante `pp` de `𝔓(𝔐(S))`. -/
@@ -279,33 +279,33 @@ noncomputable def unitInv : pierceObj (MObj S) ⟶ S where
   wP := unitInvP
   wQ := unitInvQ
   wP_add := fun p p' => by
-    show ((p + p' : ↥(eAf (R := R) eS fS heS hfS)) : 𝔐S).pp = (p : 𝔐S).pp + (p' : 𝔐S).pp
+    change ((p + p' : ↥(eAf (R := R) eS fS heS hfS)) : 𝔐S).pp = (p : 𝔐S).pp + (p' : 𝔐S).pp
     rw [coe_add_eAf, MoritaAlg.add_pp]
   wP_smulA := fun (a : Pierce.corner eS heS) (p : ↥(eAf (R := R) eS fS heS hfS)) => by
-    show ((a : 𝔐S) * (p : 𝔐S)).pp = unitInvA a • unitInvP p
+    change ((a : 𝔐S) * (p : 𝔐S)).pp = unitInvA a • unitInvP p
     rw [MoritaAlg.mul_pp, cornerE_pp, smul_zero, add_zero]
     rfl
   wP_smulB := fun (b : Pierce.corner fS hfS) (p : ↥(eAf (R := R) eS fS heS hfS)) => by
-    show ((p : 𝔐S) * (b : 𝔐S)).pp = MulOpposite.op (unitInvB b) • unitInvP p
+    change ((p : 𝔐S) * (b : 𝔐S)).pp = MulOpposite.op (unitInvB b) • unitInvP p
     rw [MoritaAlg.mul_pp, eAf_aa, zero_smul, zero_add]
     rfl
   wQ_add := fun q q' => by
-    show ((q + q' : ↥(fAe (R := R) eS fS heS hfS)) : 𝔐S).qq = (q : 𝔐S).qq + (q' : 𝔐S).qq
+    change ((q + q' : ↥(fAe (R := R) eS fS heS hfS)) : 𝔐S).qq = (q : 𝔐S).qq + (q' : 𝔐S).qq
     rw [coe_add_fAe, MoritaAlg.add_qq]
   wQ_smulB := fun (b : Pierce.corner fS hfS) (q : ↥(fAe (R := R) eS fS heS hfS)) => by
-    show ((b : 𝔐S) * (q : 𝔐S)).qq = unitInvB b • unitInvQ q
+    change ((b : 𝔐S) * (q : 𝔐S)).qq = unitInvB b • unitInvQ q
     rw [MoritaAlg.mul_qq, fAe_aa, MulOpposite.op_zero, zero_smul, zero_add]
     rfl
   wQ_smulA := fun (a : Pierce.corner eS heS) (q : ↥(fAe (R := R) eS fS heS hfS)) => by
-    show ((q : 𝔐S) * (a : 𝔐S)).qq = MulOpposite.op (unitInvA a) • unitInvQ q
+    change ((q : 𝔐S) * (a : 𝔐S)).qq = MulOpposite.op (unitInvA a) • unitInvQ q
     rw [MoritaAlg.mul_qq, fAe_bb, zero_smul, add_zero]
     rfl
   map_f := fun p q => by
-    show ((p : 𝔐S) * (q : 𝔐S)).aa = S.d.f (unitInvP p) (unitInvQ q)
+    change ((p : 𝔐S) * (q : 𝔐S)).aa = S.d.f (unitInvP p) (unitInvQ q)
     rw [MoritaAlg.mul_aa, eAf_aa, zero_mul, zero_add]
     rfl
   map_g := fun q p => by
-    show ((q : 𝔐S) * (p : 𝔐S)).bb = S.d.g (unitInvQ q) (unitInvP p)
+    change ((q : 𝔐S) * (p : 𝔐S)).bb = S.d.g (unitInvQ q) (unitInvP p)
     rw [MoritaAlg.mul_bb, fAe_bb, zero_mul, add_zero]
     rfl
 

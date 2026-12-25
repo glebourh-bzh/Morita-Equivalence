@@ -10,6 +10,18 @@ import Mathlib.Algebra.Module.Projective
 import Mathlib.Algebra.Algebra.Opposite
 import Mathlib.Algebra.Azumaya.Defs
 
+/-!
+# $(A, B)$-bimodules sur un anneau commutatif $R$
+
+Un $(A, B)$-bimodule $M$ sur $R$ est un $R$-module muni d'une action à gauche de $A$ et d'une
+action à droite de $B$ (modélisée par un $B^{\mathrm{op}}$-module), compatibles avec $R$ :
+c'est la classe `Bimodule R A B M`.
+
+Le fichier construit le morphisme canonique
+$A \otimes_R B^{\mathrm{op}} \to \mathrm{End}_R(M)$ (`Bimodule.toEnd`) et la structure de
+$(A \otimes_R B^{\mathrm{op}})$-module induite sur $M$ (`Bimodule.toTensorModule`).
+-/
+
 open TensorProduct MulOpposite
 
 section Bimodule
@@ -31,7 +43,8 @@ class Bimodule (R A B M : Type*) [CommRing R] [Ring A] [Algebra R A]
 attribute [instance] Bimodule.isScalarTower_left
   Bimodule.isScalarTower_right Bimodule.smulCommClass
 
-/-- Morphisme canonique $A \otimes_R B^{\mathrm{op}} \to \mathrm{End}_R(M)$ associé à un bimodule. -/
+/-- Morphisme canonique $A \otimes_R B^{\mathrm{op}} \to \mathrm{End}_R(M)$
+associé à un bimodule. -/
 def Bimodule.toEnd [Module A M] [Module Bᵐᵒᵖ M] [Bimodule R A B M] :
     A ⊗[R] Bᵐᵒᵖ →ₐ[R] Module.End R M :=
   Algebra.TensorProduct.lift
@@ -61,7 +74,10 @@ def Bimodule.toEnd [Module A M] [Module Bᵐᵒᵖ M] [Bimodule R A B M] :
       ext m
       exact smul_comm a b m)
 
-/-- Structure de $(A \otimes_R B^{\mathrm{op}})$-module à gauche induite sur tout $(A, B)$-bimodule $M$. -/
+-- `toTensorModule` n'est pas une instance : semiréductibilité intentionnelle
+set_option warn.classDefReducibility false in
+/-- Structure de $(A \otimes_R B^{\mathrm{op}})$-module à gauche induite sur tout
+$(A, B)$-bimodule $M$. -/
 def Bimodule.toTensorModule [Module A M] [Module Bᵐᵒᵖ M] [Bimodule R A B M] :
     Module (A ⊗[R] Bᵐᵒᵖ) M :=
   Module.compHom M (Bimodule.toEnd R A B M).toRingHom

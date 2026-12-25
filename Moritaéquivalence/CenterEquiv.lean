@@ -1,13 +1,25 @@
+/-
+Copyright (c) 2026 GLB. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Gilles Le Bourhis
+-/
+
 import Moritaéquivalence.Corner
 import Moritaéquivalence.PierceSurj
+
+/-!
+# Isomorphisme des centres `Z(M) ≃+* Z(eMe)` (§2.1.1 du document)
+
+Pour un idempotent plein `e` d'un anneau `M`, l'application `c ↦ e * c` induit un isomorphisme
+d'anneaux `Z(M) ≃+* Z(eMe)` entre les centres. Son inverse envoie `z ↦ Σᵢ mᵢ * z * μᵢ` via la
+décomposition complète `1 = Σᵢ mᵢ * e * μᵢ` fournie par `IsFull e`.
+-/
 
 universe u
 
 namespace Pierce
 
 variable {M : Type u} [Ring M]
-
-/-! ### §2.1.1 : isomorphisme `Z(M) ≃+* Z(eMe)` pour `e` plein -/
 
 /-- Pour un élément central `c` de `M`, `e * c` est dans l'anneau-coin. -/
 noncomputable def mem_corner_of_center (e : M) (he : e * e = e) {c : M}
@@ -44,14 +56,16 @@ theorem corner_cen (e : M) (he : e * e = e) (z : Subring.center (corner e he)) :
     ∀ x : corner e he, ((z : corner e he) : M) * (x : M) = (x : M) * ((z : corner e he) : M) := by
   intro x
   have h := (Subring.mem_center_iff.mp z.property x).symm
-  have hM : (((z : corner e he) * x : corner e he) : M) = ((x * (z : corner e he) : corner e he) : M) :=
+  have hM : (((z : corner e he) * x : corner e he) : M)
+      = ((x * (z : corner e he) : corner e he) : M) :=
     congrArg _ h
   simpa [corner.coe_mul he] using hM
 
 /-- **§2.1.1 : isomorphisme `Z(M) ≃+* Z(eMe)` pour `e` plein.**
 
 La map `f : Z(M) → Z(eMe)` envoie `c ↦ e * c` (dans l'anneau-coin) et son inverse
-`g : Z(eMe) → Z(M)` envoie `z ↦ Σᵢ mᵢ * z * μᵢ` via la décomposition complète `1 = Σᵢ mᵢ * e * μᵢ`. -/
+`g : Z(eMe) → Z(M)` envoie `z ↦ Σᵢ mᵢ * z * μᵢ` via la décomposition complète
+`1 = Σᵢ mᵢ * e * μᵢ`. -/
 noncomputable def centerCornerEquiv (e : M) (he : e * e = e) (hfull : IsFull e) :
     Subring.center M ≃+* Subring.center (corner e he) := by
   classical
