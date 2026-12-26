@@ -82,7 +82,8 @@ theorem pierceObj_isEqData (T : PointedAlgCatStd R)
     refine ⟨t, Subtype.ext ?_⟩
     rw [ht, hls]
     rfl
-  · -- Surjectivité de `g` : tout `b : (pierceObj T).B = corner (1 - T.e)` est une somme `Σ g (qⱼ) (pⱼ)`.
+  · -- Surjectivité de `g` : tout `b : (pierceObj T).B = corner (1 - T.e)`
+    -- est une somme `Σ g (qⱼ) (pⱼ)`.
     intro b
     have hb : Pierce.A1eA1 T.e (coeCorner h1e b) := Pierce.corner.e_mul_e h1e b
     obtain ⟨l, hl, hls⟩ := surjB (coeCorner h1e b) hb

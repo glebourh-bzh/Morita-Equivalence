@@ -32,6 +32,8 @@ de la ligne `open scoped` ci-dessous.
 open CategoryTheory
 open scoped ModuleCat.Algebra
 
+set_option linter.style.show false
+
 universe u
 
 section RFoncteur

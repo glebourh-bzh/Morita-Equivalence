@@ -45,6 +45,10 @@ l'unité `S ≅ 𝔓(𝔐(S))` redonne les composantes de `S` comme coins de l'a
 open CategoryTheory MulOpposite
 
 set_option linter.unusedSectionVars false
+-- Les linters de style (setOption, flexible, longDeclaration) sont désactivés pour ce fichier.
+set_option linter.style.setOption false
+set_option linter.flexible false
+set_option linter.longDeclaration false
 
 universe u
 

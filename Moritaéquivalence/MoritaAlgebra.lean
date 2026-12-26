@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 GLB. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Gilles Le Bourhis
+-/
+
 import Mathlib.RingTheory.Morita.Basic
 import Mathlib.Algebra.Algebra.Opposite
 import Mathlib.Tactic.Abel
@@ -35,6 +41,10 @@ algebra and a substantial amount of category theory.
 -/
 
 open MulOpposite
+
+set_option linter.style.longLine false
+set_option linter.style.show false
+set_option linter.style.missingEnd false
 
 universe u
 
@@ -326,3 +336,5 @@ instance instAlgebra : Algebra R (MoritaAlg R A B P Q d) where
     intro r x
     ext <;>
     simp [d.central_P, d.central_Q, Algebra.smul_def, Algebra.commutes, smul_zero]
+
+end MoritaAlg

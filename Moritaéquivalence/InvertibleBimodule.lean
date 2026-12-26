@@ -145,7 +145,7 @@ theorem projective_left_finite (hB : IsInvertibleBimodule R A B P Q) :
         rfl }
   have H : s.comp i = LinearMap.id := by
     ext x
-    show ∑ j, f j x • p j = x
+    change ∑ j, f j x • p j = x
     exact db x
   refine ⟨Module.Projective.of_split i s H, ?_⟩
   have hs_surj : Function.Surjective s := by
@@ -208,7 +208,7 @@ theorem projective_right_finite (hB : IsInvertibleBimodule R A B P Q) :
         rfl }
   have H : s.comp i = LinearMap.id := by
     ext x
-    show ∑ j, g j x • p j = x
+    change ∑ j, g j x • p j = x
     exact db x
   refine ⟨Module.Projective.of_split i s H, ?_⟩
   have hs_surj : Function.Surjective s := by

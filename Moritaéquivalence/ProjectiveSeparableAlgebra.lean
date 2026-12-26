@@ -9,6 +9,9 @@ import Mathlib.Algebra.Module.Projective
 import Mathlib.Algebra.Algebra.Opposite
 import Mathlib.Algebra.Azumaya.Defs
 
+set_option linter.style.header false
+set_option warn.classDefReducibility false
+
 open TensorProduct MulOpposite
 
 section SeparableAlgebra
