@@ -31,7 +31,7 @@
 \newcommand{\Mod}{\mathfrak{Mod}}
 \DeclareMathOperator{\Hom}{Hom}
 \DeclareMathOperator{\End}{End}
-% Morita-équivalence : A \Morita{R} B   (notation Lean : A ⊩[R] B)
+% Morita-équivalence : A \Morita{R} B   (notation Lean : MoritaEquivalence R A B)
 \newcommand{\Morita}[1]{\,\overset{#1}{\sim}\,}
 % Macro de référence : nom du résultat Lean, puis fichier source.
 \newcommand{\lf}[1]{\quad{\scriptsize\textsf{[Lean : \texttt{#1}]}}}
@@ -162,7 +162,7 @@ Dans \texttt{Basic.lean}, les morphismes $f$ et $g$ sont codés élément par é
 ($f:P\to Q\to A$, $g:Q\to P\to B$), exactement comme les règles d'associativité du document ; la
 $R$-linéarité, l'additivité et l'équilibrage de $f$ et $g$ font partie des données de la structure.
 Ce choix était imposé par l'absence d'un produit tensoriel équilibré sur un anneau non commutatif
-dans Mathlib : \textbf{\texttt{TensorBimodules.lean} fournit désormais cette construction}, voir
+dans Mathlib : \textbf{\texttt{BalancedTensorProduct.lean} fournit désormais cette construction}, voir
 §\ref{sub:tensor}.
 \end{remarque}
 
@@ -173,10 +173,11 @@ sont des isomorphismes de bimodules. Formellement, on suppose $f$ et $g$ surject
 $\sum_j g(q_j,p_j)$). Le théorème 1.3.2 du document en déduit qu'elles sont alors des isomorphismes.
 \end{definition}
 
-\section{Briques bimodules : actions, tenseurs balancés et séparabilité}
+\section{Briques bimodules : actions, tenseurs balancés, associativité et séparabilité}
 \label{sec:briques}
 
-Cette section réunit les trois briques (\texttt{ABRbimodule.lean}, \texttt{TensorBimodules.lean},
+Cette section réunit les briques (\texttt{ABRbimodule.lean}, \texttt{BalancedTensorProduct.lean},
+\texttt{RectTensorProduct.lean}, \texttt{TensorAssociativity.lean},
 \texttt{ProjectiveSeparableAlgebra.lean}) mises en place pour aborder le théorème 1.3.2. Il s'agit
 de \emph{structures} : elles ne portent pas encore les énoncés des équivalences de catégories de
 modules des théorèmes 1.3.1 à 1.3.5.
@@ -213,19 +214,19 @@ unique $A\otimes_R B^{\circ}\to\End_R(M)$, dont le module sous-jacent est celui 
 
 \subsection{Le produit tensoriel balancé $P\otimes_B Q$}\label{sub:tensor}
 
-\begin{definition}[produit tensoriel balancé sur un anneau non commutatif]\lf{TensorBimodule, TensorBimodule.rel, TensorBimodule.tmul, TensorBimodule.smul\_tmul, TensorBimodules.lean}
+\begin{definition}[produit tensoriel balancé sur un anneau non commutatif]\lf{BalancedTensorProduct, BalancedTensorProduct.rel, BalancedTensorProduct.tmul, BalancedTensorProduct.smul\_tmul, BalancedTensorProduct.lean}
 Soient $P$ un $A$-$B/R$-bimodule et $Q$ un $B$-$A/R$-bimodule. On note $\mathrm{rel}$ le sous-$R$-module
 de $P\otimes_R Q$ engendré par les
 \[
 (b\cdot p)\otimes q-p\otimes(b\cdot q)\quad (p\in P,\ q\in Q,\ b\in B),
 \]
 et le \textbf{produit tensoriel balancé} est le quotient
-$P\otimes_B Q:=(P\otimes_R Q)/\mathrm{rel}$ (notation \texttt{TensorBimodule R B P Q}). Le tenseur
-élémentaire $p\otimes_B q$ est noté \texttt{TensorBimodule.tmul} et l'équilibrage
-\texttt{TensorBimodule.smul\_tmul} s'écrit $(b\cdot p)\otimes_B q=p\otimes_B(b\cdot q)$.
+$P\otimes_B Q:=(P\otimes_R Q)/\mathrm{rel}$ (notation \texttt{BalancedTensorProduct R B P Q}). Le tenseur
+élémentaire $p\otimes_B q$ est noté \texttt{BalancedTensorProduct.tmul} et l'équilibrage
+\texttt{BalancedTensorProduct.smul\_tmul} s'écrit $(b\cdot p)\otimes_B q=p\otimes_B(b\cdot q)$.
 \end{definition}
 
-\begin{proposition}[principe d'induction sur les tenseurs]\lf{TensorBimodule.induction\_on, TensorBimodules.lean}
+\begin{proposition}[principe d'induction sur les tenseurs]\lf{BalancedTensorProduct.induction\_on, BalancedTensorProduct.lean}
 Soit $C$ une propriété sur $P\otimes_B Q$. Si $C$ est vraie en $0$, stable par addition et vérifiée
 sur tous les tenseurs élémentaires, alors $C$ est vraie en tout point.
 \end{proposition}
@@ -237,7 +238,7 @@ Les trois cas obtenus (nul, tenseur élémentaire, somme) correspondent exacteme
 hypothèses.
 \end{proof}
 
-\begin{proposition}[structure de $A$-$A/R$-bimodule]\lf{TensorBimodule.smul\_tmul\_left, TensorBimodule.smul\_tmul\_right, TensorBimodules.lean}
+\begin{proposition}[structure de $A$-$A/R$-bimodule]\lf{BalancedTensorProduct.smul\_tmul\_left, BalancedTensorProduct.smul\_tmul\_right, BalancedTensorProduct.lean}
 $P\otimes_B Q$ est naturellement un $A$-$A/R$-bimodule : l'action à gauche de $A$ provient de celle
 de $P$ et l'action à droite de celle de $Q$, avec
 \[
@@ -256,11 +257,130 @@ reste dans $\mathrm{rel}$ (\texttt{leftMulRaw\_mem\_rel}, et de même
 
 \emph{Lois de module.} Chacune se vérifie sur les tenseurs élémentaires — où elle se réduit à une
 loi dans $P$ ou dans $Q$ — puis se propage à tout $P\otimes_B Q$ par
-\texttt{TensorBimodule.induction\_on}. La compatibilité avec $R$ des deux actions donne
+\texttt{BalancedTensorProduct.induction\_on}. La compatibilité avec $R$ des deux actions donne
 \texttt{IsScalarTower R A} et \texttt{IsScalarTower R A\textsuperscript{op}}, et leur commutation
 \texttt{SMulCommClass A A\textsuperscript{op}} ; les trois conditions ensemble fournissent
-\texttt{Bimodule R A A (TensorBimodule R B P Q)}.
+\texttt{Bimodule R A A (BalancedTensorProduct R B P Q)}.
 \end{proof}
+
+\subsection{Le produit tensoriel rectangulaire $X\otimes_M Y$}\label{sub:rect}
+
+\begin{definition}[produit tensoriel rectangulaire]\lf{rect\_smul\_tmul\_left, rect\_smul\_tmul\_right, RectTensorProduct.lean}
+Soient $R$ un anneau commutatif, $L$, $M$ et $Rt$ trois $R$-algèbres, $X$ un $L$-$M/R$-bimodule
+et $Y$ un $M$-$Rt/R$-bimodule. Le produit tensoriel balancé $X\otimes_M Y$
+(notation \texttt{BalancedTensorProduct R M X Y}, construit dans \texttt{BalancedTensorProduct.lean})
+est muni d'une action à gauche de $L$ et d'une action à droite de $Rt$ (codée par une action de
+$Rt^{\circ}$ à gauche) :
+\[
+l\cdot(x\otimes_M y)=(l\cdot x)\otimes_M y,\qquad
+(x\otimes_M y)\cdot rt=x\otimes_M(y\cdot rt).
+\]
+Ces deux identités sur les tenseurs élémentaires sont \texttt{rect\_smul\_tmul\_left} et
+\texttt{rect\_smul\_tmul\_right}.
+\end{definition}
+
+\begin{proposition}[structure de $L$-$Rt/R$-bimodule]\lf{Bimodule, RectTensorProduct.lean}
+$X\otimes_M Y$ est un $L$-$Rt/R$-bimodule : l'instance
+\texttt{Bimodule R L Rt (BalancedTensorProduct R M X Y)} est enregistrée.
+\end{proposition}
+\begin{proof}
+Chaque action est construite par \texttt{TensorProduct.map}, stabilise la relation
+\texttt{BalancedTensorProduct.rel} -- point délicat : la $R$-centralité des actions
+(\texttt{smul\_comm}) -- puis descend au quotient par \texttt{Submodule.mapQ}. Les lois de module
+se vérifient sur les tenseurs élémentaires puis se propagent par
+\texttt{BalancedTensorProduct.induction\_on} ; les compatibilités avec $R$
+(\texttt{IsScalarTower R L}, \texttt{IsScalarTower R} $Rt^{\circ}$) et leur commutation
+(\texttt{SMulCommClass L} $Rt^{\circ}$) complètent la structure.
+\end{proof}
+
+\begin{remarque}
+Les instances \texttt{SMul} et \texttt{Module} sont déclarées avec \texttt{priority := low} afin de
+ne pas entrer en conflit avec les instances symétriques de \texttt{BalancedTensorProduct.lean}
+lorsque $L=Rt$ : le cas rectangulaire $X\otimes_M Y$ généralise le cas symétrique $P\otimes_B Q$,
+où les deux actions proviennent du même anneau $A$.
+\end{remarque}
+
+\subsection{Associativité des produits tensoriels}\label{sub:assoc}
+
+\begin{definition}[isomorphisme de bimodules]\lf{BimoduleEquiv, TensorAssociativity.lean}
+Un \emph{isomorphisme de $(A,B)$-bimodules} (\texttt{BimoduleEquiv R A B M N}) est une équivalence
+$R$-linéaire entrelaçant les actions à gauche de $A$ et à droite de $B$ (champs
+\texttt{map\_smul\_left} et \texttt{map\_smul\_right}).
+\end{definition}
+
+\begin{theoreme}[associateur]\lf{assocEquiv, assoc\_bimoduleEquiv, TensorAssociativity.lean}
+Soient $R$ un anneau commutatif, $A$ et $B$ deux $R$-algèbres, $P$ un $(A,B)/R$-bimodule et $Q$ un
+$(B,A)/R$-bimodule. Les produits itérés
+$X=(P\otimes_B Q)\otimes_A P$ et $Y=P\otimes_B(Q\otimes_A P)$, munis de leur structure de
+$(A,B)$-bimodule par \texttt{RectTensorProduct.lean}, sont isomorphes :
+\[
+(P\otimes_B Q)\otimes_A P\;\simeq\;P\otimes_B(Q\otimes_A P).
+\]
+\end{theoreme}
+\begin{proof}
+L'associateur est construit en cascade par la propriété universelle du produit tensoriel balancé
+(\texttt{BalancedTensorProduct.lift}) : l'application trilinéaire
+$(p,q,p')\mapsto p\otimes_B(q\otimes_A p')$ est équilibrée en $p$ (donc factorise à travers
+$P\otimes_B Q$ : \texttt{Kmap} puis \texttt{Fmap}), puis équilibrée en $(P\otimes_B Q)$ (donc
+factorise à travers $X$ : \texttt{assoc}). L'application inverse $Y\to X$ est construite de même
+(\texttt{KmapInv}, \texttt{FmapInv}, \texttt{Gmap}, \texttt{assocInv}), et les deux composées
+sont l'identité par induction sur les tenseurs (\texttt{assoc\_assocInv},
+\texttt{assocInv\_assoc}). L'équivalence $R$-linéaire \texttt{assocEquiv} assemble ces données.
+\end{proof}
+
+\begin{proposition}[linéarité bimodule de l'associateur]\lf{assoc\_smul\_left, assoc\_smul\_right, assocInv\_smul\_left, assocInv\_smul\_right, TensorAssociativity.lean}
+L'associateur et son inverse sont compatibles aux actions à gauche de $A$ et à droite de $B$ ;
+ensemble, ils forment un isomorphisme de $(A,B)$-bimodules (\texttt{assoc\_bimoduleEquiv}).
+\end{proposition}
+\begin{proof}
+La compatibilité se vérifie sur les tenseurs élémentaires -- où elle se réduit aux lois
+\texttt{rect\_smul\_tmul\_left} et \texttt{rect\_smul\_tmul\_right} de
+\texttt{RectTensorProduct.lean} -- puis se propage par
+\texttt{BalancedTensorProduct.induction\_on}. Celle de l'application inverse s'en déduit en
+composant avec l'associateur (\texttt{assocInv\_smul\_left}, \texttt{assocInv\_smul\_right}).
+\end{proof}
+
+\begin{proposition}[symétrie des rôles]\lf{assocSymmEquiv, assocSymm, TensorAssociativity.lean}
+En échangeant $A\leftrightarrow B$ et $P\leftrightarrow Q$, on obtient l'isomorphisme de
+$(B,A)$-bimodules
+\[
+(Q\otimes_A P)\otimes_B Q\;\simeq\;Q\otimes_A(P\otimes_B Q)
+\]
+(\texttt{assocSymmEquiv}, \texttt{assocSymm}).
+\end{proposition}
+\begin{proof}
+L'associateur est construit pour des bimodules arbitraires : en le spécialisant aux rôles inversés
+($A:=B$, $B:=A$, $P:=Q$, $Q:=P$), les mêmes preuves s'appliquent.
+\end{proof}
+
+\begin{proposition}[naturalité en $P$ et $Q$]\lf{assoc\_natural, assoc\_natural\_pointwise, mapX, mapY, mapXAP, mapPY, TensorAssociativity.lean}
+Soient $f\colon P\to P'$ un morphisme de $(A,B)$-bimodules et $g\colon Q\to Q'$ un morphisme de
+$(B,A)$-bimodules. Les produits tensoriels balancés se functorialisent : notons
+\texttt{mapX}, \texttt{mapY}, \texttt{mapXAP} et \texttt{mapPY} les applications $R$-linéaires
+induites sur $P\otimes_B Q$, $Q\otimes_A P$, $(P\otimes_B Q)\otimes_A P$ et
+$P\otimes_B(Q\otimes_A P)$ (et leurs analogues primés pour $P'$ et $Q'$). Alors le carré
+\[
+\mathtt{mapPY}\circ\mathtt{assoc}=\mathtt{assoc}'\circ\mathtt{mapXAP}
+\]
+commute (\texttt{assoc\_natural}, et sa version ponctuelle
+\texttt{assoc\_natural\_pointwise}).
+\end{proposition}
+\begin{proof}
+Chaque application induite est construite par \texttt{BalancedTensorProduct.lift} à partir de $f$
+et $g$, avec pour valeurs sur les tenseurs élémentaires \texttt{mapX\_tmul}, \texttt{mapY\_tmul},
+\texttt{mapXAP\_tmul} et \texttt{mapPY\_tmul}. La commutation se vérifie donc sur les tenseurs
+élémentaires puis se propage par induction sur les tenseurs ; les compatibilités aux actions de $A$
+et de $B$ (\texttt{mapXAP\_smul\_left}, \texttt{mapXAP\_smul\_right},
+\texttt{mapPY\_smul\_left}, \texttt{mapPY\_smul\_right}) assurent que ces applications sont bien
+linéaires bimodules.
+\end{proof}
+
+\begin{remarque}[portée]
+L'associateur, son inverse, sa linéarité bimodule, sa symétrie des rôles et sa naturalité sont
+démontrés sans axiome supplémentaire : seuls \texttt{propext}, \texttt{Classical.choice} et
+\texttt{Quot.sound} interviennent. C'est la brique tensorielle manquante pour aborder les théorèmes
+1.3.1 et 1.3.2 (foncteurs $-\otimes_A P$ et $-\otimes_B Q$).
+\end{remarque}
 
 \subsection{Algèbres séparables projectives}\label{sub:separable}
 
@@ -282,11 +402,12 @@ classe étend \texttt{Algebra.IsSeparableRing}.
 
 \begin{remarque}[portée de ces briques]\label{rem:briques}
 Le théorème 1.3.1 ($-\otimes_A P$ et $-\otimes_B Q$ sont des $R$-équivalences) s'énonce désormais
-formellement : le tenseur $P\otimes_B Q$ existe (\S\ref{sub:tensor}) et les bimodules sont
-caractérisés par leur action via $A\otimes_R B^{\circ}$ (\S\ref{sub:bimodule}). Il reste à établir
-qu'il est \emph{functoriel} et qu'il induit une équivalence de catégories, ce qui exige la théorie
-des modules projectifs de type fini (théorème 1.3.2). La séparabilité
-(\S\ref{sub:separable}) intervient dans la caractérisation des algèbres de Morita « bien portées ».
+formellement : le tenseur $P\otimes_B Q$ existe (\S\ref{sub:tensor}), les produits itérés sont
+associatifs (\S\ref{sub:assoc}) et les bimodules sont caractérisés par leur action via
+$A\otimes_R B^{\circ}$ (\S\ref{sub:bimodule}). Il reste à établir qu'il est \emph{functoriel} et
+qu'il induit une équivalence de catégories, ce qui exige la théorie des modules projectifs de type
+fini (théorème 1.3.2). La séparabilité (\S\ref{sub:separable}) intervient dans la caractérisation
+des algèbres de Morita « bien portées ».
 \end{remarque}
 
 \section{Algèbres de Morita}
@@ -848,7 +969,7 @@ de ces faits est assemblé en \texttt{centerCornerEquiv}.
 Soient $A$ et $B$ deux $R$-algèbres (non nécessairement commutatives) et $M$ un $R$-module. Un
 \textbf{$(A,B)$-bimodule sur $R$} (classe \texttt{Bimodule R A B M}) est un module à gauche $M$ sur
 $A$ et à droite sur $B$ — ces deux actions étant compatibles sur $R$ et commutant entre elles
-(\texttt{IsScalarTower R A M}, \texttt{IsScalarTower R Bᵐᵒᵖ M}, \texttt{SMulCommClass A Bᵐᵒᵖ M}). La
+(\texttt{IsScalarTower R A M}, \texttt{IsScalarTower R} $B^{\circ}$ \texttt{M}, \texttt{SMulCommClass A} $B^{\circ}$ \texttt{M}). La
 structure d'anneau (et non d'$R$-algèbre) de $A$ et $B$ impose d'énoncer la structure bimodule via
 ces trois conditions. L'action d'un bimodule donne un morphisme d'anneaux
 $A\otimes_R B^{\circ}\to\End_R(M)$ (\texttt{Bimodule.toEnd}).
@@ -860,7 +981,9 @@ produit tensoriel balancé $P\otimes_B Q$ est le quotient $(P\otimes_R Q)\big/\l
 (p\cdot b)\otimes q-p\otimes(b\cdot q)\rangle$ (\texttt{BalancedTensorProduct.rel}). Il est muni d'un
 $(A,A)$-bimodule et sa propriété universelle (factorisation des applications équilibrées) permet de
 définir des applications $P\otimes_B Q\to M$ par les tenseurs seuls
-(\texttt{BalancedTensorProduct.lift}, \texttt{ext}).
+(\texttt{BalancedTensorProduct.lift}, \texttt{ext}). L'associativité des produits tensoriels
+balancés est établie au \S\ref{sub:assoc} ; la version rectangulaire $X\otimes_M Y$ au
+\S\ref{sub:rect}.
 \end{definition}
 
 \subsection{Bimodules inversibles}\label{sub:bimodules-inversibles}
@@ -962,14 +1085,14 @@ formalisée (\texttt{moritaAlg\_isMoritaAlgebra}).
 \begin{definition}[idéal trace]\lf{traceIdeal, InvertibleBimodule.lean}
 Pour un $A$-module à gauche $P$, son \textbf{idéal trace} est l'idéal de $A$
 $\mathrm{Tr}_A(P)=\sum_{f\in\Hom_A(P,A)}\Im(f)$, engendré par les valeurs $f(x)$ pour $f\colon
-P\to_\ell A$ et $x\in P$ (en Lean, \texttt{traceIdeal A P := Submodule.span A
-\{a | ∃ (g : P →ₗ[A] A) (x : P), g x = a\}}).
+P\to_\ell A$ et $x\in P$ (en Lean, \texttt{traceIdeal A P := Submodule.span A}
+$\{\,a \mid \exists\,(g \colon P \to_\ell A)\,(x \colon P),\ g\,x = a\,\}$).
 \end{definition}
 
 \begin{proposition}[un bimodule inversible est un générateur]\lf{traceIdeal\_eq\_top\_left, traceIdeal\_eq\_top\_right, InvertibleBimodule.lean}
 Pour un bimodule inversible $(P,Q)$, l'idéal trace vaut tout :
-$\mathrm{Tr}_A(P)=A$ et $\mathrm{Tr}_{B^{\circ}}(P)=B$ (c'est-à-dire \texttt{traceIdeal A P = ⊤} et
-\texttt{traceIdeal Bᵐᵒᵖ P = ⊤}).
+$\mathrm{Tr}_A(P)=A$ et $\mathrm{Tr}_{B^{\circ}}(P)=B$ (c'est-à-dire \texttt{traceIdeal A P =} $\top$ et
+\texttt{traceIdeal} $B^{\circ}$ \texttt{P =} $\top$).
 \end{proposition}
 \begin{proof}
 Avec $1_A=\sum_i f_i(p_i)$ des relations de dualité et $f_i\colon P\to_\ell A$, chaque $f_i(p_i)$
@@ -1031,9 +1154,19 @@ Foncteur $\mathfrak{P}\colon R\text{-}\algstar\to R\text{-}\peq$ (théorème 1.4
 Counit $\varepsilon_T:\mathfrak{M}(\mathfrak{P}(T))\simeq T$ & MoritaEq.counit, counitMap, counitInv (Foncteurs.lean)\\
 Orthogonalité de Pierce & pierce\_mul\_orthogonal, pierce\_annihilate (Foncteurs.lean)\\
 $A$-$B/R$-bimodule et action via $A\otimes_R B^{\circ}$ & Bimodule, Bimodule.toEnd (ABRbimodule.lean)\\
-Produit tensoriel balancé $P\otimes_B Q$ & TensorBimodule, TensorBimodule.induction\_on (TensorBimodules.lean)\\
+Produit tensoriel balancé $P\otimes_B Q$ & BalancedTensorProduct, BalancedTensorProduct.induction\_on, BalancedTensorProduct.lift (BalancedTensorProduct.lean)\\
+Produit tensoriel rectangulaire $X\otimes_M Y$ & rect\_smul\_tmul\_left, rect\_smul\_tmul\_right, Bimodule R L Rt (RectTensorProduct.lean)\\
+Associateur $(P\otimes_B Q)\otimes_A P\simeq P\otimes_B(Q\otimes_A P)$ & assocEquiv, assoc\_bimoduleEquiv, assocSymm, assoc\_natural (TensorAssociativity.lean)\\
 Algèbre enveloppante, séparabilité projective & EnvelopingAlgebra, Algebra.IsSeparableRing (ProjectiveSeparableAlgebra.lean)\\
-Bimodules inversibles, générateur, fidèlement projectifs & IsInvertibleBimodule, traceIdeal\_eq\_top\_left, invertible\_bimodule\_faithfully\_projective\_left, invertible\_bimodule\_faithfully\_projective\_right (InvertibleBimodule.lean)\\
+\hline
+\end{tabular}
+\newpage
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}@{}>{\raggedright\arraybackslash}p{0.52\textwidth}@{}}
+	\hline
+	\textbf{Résultat} & \textbf{Nom Lean (fichier)}\\
+	\hline
+	Bimodules inversibles, générateur, fidèlement projectifs & IsInvertibleBimodule, traceIdeal\_eq\_top\_left, invertible\_bimodule\_faithfully\_projective\_left, 
+	invertible\_bimodule\_faithfully\_projective\_right (InvertibleBimodule.lean)\\
 Algèbre de Morita pointée ($e$ et $1-e$ pleins) & IsMoritaAlgebra, idem\_isFull\_of\_g\_surj, oneSubIdem\_isFull\_of\_f\_surj\\
 Idempotents fondamentaux $e$, $1-e$ & MoritaAlg.idem, oneSubIdem\\
 Décomposition de Pierce & Pierce.decomposition\\
@@ -1063,9 +1196,12 @@ $\mathfrak{P}$ (\texttt{PierceFunctor}) de la décomposition de Pierce le sont, 
 $\varepsilon_T$ (\S\ref{sub:foncteurs}), l'isomorphisme
 $Z(M)\simeq Z(eMe)$ pour un idempotent plein est formalisé (\texttt{centerCornerEquiv}), ainsi que
 la surjectivité de $u$ et $v$ et la direction « donnée d'équivalence $\Rightarrow$ algèbre de
-Morita » du théorème 1.4.4. De plus, un bimodule inversible est formalisé comme
-\textbf{fidèlement projectif} à gauche et à droite (\texttt{IsInvertibleBimodule},
-\texttt{invertible\_bimodule\_faithfully\_projective\_left}, §\ref{sec:bimodules}).
+Morita » du théorème 1.4.4. De plus, l'associativité des produits tensoriels balancés est
+formalisée (\S\ref{sub:assoc}, \texttt{TensorAssociativity.lean}) et le produit tensoriel
+rectangulaire $X\otimes_M Y$ est muni de sa structure de bimodule (\S\ref{sub:rect}). Un bimodule
+inversible est en outre formalisé comme \textbf{fidèlement projectif} à gauche et à droite
+(\texttt{IsInvertibleBimodule}, \texttt{invertible\_bimodule\_faithfully\_projective\_left},
+§\ref{sec:bimodules}).
 \end{remarque}
 
 \end{document}

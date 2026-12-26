@@ -9,7 +9,8 @@ Les références « l. N » sont des numéros de ligne de `Morita.tex`. Les fich
 `Moritaéquivalence/Basic.lean`, `RFoncteur.lean`, `Centres.lean`, `MoritaAlgebra.lean`,
 `Pierce.lean`, `PierceSurj.lean`, `Corner.lean`, `CenterEquiv.lean`, `Pointed.lean`,
 `Category.lean`, `CatEquiv.lean`, `Converse.lean`, `Foncteurs.lean`, `Morita144.lean`, `ABRbimodule.lean`,
-`BalancedTensorProduct.lean`, `ProjectiveSeparableAlgebra.lean`, `ProjectiveModule.lean` et `InvertibleBimodule.lean`.
+`BalancedTensorProduct.lean`, `RectTensorProduct.lean`, `TensorAssociativity.lean`,
+`ProjectiveSeparableAlgebra.lean`, `ProjectiveModule.lean` et `InvertibleBimodule.lean`.
 
 ---
 
@@ -19,8 +20,8 @@ Les références « l. N » sont des numéros de ligne de `Morita.tex`. Les fich
 |---|---|---|---|---|---|
 | 1.1 | l. 5–12 | Définitions : `R`-foncteur, `R`-équivalence de catégories | ✅ | `IsRFoncteur R F` (`RFoncteur.lean`), `isRFoncteur_id`, `isRFoncteur_comp`, `isRFoncteur_iff_map_id`, `morita_iff_exists_REquivalence`, `isRFoncteur_of_morita`, `isRFoncteur_inverse_of_morita` | `R`-foncteur = `CategoryTheory.Functor.Linear R F` ; `R`-équivalence = `MoritaEquivalence R A B`. La `R`-structure de `ModuleCat A` est une instance **`scoped`** (`ModuleCat/Basic.lean`, `instLinear`) : sans `open scoped ModuleCat.Algebra`, la résolution d'instances échoue et `Functor.Linear R F` n'est pas énonçable. |
 | 1.2 | l. 14–18 | Définition : `A` et `B` `R`-Morita-équivalentes, notation `A ⊩[R] B` | ✅ | notation `A ⊩[R] B`, `morita_refl`, `morita_symm`, `morita_trans`, `morita_of_algEquiv` | — (s'appuie sur `IsMoritaEquivalent` de `Mathlib.RingTheory.Morita.Basic`) |
-| 1.3 | l. 21–41 | Définition : donnée de pré-équivalence `(A,B,P,Q,f,g)`, bimodules `A-B/R` et `B-A/R`, règles d'associativité `(p·q)·p' = p(q·p')` et `(q·p)·q' = q(p·q')` ; donnée d'équivalence si `f` et `g` sont des isomorphismes | ✅ | `PreEquivalenceData` (`f`, `g`, `f_add`, `f_add_right`, `g_add`, `g_add_right`, `f_smul_left`, `f_smul_right`, `f_balanced`, `g_smul_left`, `g_smul_right`, `g_balanced`, `assoc_left`, `assoc_right`) ; `IsEquivalenceData` (`f_surj`, `g_surj`) | Les tenseurs `P ⊗_B Q` et `Q ⊗_A P` sont remplacés par une écriture élément par élément `f p q` / `g q p`. Ce choix était imposé par l'absence d'un produit tensoriel balancé sur un anneau non commutatif dans Mathlib ; **`BalancedTensorProduct.lean` fournit désormais cette construction** (`P ⊗_B Q` comme quotient `(P ⊗[R] Q) ⧸ rel`, avec équilibrage `smul_tmul`, principe d'induction `induction_on`, **propriété universelle** `rel_le_ker`/`lift`/`lift_tmul`/`ext`, et structure `(A, A)`-bimodule `Bimodule R A A`), ce qui permettrait de réécrire `PreEquivalenceData` en langage tensoriel. |
-| 1.3.1 | l. 44–91 | Théorème (BA 3.1) : `- ⊗_A P` et `- ⊗_B Q` sont des `R`-équivalences ; réciproque | ❌ | — | Théorie des catégories de modules et des foncteurs tensoriels. |
+| 1.3 | l. 21–41 | Définition : donnée de pré-équivalence `(A,B,P,Q,f,g)`, bimodules `A-B/R` et `B-A/R`, règles d'associativité `(p·q)·p' = p(q·p')` et `(q·p)·q' = q(p·q')` ; donnée d'équivalence si `f` et `g` sont des isomorphismes | ✅ | `PreEquivalenceData` (`f`, `g`, `f_add`, `f_add_right`, `g_add`, `g_add_right`, `f_smul_left`, `f_smul_right`, `f_balanced`, `g_smul_left`, `g_smul_right`, `g_balanced`, `assoc_left`, `assoc_right`) ; `IsEquivalenceData` (`f_surj`, `g_surj`) | Les tenseurs `P ⊗_B Q` et `Q ⊗_A P` sont remplacés par une écriture élément par élément `f p q` / `g q p`. Ce choix était imposé par l'absence d'un produit tensoriel balancé sur un anneau non commutatif dans Mathlib ; **`BalancedTensorProduct.lean` fournit désormais cette construction** (`P ⊗_B Q` comme quotient `(P ⊗[R] Q) ⧸ rel`, avec équilibrage `smul_tmul`, principe d'induction `induction_on`, **propriété universelle** `rel_le_ker`/`lift`/`lift_tmul`/`ext`, et structure `(A, A)`-bimodule `Bimodule R A A`), ce qui permettrait de réécrire `PreEquivalenceData` en langage tensoriel ; **`TensorAssociativity.lean` leverait le dernier obstacle à cette réécriture**, en établissant l'associativité `(P ⊗_B Q) ⊗_A P ≃ P ⊗_B (Q ⊗_A P)` des produits itérés (avec naturalité en `P` et `Q`). |
+| 1.3.1 | l. 44–91 | Théorème (BA 3.1) : `- ⊗_A P` et `- ⊗_B Q` sont des `R`-équivalences ; réciproque | ❌ | — | Théorie des catégories de modules et des foncteurs tensoriels. Les briques tensorielles **élémentaires** sont désormais disponibles (`BalancedTensorProduct.lean`, `RectTensorProduct.lean`, `TensorAssociativity.lean` : produit balancé, produit rectangulaire, associateur et naturalité), mais il manque les foncteurs entre **catégories** de modules. |
 | 1.3.2 | l. 93–123 | Théorème (BA 3.4) : si `f` est surjective alors `f` est un isomorphisme, `P`/`Q` sont générateurs et projectifs de type fini, isomorphismes `Hom` et `End` | ❌ | — | Théorie des modules projectifs de type fini et des foncteurs `Hom`/`End`. |
 | 1.3.3 | l. 127–161 | Théorème (BA 3.5) : propriétés des données d'équivalence (bimodules inversibles, fidèlement projectifs, `Hom`, `End`) | 🟡 | **Bimodules inversibles fidèlement projectifs** (`InvertibleBimodule.lean`) : classe `IsInvertibleBimodule R A B P Q`, relations de dualité `exists_sum_phi_tmul_eq_one`/`exists_sum_psi_tmul_eq_one`, projectivité et type fini (`projective_left_finite`, `projective_right_finite`), idéal trace `traceIdeal` et générateur (`traceIdeal_eq_top_left`, `traceIdeal_eq_top_right`), **fidèle projectivité** (`IsFaithfullyProjectiveLeft`, `IsFaithfullyProjectiveRight`, `invertible_bimodule_faithfully_projective_left`, `invertible_bimodule_faithfully_projective_right`) | La formalisation porte la notion de bimodule inversible et son fidèle projectivité ; les isomorphismes `Hom`/`End` des données d'équivalence et le lien avec l'équivalence de catégories restent à faire. |
 | 1.3.4 | l. 164–196 | Théorème (BA 4.4) : construction `A = End_B(P)`, `Q = Hom_B(P,B)`, `f_P`, `g_P` | ❌ | — | Idem 1.3.2. |
@@ -105,6 +106,11 @@ Les références « l. N » sont des numéros de ligne de `Morita.tex`. Les fich
 constructions et théorèmes de `BalancedTensorProduct.lean` (`lift`, `lift_tmul`, `ext`,
 `induction_on`, `smul_tmul`, `smul_tmul_left`, `smul_tmul_right`, `rel_le_ker`) n'utilisent que `propext`, `Classical.choice` et
 `Quot.sound` (`lift` étant non calculable, via `Submodule.liftQ`) ; les théorèmes de
+`RectTensorProduct.lean` (`rect_smul_tmul_left`, `rect_smul_tmul_right` et l'instance
+`Bimodule R L Rt`) et de `TensorAssociativity.lean` (`assoc`, `assocInv`, `assoc_assocInv`,
+`assocInv_assoc`, `assocEquiv`, `assoc_bimoduleEquiv`, `assocSymmEquiv`, `assocSymm`,
+`assoc_natural`, `assoc_natural_pointwise`) n'utilisent que `propext`, `Classical.choice` et
+`Quot.sound` ; les théorèmes de
 `InvertibleBimodule.lean` (`exists_sum_phi_tmul_eq_one`, `exists_sum_psi_tmul_eq_one`,
 `projective_left_finite`, `projective_right_finite`, `traceIdeal_eq_top_left`,
 `traceIdeal_eq_top_right`, `invertible_bimodule_faithfully_projective_left`,
@@ -123,10 +129,12 @@ foncteurs `𝔐` (`MoritaFunctor`) et `𝔓` (`PierceFunctor`), l'objet `𝔓` d
 et le counit `ε_T : 𝔐(𝔓(T)) ≅ T` (`Foncteurs.lean`), ainsi que la direction « algèbre de Morita ⇒
 donnée d'équivalence » du théorème 1.4.4 au niveau des objets (`pierceObj_isEqData`, `Morita144.lean`).
 
-**Évolution en cours.** Deux briques et une **formalisation complète** ouvrent la voie au traitement de
+**Évolution en cours.** Plusieurs briques et une **formalisation complète** ouvrent la voie au traitement de
 cet obstacle :
 `ABRbimodule.lean` (classe `Bimodule R A B M` et algèbre d'endomorphismes `A ⊗[R] Bᵐᵒᵖ → End R M`),
 `BalancedTensorProduct.lean` (produit tensoriel balancé `P ⊗[B] Q` d'un `(A, B)`-bimodule `P` et d'un `(B, A)`-bimodule `Q` sur deux algèbres non commutatives `A` et `B`, muni de la propriété universelle `lift`/`lift_tmul`/`ext` et d'une structure `(A, A)`-bimodule),
+`RectTensorProduct.lean` (action à gauche de `L` et à droite de `Rt` sur `X ⊗_M Y`, avec instance `Bimodule R L Rt`),
+`TensorAssociativity.lean` (associateur `(P ⊗_B Q) ⊗_A P ≃ P ⊗_B (Q ⊗_A P)` comme isomorphisme de `(A, B)`-bimodules, avec symétrie des rôles et naturalité en `P` et `Q`),
 `ProjectiveModule.lean` (modules projectifs `IsProjectiveLeft`/`IsProjectiveRight` et bimodule projectif `IsProjectiveBimodule`) et
 `ProjectiveSeparableAlgebra.lean` (algèbre enveloppante `Aᵉ` et classes `Algebra.IsSeparableRing` / `Algebra.IsProjectiveSeparable`).
 
@@ -147,6 +155,32 @@ Ces résultats ne portent pas encore les énoncés des théorèmes 1.3.x (qui ex
 tensoriels entre catégories de modules) : ce sont des **briques** (bimodules inversibles, fidèle
 projectivité) qui constituent le cœur algébrique des équivalences de Morita.
 
+**Brique tensorielle.** Deux fichiers complètent la chaîne du produit tensoriel balancé :
+
+- **`RectTensorProduct.lean`** : pour `X` un `L`-`M/R`-bimodule et `Y` un `M`-`Rt/R`-bimodule,
+  `X ⊗_M Y` porte une action à gauche de `L` et une action à droite de `Rt` (codée par une action
+  de `Rtᵐᵒᵖ` à gauche), avec `rect_smul_tmul_left` / `rect_smul_tmul_right` (toutes deux `rfl`),
+  les instances `SMulCommClass L Rtᵐᵒᵖ`, `IsScalarTower R L`, `IsScalarTower R Rtᵐᵒᵖ` et surtout
+  l'instance `Bimodule R L Rt (BalancedTensorProduct R M X Y)`. Les instances `SMul`/`Module` sont
+  déclarées `priority := low` afin de ne pas entrer en conflit avec celles de
+  `BalancedTensorProduct.lean` lorsque `L = Rt`. Ce cas **généralise** le cas symétrique
+  `P ⊗_B Q`, où les deux actions proviennent du même anneau.
+- **`TensorAssociativity.lean`** : la structure `BimoduleEquiv R A B M N` (équivalence `R`-linéaire
+  entrelaçant les actions à gauche de `A` et à droite de `B`, avec coercition en fonction), puis
+  l'associateur `(P ⊗_B Q) ⊗_A P ≃ P ⊗_B (Q ⊗_A P)` entre `(A, B)`-bimodules :
+  `assoc` / `assocInv` (construits en cascade par `BalancedTensorProduct.lift` via `Kmap`, `Fmap`,
+  `Gmap` et leurs inverses), `assoc_tmul` (valeur sur les tenseurs), `assoc_assocInv` et
+  `assocInv_assoc`, l'équivalence `R`-linéaire `assocEquiv` et son upgrading bimodule
+  `assoc_bimoduleEquiv` (à partir de `assoc_smul_left`/`right` et `assocInv_smul_left`/`right`),
+  la **symétrie des rôles** `assocSymmEquiv` / `assocSymm`
+  (`(Q ⊗_A P) ⊗_B Q ≃ Q ⊗_A (P ⊗_B Q)` comme `(B, A)`-bimodules), et la **naturalité**
+  `assoc_natural` / `assoc_natural_pointwise` (via `mapX`, `mapY`, `mapXAP`, `mapPY` et
+  `BalancedTensorProduct.lift`).
+
+Ces résultats n'introduisent aucun axiome supplémentaire. La naturalité `assoc_natural` est la
+**fonctorialité du tenseur** en `P` et `Q` : c'est la brique manquante pour aborder les théorèmes
+1.3.1 et 1.3.2, qui exigent en plus les foncteurs entre *catégories* de modules.
+
 ---
 
 ## Points de blocage
@@ -156,7 +190,7 @@ Les 22 points non couverts (18 ❌ + 5 🟡) se regroupent en **7 foyers** d'obs
 
 | # | Foyer | Obstacle technique | Points | Lignes concernées |
 |---|---|---|---|---|
-| **A** | Bimodules projectifs de type fini et foncteurs `- ⊗_A P` | Aucune formalisation des foncteurs tensoriels entre catégories de modules ; `MoritaEquivalence` de Mathlib est une boîte noire non décomposable (`Equivalence.mk'` est protégé) | **12** | §1.3.1–§1.3.5 (×6), §1.4.4 l. 471–502, §1.5.1, §1.5.2, §2.2, §2.3 (réciproque), §2.4.1 |
+| **A** | Bimodules projectifs de type fini et foncteurs `- ⊗_A P` | Aucune formalisation des foncteurs tensoriels entre catégories de modules, même si le tenseur élémentaire est désormais complet (`BalancedTensorProduct.lean`, `RectTensorProduct.lean`, `TensorAssociativity.lean`) ; `MoritaEquivalence` de Mathlib est une boîte noire non décomposable (`Equivalence.mk'` est protégé) | **12** | §1.3.1–§1.3.5 (×6), §1.4.4 l. 471–502, §1.5.1, §1.5.2, §2.2, §2.3 (réciproque), §2.4.1 |
 | **G** | Séparabilité, Azumaya, étales finies, décomposition spectrale du centre | Théorie d'Azumaya absente ; récurrence sur le rang du centre et `Spec` | **5** | §3.4–§3.8 |
 | **B** | Foncteurs et équivalences non enregistrés en tant que `CategoryTheory` | Les catégories `R-𝔭𝔢𝔮` (`PreEqCat`), `R-𝔞𝔩𝔤*` (`PointedAlgCat`) et les sous-catégories `R-𝔢𝔮`/`R-𝔐𝔬𝔯` sont enregistrées (`Category.lean`, foyer levé) ; les foncteurs `𝔐` (`MoritaFunctor`) et `𝔓` (`PierceFunctor`) sont **formalisés** (objets et morphismes, `Foncteurs.lean`), le counit `ε_T : 𝔐(𝔓(T)) ≅ T` est démontré et la phase 1 du théorème 1.4.4 est faite (`pierceObj_isEqData`, `Morita144.lean` : `𝔓` envoie les objets de `R-𝔐𝔬𝔯` sur les objets de `R-𝔢𝔮`) ; **restent** l'assemblage en isomorphisme `η_S : S ≅ 𝔓(𝔐(S))` (les deux morphismes `unitHom` et `unitInv` sont construits, `CatEquiv.lean`), la naturalité et les triangles d'adjonction | **2** | §1.4.2, §1.4.4 l. 411–503 |
 | **E** | Morita sur un produit de anneaux `R × S` | L'instance `instRing` existe (`Mathlib/Algebra/Ring/Prod.lean`) mais pas l'équivalence de Morita produit | **2** | §3.1, §3.2 |
