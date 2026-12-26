@@ -38,6 +38,9 @@ ne sont pas formalisés.
 
 open MulOpposite
 
+set_option linter.style.longLine false
+set_option linter.unusedSimpArgs false
+
 universe u v w
 
 /-! ### `R`-algèbres pointées (§1.4.1) -/
