@@ -14,6 +14,7 @@ import Moritaéquivalence.Foncteurs
 import Moritaéquivalence.ABRbimodule
 import Moritaéquivalence.BalancedTensorProduct
 import Moritaéquivalence.TensorAssociativity
+import Moritaéquivalence.Trivialtensor
 import Moritaéquivalence.ProjectiveSeparableAlgebra
 import Moritaéquivalence.ProjectiveModule
 import Moritaéquivalence.InvertibleBimodule
