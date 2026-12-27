@@ -116,9 +116,22 @@ def rightAction (y : ↥(F.obj (ModuleCat.of A A))) (a : A) :
     ↥(F.obj (ModuleCat.of A A)) :=
   F.map (ModuleCat.ofHom (rightMul A a)) y
 
-/-- Action à droite, sous forme d'une instance `SMul Aᵐᵒᵖ`. -/
-instance instSMulOppRight : SMul Aᵐᵒᵖ ↥(F.obj (ModuleCat.of A A)) :=
-  ⟨fun a y => rightAction y (MulOpposite.unop a)⟩
+/-- **Étape 2** (`.tex`, l. 106-129) : `F(A)` est un `A`-module à droite, c'est-à-dire un
+`Aᵐᵒᵖ`-module à gauche. L'action est `op a • y = y · a = F(ρ_a)(y)`. -/
+instance instModuleOppRight : Module Aᵐᵒᵖ ↥(F.obj (ModuleCat.of A A)) where
+  smul a y := rightAction y (MulOpposite.unop a)
+  smul_zero a := rightAction_smul_zero a
+  smul_add a y z := rightAction_add_y y z (MulOpposite.unop a)
+  one_smul y := rightAction_one y
+  mul_smul a b y := by
+    obtain ⟨a'⟩ := a
+    obtain ⟨b'⟩ := b
+    exact rightAction_mul y a' b'
+  add_smul a b y := by
+    obtain ⟨a'⟩ := a
+    obtain ⟨b'⟩ := b
+    exact rightAction_add_a y a' b'
+  zero_smul y := rightAction_zero y
 
 theorem rightAction_op (a : A) (y : ↥(F.obj (ModuleCat.of A A))) :
     (MulOpposite.op a) • y = rightAction y a := rfl
@@ -181,5 +194,44 @@ theorem rightAction_mul (y : ↥(F.obj (ModuleCat.of A A))) (a b : A) :
     rw [← Functor.map_comp, ofHom_rightMul_comp]
   have hy := congrArg (fun f : F.obj (ModuleCat.of A A) ⟶ F.obj (ModuleCat.of A A) => f y) h
   simpa [rightAction] using hy.symm
+
+/-! #### Étape 3 : les deux actions commutent -/
+
+/-- **Étape 3** (`.tex`, l. 131-136) : les deux actions de `F(A)` commutent.
+
+`F(ρ_a)` est un morphisme de `B`-modules à gauche, donc il commute avec la multiplication
+à gauche par `b` : `(b · y) · a = F(ρ_a)(b · y) = b · F(ρ_a)(y) = b · (y · a)`. -/
+theorem rightAction_smul (b : B) (y : ↥(F.obj (ModuleCat.of A A))) (a : A) :
+    b • rightAction y a = rightAction (b • y) a :=
+  (LinearMap.map_smulₛₗ
+    (ModuleCat.Hom.hom' (F.map (ModuleCat.ofHom (rightMul A a)))) b y).symm
+
+/-- Les actions de `B` et de `Aᵐᵒᵖ` sur `F(A)` commutent. -/
+instance instSMulCommClassRight : SMulCommClass B Aᵐᵒᵖ ↥(F.obj (ModuleCat.of A A)) where
+  smul_comm b a y := rightAction_smul b y (MulOpposite.unop a)
+
+/-! #### Étape 4 : compatibilité avec l'anneau de base `R` -/
+
+/-- **Étape 4** (`.tex`, l. 138-155) : `y · (r · 1_A) = r · y`.
+
+`ρ_{r · 1_A}(x) = x * (r · 1_A) = r * x = (r · id_A)(x)`, donc
+`ρ_{r · 1_A} = r · id_A` dans `End_A({}_A A)`. Comme `F` est un `R`-foncteur,
+`F(ρ_{r · 1_A}) = F(r · id_A) = r · F(id_A) = r · id_{F(A)}`. -/
+theorem rightAction_algebraMap (r : R) (y : ↥(F.obj (ModuleCat.of A A))) :
+    rightAction y (algebraMap R A r) = r • y := by
+  have h : ModuleCat.ofHom (rightMul A (algebraMap R A r)) = r • 𝟙 (ModuleCat.of A A) := by
+    ext
+    simp [rightMul, Algebra.commutes]
+  show F.map (ModuleCat.ofHom (rightMul A (algebraMap R A r))) y = _
+  rw [h]
+  simp [Functor.Linear.map_smul]
+
+/-- Compatibilité de la structure de `R`-module induite par `Aᵐᵒᵖ` avec celle de `R`. -/
+instance instIsScalarTowerOppRight :
+    IsScalarTower R Aᵐᵒᵖ ↥(F.obj (ModuleCat.of A A)) where
+  smul_assoc r a y := by
+    obtain ⟨a'⟩ := a
+    show r • rightAction y a' = rightAction y (a' * algebraMap R A r)
+    rw [rightAction_mul, rightAction_algebraMap]
 
 end ActionADroite
