@@ -97,3 +97,89 @@ theorem rightMul_comp (a b : A) :
   LinearMap.ext fun x => mul_assoc x b a
 
 end RightMul
+
+/-! ### 2. L'action à droite de `A` sur `F(A)` -/
+
+section ActionADroite
+
+variable {R : Type*} [CommRing R]
+variable {A : Type u} [Ring A] [Algebra R A]
+variable {B : Type u} [Ring B] [Algebra R B]
+variable {F : ModuleCat.{u} A ⥤ ModuleCat.{u} B}
+variable [Functor.Linear R F] [Functor.Additive F]
+
+/-- `y · a := F(ρ_a)(y)` : action à droite de `A` sur `F(A)` (`.tex`, l. 104).
+
+`ρ_a` est un endomorphisme du `A`-module à gauche `{}_A A`, donc `F(ρ_a)` est un
+endomorphisme de `B`-modules à gauche de `F(A)` (`.tex`, l. 100). -/
+def rightAction (y : ↥(F.obj (ModuleCat.of A A))) (a : A) :
+    ↥(F.obj (ModuleCat.of A A)) :=
+  F.map (ModuleCat.ofHom (rightMul A a)) y
+
+/-- Action à droite, sous forme d'une instance `SMul Aᵐᵒᵖ`. -/
+instance instSMulOppRight : SMul Aᵐᵒᵖ ↥(F.obj (ModuleCat.of A A)) :=
+  ⟨fun a y => rightAction y (MulOpposite.unop a)⟩
+
+theorem rightAction_op (a : A) (y : ↥(F.obj (ModuleCat.of A A))) :
+    (MulOpposite.op a) • y = rightAction y a := rfl
+
+/-! #### Les identités structurelles de `rightAction` -/
+
+/-- Additivité par rapport à `y` (`.tex`, l. 108-111) : `F(ρ_a)` est un morphisme de
+`B`-modules à gauche, donc additif. -/
+theorem rightAction_add_y (y z : ↥(F.obj (ModuleCat.of A A))) (a : A) :
+    rightAction (y + z) a = rightAction y a + rightAction z a :=
+  LinearMap.map_add (ModuleCat.Hom.hom' (F.map (ModuleCat.ofHom (rightMul A a)))) y z
+
+/-- `F(ρ_a)` envoie `0` sur `0`. -/
+theorem rightAction_smul_zero (a : A) :
+    rightAction (0 : ↥(F.obj (ModuleCat.of A A))) a = 0 :=
+  LinearMap.map_zero (ModuleCat.Hom.hom' (F.map (ModuleCat.ofHom (rightMul A a))))
+
+/-- Additivité par rapport à `a` (`.tex`, l. 112-115) : c'est ici qu'intervient
+`Functor.Additive F`, via `ρ_{a+b} = ρ_a + ρ_{b}`. -/
+theorem rightAction_add_a (y : ↥(F.obj (ModuleCat.of A A))) (a b : A) :
+    rightAction y (a + b) = rightAction y a + rightAction y b := by
+  have h : ModuleCat.ofHom (rightMul A (a + b)) =
+      ModuleCat.ofHom (rightMul A a) + ModuleCat.ofHom (rightMul A b) := by
+    rw [rightMul_add]; rfl
+  show F.map (ModuleCat.ofHom (rightMul A (a + b))) y = _
+  rw [h, Functor.Additive.map_add]
+  rfl
+
+/-- `y · 1_A = y` (`.tex`, l. 124-127) : `ρ_1 = id` et `F(id) = id`. -/
+theorem rightAction_one (y : ↥(F.obj (ModuleCat.of A A))) : rightAction y 1 = y := by
+  have h : ModuleCat.ofHom (rightMul A 1) = 𝟙 (ModuleCat.of A A) := by
+    rw [rightMul_one]; rfl
+  show F.map (ModuleCat.ofHom (rightMul A 1)) y = _
+  rw [h]
+  simp
+
+/-- `y · 0 = 0`. -/
+theorem rightAction_zero (y : ↥(F.obj (ModuleCat.of A A))) : rightAction y 0 = 0 := by
+  have h : rightAction y 0 = rightAction y 0 + rightAction y 0 := by
+    have := rightAction_add_a y 0 0
+    simpa using this
+  have h' : (0 : ↥(F.obj (ModuleCat.of A A))) = rightAction y 0 := by
+    have := congrArg (fun t => t - rightAction y 0) h
+    simp at this
+    exact this
+  exact h'.symm
+
+/-- `ρ_a ∘ ρ_b = ρ_{a*b}` au niveau des morphismes de `ModuleCat A`. -/
+theorem ofHom_rightMul_comp (a b : A) :
+    ModuleCat.ofHom (rightMul A (a * b)) =
+      ModuleCat.ofHom (rightMul A a) ≫ ModuleCat.ofHom (rightMul A b) := by
+  ext
+  simp [rightMul]
+
+/-- Associativité mixte (`.tex`, l. 116-123) : `(y · a) · b = y · (a * b)`. -/
+theorem rightAction_mul (y : ↥(F.obj (ModuleCat.of A A))) (a b : A) :
+    rightAction (rightAction y a) b = rightAction y (a * b) := by
+  have h : F.map (ModuleCat.ofHom (rightMul A (a * b))) =
+      F.map (ModuleCat.ofHom (rightMul A a)) ≫ F.map (ModuleCat.ofHom (rightMul A b)) := by
+    rw [← Functor.map_comp, ofHom_rightMul_comp]
+  have hy := congrArg (fun f : F.obj (ModuleCat.of A A) ⟶ F.obj (ModuleCat.of A A) => f y) h
+  simpa [rightAction] using hy.symm
+
+end ActionADroite
