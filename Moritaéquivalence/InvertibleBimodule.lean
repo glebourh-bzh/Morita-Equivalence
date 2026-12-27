@@ -102,6 +102,45 @@ theorem tmul_add (x y : P) (q : Q) :
     BalancedTensorProduct.tmul R B P Q (x + y) q =
       BalancedTensorProduct.tmul R B P Q x q + BalancedTensorProduct.tmul R B P Q y q := by
   simp only [BalancedTensorProduct.tmul, TensorProduct.add_tmul, Submodule.Quotient.mk_add]
+/-- **Fidélité à gauche** : si `c ∈ A` annihile `P` à gauche (`c • y = 0` pour tout `y ∈ P`),
+alors `c = 0`. La fidélité gauche de `P` comme `A`-module à gauche se démontre via la relation de
+dualité `1_A = ∑_j φ(p_j ⊗ q_j)` et la A-linéarité `phi_smul` de `φ`. -/
+theorem eq_zero_of_smul_eq_zero (hB : IsInvertibleBimodule R A B P Q) (c : A)
+    (hc : ∀ (y : P), c • y = 0) : c = 0 := by
+  obtain ⟨k, p, q, hk⟩ := exists_sum_phi_tmul_eq_one (h := hB)
+  have hf : ∀ (j : Fin k), c • hB.phi (BalancedTensorProduct.tmul R B P Q (p j) (q j)) = 0 := by
+    intro j
+    have h1 : c • BalancedTensorProduct.tmul R B P Q (p j) (q j) = 0 := by
+      rw [BalancedTensorProduct.smul_tmul_left, hc (p j), BalancedTensorProduct.tmul,
+        TensorProduct.zero_tmul, Submodule.Quotient.mk_zero]
+    rw [← hB.phi_smul, h1]
+    simp
+  have h2 : (∑ j, c • hB.phi (BalancedTensorProduct.tmul R B P Q (p j) (q j))) = c := by
+    rw [← Finset.smul_sum, hk]
+    simp
+  rw [← h2]
+  exact Finset.sum_eq_zero fun j _ => hf j
+
+/-- **Fidélité à droite** : si `d ∈ B` annihile `P` à droite (`op d • x = 0` pour tout `x ∈ P`),
+alors `d = 0`. La fidélité droite de `P` comme `Bᵐᵒᵖ`-module à gauche se démontre via la relation de
+dualité `1_B = ∑_j ψ(q_j ⊗ p_j)` et la droite-B-linéarité `psi_smul` de `ψ`. -/
+theorem eq_zero_of_smul_right_eq_zero (hB : IsInvertibleBimodule R A B P Q) (d : B)
+    (hd : ∀ (x : P), op d • x = 0) : d = 0 := by
+  obtain ⟨k, q, p, hk⟩ := exists_sum_psi_tmul_eq_one (h := hB)
+  have hf : ∀ (j : Fin k),
+      hB.psi (BalancedTensorProduct.tmul R A Q P (q j) (p j)) * d = 0 := by
+    intro j
+    have h1 : op d • BalancedTensorProduct.tmul R A Q P (q j) (p j) = 0 := by
+      rw [BalancedTensorProduct.smul_tmul_right, hd (p j), BalancedTensorProduct.tmul,
+        TensorProduct.tmul_zero, Submodule.Quotient.mk_zero]
+    have h2 : hB.psi (op d • BalancedTensorProduct.tmul R A Q P (q j) (p j)) =
+        hB.psi (BalancedTensorProduct.tmul R A Q P (q j) (p j)) * d := by
+      rw [hB.psi_smul, op_smul_eq_mul]
+    rw [← h2, h1]
+    simp
+  have hd1 : d = (1 : B) * d := by simp
+  rw [hd1, ← hk, Finset.sum_mul]
+  exact Finset.sum_eq_zero fun j _ => hf j
 
 /-- Un `(A,B)`-bimodule inversible est projectif et de type fini à gauche sur `A`. -/
 theorem projective_left_finite (hB : IsInvertibleBimodule R A B P Q) :
