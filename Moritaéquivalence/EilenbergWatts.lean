@@ -116,26 +116,6 @@ def rightAction (y : ↥(F.obj (ModuleCat.of A A))) (a : A) :
     ↥(F.obj (ModuleCat.of A A)) :=
   F.map (ModuleCat.ofHom (rightMul A a)) y
 
-/-- **Étape 2** (`.tex`, l. 106-129) : `F(A)` est un `A`-module à droite, c'est-à-dire un
-`Aᵐᵒᵖ`-module à gauche. L'action est `op a • y = y · a = F(ρ_a)(y)`. -/
-instance instModuleOppRight : Module Aᵐᵒᵖ ↥(F.obj (ModuleCat.of A A)) where
-  smul a y := rightAction y (MulOpposite.unop a)
-  smul_zero a := rightAction_smul_zero a
-  smul_add a y z := rightAction_add_y y z (MulOpposite.unop a)
-  one_smul y := rightAction_one y
-  mul_smul a b y := by
-    obtain ⟨a'⟩ := a
-    obtain ⟨b'⟩ := b
-    exact rightAction_mul y a' b'
-  add_smul a b y := by
-    obtain ⟨a'⟩ := a
-    obtain ⟨b'⟩ := b
-    exact rightAction_add_a y a' b'
-  zero_smul y := rightAction_zero y
-
-theorem rightAction_op (a : A) (y : ↥(F.obj (ModuleCat.of A A))) :
-    (MulOpposite.op a) • y = rightAction y a := rfl
-
 /-! #### Les identités structurelles de `rightAction` -/
 
 /-- Additivité par rapport à `y` (`.tex`, l. 108-111) : `F(ρ_a)` est un morphisme de
@@ -195,6 +175,33 @@ theorem rightAction_mul (y : ↥(F.obj (ModuleCat.of A A))) (a b : A) :
   have hy := congrArg (fun f : F.obj (ModuleCat.of A A) ⟶ F.obj (ModuleCat.of A A) => f y) h
   simpa [rightAction] using hy.symm
 
+/-! #### Étape 2 : la structure de `Aᵐᵒᵖ`-module sur `F(A)` -/
+
+/-- **Étape 2** (`.tex`, l. 106-129) : `F(A)` est un `A`-module à droite, c'est-à-dire un
+`Aᵐᵒᵖ`-module à gauche. L'action est `op a • y = y · a = F(ρ_a)(y)`.
+
+Cette instance est placée *après* les six identités structurelles de `rightAction` : Lean 4
+est ordre-dépendant, et les champs de `Module` (`smul_zero`, `smul_add`, `one_smul`,
+`mul_smul`, `add_smul`, `zero_smul`) sont exactement ces lemmes. -/
+instance instModuleOppRight : Module Aᵐᵒᵖ ↥(F.obj (ModuleCat.of A A)) where
+  smul a y := rightAction y (MulOpposite.unop a)
+  smul_zero a := rightAction_smul_zero a
+  smul_add a y z := rightAction_add_y y z (MulOpposite.unop a)
+  one_smul y := rightAction_one y
+  mul_smul a b y := by
+    obtain ⟨a'⟩ := a
+    obtain ⟨b'⟩ := b
+    exact rightAction_mul y a' b'
+  add_smul a b y := by
+    obtain ⟨a'⟩ := a
+    obtain ⟨b'⟩ := b
+    exact rightAction_add_a y a' b'
+  zero_smul y := rightAction_zero y
+
+/-- Conversion entre l'instance `SMul Aᵐᵒᵖ` et l'action explicite `rightAction`. -/
+theorem rightAction_op (a : A) (y : ↥(F.obj (ModuleCat.of A A))) :
+    (MulOpposite.op a) • y = rightAction y a := rfl
+
 /-! #### Étape 3 : les deux actions commutent -/
 
 /-- **Étape 3** (`.tex`, l. 131-136) : les deux actions de `F(A)` commutent.
@@ -231,7 +238,10 @@ instance instIsScalarTowerOppRight :
     IsScalarTower R Aᵐᵒᵖ ↥(F.obj (ModuleCat.of A A)) where
   smul_assoc r a y := by
     obtain ⟨a'⟩ := a
-    show r • rightAction y a' = rightAction y (a' * algebraMap R A r)
-    rw [rightAction_mul, rightAction_algebraMap]
+    have h : (r • (MulOpposite.op a') : Aᵐᵒᵖ) = MulOpposite.op (a' * algebraMap R A r) := by
+      rw [Algebra.smul_def, MulOpposite.algebraMap_apply, ← MulOpposite.op_mul]
+    rw [h]
+    simp only [rightAction_op]
+    rw [← rightAction_mul, rightAction_algebraMap]
 
 end ActionADroite
