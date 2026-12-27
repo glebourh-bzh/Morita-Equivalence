@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Gilles Le Bourhis
 -/
 import Moritaéquivalence.RectTensorProduct
+import Moritaéquivalence.Bimodulescategory
 
 /-!
 # Associativité du produit tensoriel balancé de bimodules
@@ -33,31 +34,8 @@ set_option linter.unusedSimpArgs false
 
 /-! ## Isomorphismes de bimodules
 
-On introduit une structure légère pour désigner un isomorphisme `R`-linéaire compatible aux
-actions à gauche de `A` et à droite de `B`. -/
-
-section BimoduleEquiv
-
-/-- Isomorphisme de `(A,B)`-bimodules sur `R` : une équivalence `R`-linéaire qui entrelace
-les actions à gauche de `A` et à droite de `B` (via `Bᵐᵒᵖ`). -/
-structure BimoduleEquiv (R : Type*) [CommRing R]
-    (A : Type*) [Ring A] [Algebra R A]
-    (B : Type*) [Ring B] [Algebra R B]
-    (M N : Type*)
-    [AddCommGroup M] [Module R M] [Module A M] [Module Bᵐᵒᵖ M] [Bimodule R A B M]
-    [AddCommGroup N] [Module R N] [Module A N] [Module Bᵐᵒᵖ N] [Bimodule R A B N] where
-  toLinearEquiv : M ≃ₗ[R] N
-  map_smul_left : ∀ (a : A) (m : M), toLinearEquiv (a • m) = a • toLinearEquiv m
-  map_smul_right : ∀ (b : Bᵐᵒᵖ) (m : M), toLinearEquiv (b • m) = b • toLinearEquiv m
-
-instance {R : Type*} [CommRing R] {A : Type*} [Ring A] [Algebra R A]
-    {B : Type*} [Ring B] [Algebra R B] {M N : Type*}
-    [AddCommGroup M] [Module R M] [Module A M] [Module Bᵐᵒᵖ M] [Bimodule R A B M]
-    [AddCommGroup N] [Module R N] [Module A N] [Module Bᵐᵒᵖ N] [Bimodule R A B N] :
-    CoeFun (BimoduleEquiv R A B M N) (fun _ => M → N) where
-  coe f := f.toLinearEquiv
-
-end BimoduleEquiv
+La structure `BimoduleEquiv` est définie dans `Bimodulescategory.lean`, avec la catégorie
+des `(A,B)`-bimodules. -/
 
 section TensorAssociativity
 

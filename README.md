@@ -2,7 +2,8 @@
 
 Formalisation en Lean 4 / Mathlib (`v4.37.0-rc2`) du document `Moritaéquivalence/Morita.tex` :
 contextes de Morita, décomposition de Pierce, algèbres de Morita, théorème 1.4.4 et structures
-tensorielles (bimodules projectifs et inversibles, produits tensoriels balancés).
+tensorielles (bimodules projectifs et inversibles, produits tensoriels balancés, catégorie des
+`(A,B)`-bimodules et isomorphismes unitaires du tenseur).
 
 ## Structure
 
@@ -27,7 +28,9 @@ tensorielles (bimodules projectifs et inversibles, produits tensoriels balancés
 | `Moritaéquivalence/InvertibleBimodule.lean` | Bimodules inversibles : classe `IsInvertibleBimodule R A B P Q` (isomorphismes `φ : P ⊗_B Q ≃ A`, `ψ : Q ⊗_A P ≃ B`), relations de dualité, projectivité/type fini (`projective_left_finite`, `projective_right_finite`), idéal trace `traceIdeal`, générateur (`traceIdeal_eq_top_left/right`) et **fidèle projectivité** (`invertible_bimodule_faithfully_projective_left/right`) |
 | `Moritaéquivalence/BalancedTensorProduct.lean` | Produit tensoriel balancé `P ⊗_B Q` d'un `A-B` et d'un `B-A` bimodule : `(P ⊗[R] Q) ⧸ rel`, tenseur `BalancedTensorProduct.tmul`, équilibrage `smul_tmul`, principe d'induction `induction_on`, **propriété universelle** (`rel_le_ker`, `lift`, `lift_tmul`, `ext`), actions à gauche de `A` et à droite de `Aᵐᵒᵖ`, et `Bimodule R A A (P ⊗_B Q)` |
 | `Moritaéquivalence/RectTensorProduct.lean` | Produit tensoriel balancé « rectangulaire » : pour `X` un `L-M` et `Y` un `M-Rt` bimodule, `X ⊗_M Y` est muni d'une action à gauche de `L` et à droite de `Rt`, soit `Bimodule R L Rt (X ⊗_M Y)` ; instances déclarées avec `priority := low` pour ne pas entrer en conflit avec le cas symétrique |
-| `Moritaéquivalence/TensorAssociativity.lean` | Associativité du produit tensoriel balancé : isomorphisme de `(A,B)`-bimodules `(P ⊗_B Q) ⊗_A P ≃ P ⊗_B (Q ⊗_A P)` (`assocEquiv`, `assoc_bimoduleEquiv`, structure `BimoduleEquiv`), naturalité en `P` et `Q` (`assoc_natural`, `assoc_natural_pointwise`) et version symétrique `(Q ⊗_A P) ⊗_B Q ≃ Q ⊗_A (P ⊗_B Q)` en `(B,A)`-bimodules (`assocSymmEquiv`, `assocSymm`) |
+| `Moritaéquivalence/Bimodulescategory.lean` | Catégorie des `(A,B)`-bimodules sur `R` : structure `BimoduleEquiv` (isomorphisme de bimodules, coercition en fonction), morphismes `BimoduleHom` (`ext`, `id`, `comp`, `map_smul_right_op`), catégorie `BimoduleCat R A B` (instance `Category`, objet `BimoduleCat.of`, coercition `CoeSort`) et conversion `BimoduleEquiv.toIso : BimoduleCat.of R A B M ≅ BimoduleCat.of R A B N` |
+| `Moritaéquivalence/TensorAssociativity.lean` | Associativité du produit tensoriel balancé : isomorphisme de `(A,B)`-bimodules `(P ⊗_B Q) ⊗_A P ≃ P ⊗_B (Q ⊗_A P)` (`assocEquiv`, `assoc_bimoduleEquiv`, via la structure `BimoduleEquiv` de `Bimodulescategory.lean`), naturalité en `P` et `Q` (`assoc_natural`, `assoc_natural_pointwise`) et version symétrique `(Q ⊗_A P) ⊗_B Q ≃ Q ⊗_A (P ⊗_B Q)` en `(B,A)`-bimodules (`assocSymmEquiv`, `assocSymm`) |
+| `Moritaéquivalence/Trivialtensor.lean` | **Unités du produit tensoriel balancé** : `instBimoduleSelf` (`A` est un `(A,A)`-bimodule), `leftUnit : A ⊗_A P → P` (`a ⊗ p ↦ a·p`) et `rightUnit : P ⊗_B B → P` (`p ⊗ b ↦ p·b`), injectivité par collapsing `t = 1 ⊗ leftUnit t` (`eq_one_tmul_leftUnit`, `eq_pTmul_one_rightUnit`), équivalences `R`-linéaires `leftUnitEquiv`/`rightUnitEquiv`, upgrading en isomorphismes de `(A,B)`-bimodules (`leftUnit_bimoduleEquiv`, `rightUnit_bimoduleEquiv`), naturalité en `P` (`leftUnit_natural`, `rightUnit_natural` et versions `BimoduleCat`), et **isomorphismes de foncteurs** `leftTensorFunctor ≅ 𝟭` / `rightTensorFunctor ≅ 𝟭` (`leftUnitNatIso`, `rightUnitNatIso`) sur `BimoduleCat R A B` |
 | `Moritaéquivalence/ProjectiveSeparableAlgebra.lean` | Algèbres séparables projectives (définitions) : algèbre enveloppante `Aᵉ = A ⊗[R] Aᵐᵒᵖ`, module enveloppant `envelopingModule`, classes `Algebra.IsSeparableRing` et `Algebra.IsProjectiveSeparable` |
 
 L'état de la formalisation résultat par résultat est consigné dans **[COUVERTURE.md](COUVERTURE.md)**.

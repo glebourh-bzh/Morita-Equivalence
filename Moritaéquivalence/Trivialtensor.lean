@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Gilles Le Bourhis
 -/
 import Moritaéquivalence.TensorAssociativity
+import Moritaéquivalence.Bimodulescategory
+import Mathlib.CategoryTheory.NatIso
 
 /-!
 # Produits tensoriels triviaux : unités gauche et droite
@@ -26,9 +28,14 @@ On prouve également la fonctorialité (naturalité en `P`) : pour tout morphism
 `(A,B)`-bimodules `f : P →ₗ[R] P'`, les carrés
 `A ⊗_A P --id ⊗ f--> A ⊗_A P'` et `P ⊗_B B --f ⊗ id--> P' ⊗_B B`
 commutent avec `f`.
+
+Enfin, ces résultats sont regroupés en isomorphismes de foncteurs sur la catégorie
+`BimoduleCat R A B` des `(A,B)`-bimodules (`Bimodulescategory.lean`) :
+* `leftTensorFunctor : P ↦ A ⊗_A P`, avec `leftUnitNatIso : leftTensorFunctor ≅ 𝟭 _` ;
+* `rightTensorFunctor : P ↦ P ⊗_B B`, avec `rightUnitNatIso : rightTensorFunctor ≅ 𝟭 _`.
 -/
 
-open MulOpposite
+open MulOpposite CategoryTheory
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedSimpArgs false
@@ -555,3 +562,119 @@ theorem rightUnit_natural_bimodule (f : P →ₗ[R] P')
   exact rightUnit_natural f hf_right t
 
 end BimoduleNaturality
+
+/-! ## Isomorphismes de foncteurs sur les `(A,B)`-bimodules -/
+
+universe u
+
+section FunctorIsomorphisms
+
+variable {R : Type u} [CommRing R]
+variable {A : Type u} [Ring A] [Algebra R A]
+variable {B : Type u} [Ring B] [Algebra R B]
+
+/-- Le foncteur `P ↦ A ⊗_A P` sur la catégorie des `(A,B)`-bimodules. -/
+noncomputable def leftTensorFunctor : BimoduleCat R A B ⥤ BimoduleCat R A B where
+  obj P := BimoduleCat.of R A B (BalancedTensorProduct R A A P)
+  map f :=
+    { toLinearMap := leftTensorMap (R := R) (A := A) f.toLinearMap f.map_smul_left
+      map_smul_left := leftTensorMap_smul_left (R := R) (A := A) (B := B)
+        f.toLinearMap f.map_smul_left (fun b m => f.map_smul_right (op b) m)
+      map_smul_right := leftTensorMap_smul_right (R := R) (A := A) (B := B)
+        f.toLinearMap f.map_smul_left (fun b m => f.map_smul_right (op b) m) }
+  map_id P := by
+    apply BimoduleHom.ext
+    apply LinearMap.ext
+    intro t
+    induction t using BalancedTensorProduct.induction_on with
+    | tmul a p =>
+      exact leftTensorMap_tmul (R := R) (A := A) (P := P) (P' := P)
+        (BimoduleHom.id : BimoduleHom R A B P P).toLinearMap
+        (fun _ _ => rfl) a p
+    | add t₁ t₂ h₁ h₂ => simp only [map_add, h₁, h₂]
+  map_comp f g := by
+    apply BimoduleHom.ext
+    apply LinearMap.ext
+    intro t
+    induction t using BalancedTensorProduct.induction_on with
+    | tmul a p =>
+      change leftTensorMap (R := R) (A := A)
+          (g.toLinearMap.comp f.toLinearMap)
+          (fun x m => by simp [f.map_smul_left, g.map_smul_left])
+          (BalancedTensorProduct.tmul R A A _ a p) =
+        leftTensorMap (R := R) (A := A) g.toLinearMap g.map_smul_left
+          (leftTensorMap (R := R) (A := A) f.toLinearMap f.map_smul_left
+            (BalancedTensorProduct.tmul R A A _ a p))
+      rw [leftTensorMap_tmul (R := R) (A := A) f.toLinearMap f.map_smul_left,
+        leftTensorMap_tmul (R := R) (A := A) g.toLinearMap g.map_smul_left,
+        leftTensorMap_tmul (R := R) (A := A) (g.toLinearMap.comp f.toLinearMap)]
+      rfl
+    | add t₁ t₂ h₁ h₂ => simp only [map_add, h₁, h₂]
+
+/-- L'unité gauche est un isomorphisme naturel de `P ↦ A ⊗_A P` vers l'identité. -/
+noncomputable def leftUnitNatIso :
+    leftTensorFunctor (R := R) (A := A) (B := B) ≅ 𝟭 (BimoduleCat R A B) :=
+  NatIso.ofComponents
+    (fun P => BimoduleEquiv.toIso (leftUnit_bimoduleEquiv (R := R) (A := A) (B := B) (P := P)))
+    (by
+      intro P Q f
+      apply BimoduleHom.ext
+      ext t
+      exact leftUnit_natural_bimodule (R := R) (A := A) (B := B) f.toLinearMap
+        f.map_smul_left (fun b m => f.map_smul_right (op b) m) t)
+
+/-- Le foncteur `P ↦ P ⊗_B B` sur la catégorie des `(A,B)`-bimodules. -/
+noncomputable def rightTensorFunctor : BimoduleCat R A B ⥤ BimoduleCat R A B where
+  obj P := BimoduleCat.of R A B (BalancedTensorProduct R B P B)
+  map f :=
+    { toLinearMap := rightTensorMap (R := R) (B := B) f.toLinearMap
+        (fun b m => f.map_smul_right (op b) m)
+      map_smul_left := rightTensorMap_smul_left (R := R) (A := A) (B := B)
+        f.toLinearMap f.map_smul_left (fun b m => f.map_smul_right (op b) m)
+      map_smul_right := rightTensorMap_smul_right (R := R) (A := A) (B := B)
+        f.toLinearMap f.map_smul_left (fun b m => f.map_smul_right (op b) m) }
+  map_id P := by
+    apply BimoduleHom.ext
+    apply LinearMap.ext
+    intro t
+    induction t using BalancedTensorProduct.induction_on with
+    | tmul p b =>
+      exact rightTensorMap_tmul (R := R) (B := B) (P := P) (P' := P)
+        (BimoduleHom.id : BimoduleHom R A B P P).toLinearMap
+        (fun _ _ => rfl) p b
+    | add t₁ t₂ h₁ h₂ => simp only [map_add, h₁, h₂]
+  map_comp f g := by
+    apply BimoduleHom.ext
+    apply LinearMap.ext
+    intro t
+    induction t using BalancedTensorProduct.induction_on with
+    | tmul p b =>
+      change rightTensorMap (R := R) (B := B)
+          (g.toLinearMap.comp f.toLinearMap)
+          (fun x m => by simp [f.map_smul_right (op x), g.map_smul_right (op x)])
+          (BalancedTensorProduct.tmul R B _ B p b) =
+        rightTensorMap (R := R) (B := B) g.toLinearMap
+          (fun x m => g.map_smul_right (op x) m)
+          (rightTensorMap (R := R) (B := B) f.toLinearMap
+            (fun x m => f.map_smul_right (op x) m)
+            (BalancedTensorProduct.tmul R B _ B p b))
+      rw [rightTensorMap_tmul (R := R) (B := B) f.toLinearMap,
+        rightTensorMap_tmul (R := R) (B := B) g.toLinearMap,
+        rightTensorMap_tmul (R := R) (B := B) (g.toLinearMap.comp f.toLinearMap)]
+      rfl
+    | add t₁ t₂ h₁ h₂ => simp only [map_add, h₁, h₂]
+
+/-- L'unité droite est un isomorphisme naturel de `P ↦ P ⊗_B B` vers l'identité. -/
+noncomputable def rightUnitNatIso :
+    rightTensorFunctor (R := R) (A := A) (B := B) ≅ 𝟭 (BimoduleCat R A B) :=
+  NatIso.ofComponents
+    (fun P => BimoduleEquiv.toIso
+      (rightUnit_bimoduleEquiv (R := R) (A := A) (B := B) (P := P)))
+    (by
+      intro P Q f
+      apply BimoduleHom.ext
+      ext t
+      exact rightUnit_natural_bimodule (R := R) (A := A) (B := B) f.toLinearMap
+        f.map_smul_left (fun b m => f.map_smul_right (op b) m) t)
+
+end FunctorIsomorphisms

@@ -13,6 +13,7 @@ import Moritaéquivalence.Converse
 import Moritaéquivalence.Foncteurs
 import Moritaéquivalence.ABRbimodule
 import Moritaéquivalence.BalancedTensorProduct
+import Moritaéquivalence.Bimodulescategory
 import Moritaéquivalence.TensorAssociativity
 import Moritaéquivalence.Trivialtensor
 import Moritaéquivalence.ProjectiveSeparableAlgebra
