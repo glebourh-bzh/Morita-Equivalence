@@ -185,13 +185,15 @@ est ordre-dépendant, et les champs de `Module` (`smul_zero`, `smul_add`, `one_s
 `mul_smul`, `add_smul`, `zero_smul`) sont exactement ces lemmes. -/
 instance instModuleOppRight : Module Aᵐᵒᵖ ↥(F.obj (ModuleCat.of A A)) where
   smul a y := rightAction y (MulOpposite.unop a)
-  smul_zero a := rightAction_smul_zero a
+  smul_zero a := rightAction_smul_zero (MulOpposite.unop a)
   smul_add a y z := rightAction_add_y y z (MulOpposite.unop a)
   one_smul y := rightAction_one y
+  -- `op a' * op b' = op (b' * a')` (multiplication *inversée* dans `Aᵐᵒᵖ`) : d'où les
+  -- arguments de `rightAction_mul` dans l'ordre inverse, et le `.symm`.
   mul_smul a b y := by
     obtain ⟨a'⟩ := a
     obtain ⟨b'⟩ := b
-    exact rightAction_mul y a' b'
+    exact (rightAction_mul y b' a').symm
   add_smul a b y := by
     obtain ⟨a'⟩ := a
     obtain ⟨b'⟩ := b
@@ -228,20 +230,20 @@ theorem rightAction_algebraMap (r : R) (y : ↥(F.obj (ModuleCat.of A A))) :
     rightAction y (algebraMap R A r) = r • y := by
   have h : ModuleCat.ofHom (rightMul A (algebraMap R A r)) = r • 𝟙 (ModuleCat.of A A) := by
     ext
-    simp [rightMul, Algebra.commutes]
-  show F.map (ModuleCat.ofHom (rightMul A (algebraMap R A r))) y = _
-  rw [h]
-  simp [Functor.Linear.map_smul]
+    simp [rightMul, Algebra.smul_def]
+  have key : F.map (ModuleCat.ofHom (rightMul A (algebraMap R A r)))
+      = F.map (r • 𝟙 (ModuleCat.of A A)) := congrArg (F.map ·) h
+  rw [rightAction, key, Functor.Linear.map_smul, Functor.map_id]
+  exact ConcreteCategory.congr_hom rfl y
 
 /-- Compatibilité de la structure de `R`-module induite par `Aᵐᵒᵖ` avec celle de `R`. -/
 instance instIsScalarTowerOppRight :
     IsScalarTower R Aᵐᵒᵖ ↥(F.obj (ModuleCat.of A A)) where
   smul_assoc r a y := by
     obtain ⟨a'⟩ := a
-    have h : (r • (MulOpposite.op a') : Aᵐᵒᵖ) = MulOpposite.op (a' * algebraMap R A r) := by
-      rw [Algebra.smul_def, MulOpposite.algebraMap_apply, ← MulOpposite.op_mul]
-    rw [h]
-    simp only [rightAction_op]
-    rw [← rightAction_mul, rightAction_algebraMap]
+    have key : rightAction y (MulOpposite.unop a') = (Algebra.linearMap R A r) a' := by
+      simp [Algebra.linearMap_apply, rightAction_op, ← rightAction_mul,
+        rightAction_algebraMap]
+    exact key
 
 end ActionADroite
