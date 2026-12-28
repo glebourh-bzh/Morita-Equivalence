@@ -1,7 +1,7 @@
 # MEMO — Inventaire des définitions, théorèmes et résultats
 
 > **Projet** : `Morita-Equivalence` — formalisation Lean 4 + Mathlib de l'équivalence de Morita
-> (document `Morita.tex`), auteur : Gilles Le Bourhis (2026).
+> (document `Moritaéquivalence/Morita_gauche.tex`), auteur : Gilles Le Bourhis (2026).
 > **Racine du projet** : `Moritaéquivalence/` ; fichier racine d'import : `Moritaéquivalence.lean`.
 > Chaque ligne indique le résultat (définition, structure, classe, instance, théorème) et son
 > fichier contenant. Les noms sont donnés tels qu'ils apparaissent dans Lean.
@@ -38,7 +38,7 @@
 
 **Fichier : `Moritaéquivalence/Basic.lean`** (106 lignes)
 
-Formalisation de la section 1 du document `Morita.tex`. S'appuie sur
+Formalisation de la section 1 du document `Morita_gauche.tex`. S'appuie sur
 `Mathlib.RingTheory.Morita.Basic` (`IsMoritaEquivalent`).
 
 ### Notation
@@ -765,7 +765,7 @@ Définitions (sans preuve) : algèbres séparables projectives via l'algèbre en
   → `ProjectiveModule` → `InvertibleBimodule`.
 - Vérification d'un fichier isolé : `lake env lean Moritaéquivalence/<fichier>.lean`.
 
-### Chemin mathématique principal (document `Morita.tex`)
+### Chemin mathématique principal (document `Morita_gauche.tex`)
 
 1. **§1.1–1.2** (`Basic.lean`, `RFoncteur.lean`) : R-foncteurs, équivalence de Morita comme
    relation d'équivalence, théorème-pont `morita_iff_exists_REquivalence`.

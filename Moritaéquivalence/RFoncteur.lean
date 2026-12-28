@@ -10,7 +10,7 @@ import Moritaéquivalence.Basic
 /-!
 # `R`-foncteurs et `R`-équivalences de catégories (§1.1 du document)
 
-Le §1.1 de `Morita.tex` définit deux notions :
+Le §1.1 de `Morita_gauche.tex` définit deux notions :
 
 * un foncteur `F : A-𝔐𝔬𝔡 → B-𝔐𝔬𝔡` est un **`R`-foncteur** si les morphismes
   `f_{X,Y} : Hom_A(X,Y) → Hom_B(F(X), F(Y))` sont `R`-linéaires ;
@@ -26,7 +26,7 @@ Ces deux notions sont exactement, dans Mathlib :
 se codent par les modules à gauche sur l'anneau opposé, c'est-à-dire les objets de `ModuleCat Aᵐᵒᵖ`.
 Ce fichier — comme toute la formalisation (`Bimodule R A B M` : action à gauche sur `A`, à droite
 sur `B` via `Bᵐᵒᵖ` ; produits tensoriels balancés de `BalancedTensorProduct.lean`) — travaille
-donc avec les catégories de modules **à gauche**, notées `A-𝔐𝔬𝔡` dans le document.
+donc avec les catégories de modules **à gauche**, notées `A-𝔐𝔬𝔡` dans `Morita_gauche.tex`.
 
 **Point technique.** La `R`-structure de `ModuleCat A` (c'est-à-dire l'instance
 `CategoryTheory.Linear R (ModuleCat A)`) est déclarée en Mathlib comme une instance

@@ -12,7 +12,7 @@ import Moritaéquivalence.Basic
 /-!
 # Algèbres de Morita
 
-Formalization of §1.4 of `Morita.tex`.
+Formalization of §1.4 of `Morita_gauche.tex`.
 
 To a pre-equivalence data `(A, B, P, Q, f, g)` one associates the set
 

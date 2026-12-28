@@ -11,7 +11,7 @@ import Moritaéquivalence.MoritaAlgebra
 import Moritaéquivalence.Pointed
 
 /-!
-# Les catégories `R-𝔞𝔩𝔤*` et `R-𝔭𝔢𝔮` (§1.4.1 du `Morita.tex`, lignes 305–340 et 342)
+# Les catégories `R-𝔞𝔩𝔤*` et `R-𝔭𝔢𝔮` (§1.4.1 du `Morita_gauche.tex`, lignes 283–311 et 313)
 
 Ce fichier enregistre formellement, comme instances de `CategoryTheory.Category`, les deux
 catégories introduites au §1.4.1 du document :
@@ -275,7 +275,7 @@ abbrev MoritaAlgSubcat (R : Type u) [CommRing R] : Type _ :=
 /-- Propriété des objets de `PreEqCat R` d'être des données d'équivalence : surjectivité de
 `f` et `g` (§1.3, « donnée d'équivalence » ; cf. `EquivalenceContext`, `Pointed.lean`).
 La surjectivité est exprimée sous la forme « somme finie de produits », traduisant fidèlement
-le tenseur `P ⊗_B Q → A` du document (cf. `Morita.tex`, §1.3.2) et les lemmes
+le tenseur `P ⊗_B Q → A` du document (cf. `Morita_gauche.tex`, §1.3.2) et les lemmes
 `Pierce.surj_u` / `Pierce.surj_v` (`PierceSurj.lean`). -/
 def eqDataObjProp (R : Type u) [CommRing R] : ObjectProperty (PreEqCat R) :=
   fun S =>

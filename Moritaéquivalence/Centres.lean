@@ -7,7 +7,7 @@ Authors: Gilles Le Bourhis
 import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 
 /-!
-# Le centre d'une `R`-algèbre (§2 de `Morita.tex`)
+# Le centre d'une `R`-algèbre (§2 de `Morita_gauche.tex`)
 
 Le §2 du document construit un isomorphisme **canonique** `Φ : Z(A) ≃ Z(B)` entre les
 centres de deux algèbres Morita-équivalentes (théorème 2.2.1), puis en déduit le

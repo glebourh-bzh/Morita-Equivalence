@@ -10,7 +10,7 @@ import Mathlib.Algebra.Algebra.Opposite
 /-!
 # R-Morita-équivalence
 
-Formalization of the document `Morita.tex` (section 1).
+Formalization of the document `Morita_gauche.tex` (section 1).
 
 Main definitions:
 * notation `A ⊩[R] B` for `IsMoritaEquivalent R A B` (R-Morita equivalence);
@@ -90,7 +90,7 @@ structure PreEquivalenceData
 isomorphisms (theorem 1.3.2 of the document).
 
 Surjectivity is expressed as « finite sum of products », faithfully mirroring the document's
-tensor product `P ⊗_B Q → A` (cf. `Morita.tex`, §1.3.2) : every element of `A` is a finite
+tensor product `P ⊗_B Q → A` (cf. `Morita_gauche.tex`, §1.3.2) : every element of `A` is a finite
 sum `Σᵢ f (pᵢ) (qᵢ)`, not a single product. This matches `Pierce.surj_u` / `Pierce.surj_v`
 (`PierceSurj.lean`), which provide exactly this decomposition. -/
 structure IsEquivalenceData

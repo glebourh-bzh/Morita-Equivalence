@@ -1,6 +1,6 @@
 # Morita-équivalence
 
-Formalisation en Lean 4 / Mathlib (`v4.37.0-rc2`) du document `Moritaéquivalence/Morita.tex` :
+Formalisation en Lean 4 / Mathlib (`v4.37.0-rc2`) du document `Moritaéquivalence/Morita_gauche.tex` :
 contextes de Morita, décomposition de Pierce, algèbres de Morita, théorème 1.4.4 et structures
 tensorielles (bimodules projectifs et inversibles, produits tensoriels balancés, catégorie des
 `(A,B)`-bimodules et isomorphismes unitaires du tenseur).
