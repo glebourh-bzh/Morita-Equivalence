@@ -1,0 +1,211 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{tikz-cd}
+\usepackage{geometry}
+\usepackage{enumitem}
+
+\geometry{margin=2.5cm}
+
+% Environnements theoremes
+\theoremstyle{plain}
+\newtheorem{theorem}{Th\'eor\`eme}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemme}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{D\'efinition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remarque}
+
+% Commandes usuelles
+\newcommand{\Mod}{\mathfrak{Mod}}
+\newcommand{\End}{\mathrm{End}}
+\newcommand{\Hom}{\mathrm{Hom}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\lid}{\lambda^{\otimes}}
+
+\title{\textbf{Structure de Bimodule et Th\'eor\`eme de Eilenberg-Watts\\(Cadre des modules \`a droite)}}
+\author{Compte-rendu math\'ematique}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Ce compte-rendu \'etablit la construction naturelle d'une structure de $(A,B)/R$-bimodule sur $F(A_A)$ pour tout $R$-foncteur covariant $F : \Mod\text{-}A \to \Mod\text{-}B$ entre cat\'egories de modules \`a droite, puis d\'emontre le th\'eor\`eme de Eilenberg-Watts caract\'erisant les foncteurs isomorphes \`a $- \otimes_A P$.
+\end{abstract}
+
+\section{D\'efinitions pr\'eliminaires}
+
+Soit $R$ un anneau commutatif unitaire. Soient $A$ et $B$ deux $R$-alg\`ebres associatives unitaires. On note $\Mod\text{-}A$ (respectivement $\Mod\text{-}B$) la cat\'egorie des $A$-modules \`a droite (respectivement des $B$-modules \`a droite).
+
+\begin{definition}[$R$-foncteur covariant]
+Un foncteur covariant $F : \Mod\text{-}A \to \Mod\text{-}B$ est appel\'e un \emph{$R$-foncteur} s'il est additif et si, pour tous objets $M, N \in \Mod\text{-}A$, l'application induite
+\[
+F_{M,N} : \Hom_A(M, N) \longrightarrow \Hom_B(F(M), F(N))
+\]
+est $R$-lin\'eaire, c'est-\`a-dire $F(r \cdot f) = r \cdot F(f)$ pour tout $r \in R$ et tout morphisme $f \in \Hom_A(M, N)$.
+\end{definition}
+
+\begin{definition}[$(A,B)/R$-bimodule]
+Un \emph{$(A,B)/R$-bimodule} $P$ est un groupe ab\'elien muni d'une structure de $A$-module \`a gauche, d'une structure de $B$-module \`a droite et d'une structure de $R$-module telles que :
+\begin{enumerate}[label=\arabic*.]
+    \item $(a \cdot p) \cdot b = a \cdot (p \cdot b)$ pour tous $a \in A$, $p \in P$, $b \in B$ ;
+    \item les structures de $R$-module induites par $A$ et par $B$ co\"incident avec celle de $P$, c'est-\`a-dire :
+    \[
+    (r \cdot 1_A) \cdot p = r \cdot p = p \cdot (r \cdot 1_B) \qquad \forall r \in R,\ \forall p \in P.
+    \]
+\end{enumerate}
+\end{definition}
+
+\section{Structure de $(A,B)/R$-bimodule sur $F(A_A)$}
+
+On consid\`ere l'alg\`ebre $A$ comme un $A$-module \`a droite par multiplication interne \`a droite, not\'e $A_A \in \Mod\text{-}A$.
+
+\begin{proposition}
+Soient $A$ et $B$ deux $R$-alg\`ebres associatives unitaires et $F : \Mod\text{-}A \to \Mod\text{-}B$ un $R$-foncteur covariant. Alors $P := F(A_A)$ est naturellement muni d'une structure de $(A,B)/R$-bimodule.
+\end{proposition}
+
+\begin{proof}
+Proc\'edons en quatre \'etapes :
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Structure de $B$-module \`a droite :}
+    Par d\'efinition de $F : \Mod\text{-}A \to \Mod\text{-}B$, l'image de l'objet $A_A \in \Mod\text{-}A$ est un objet $P = F(A_A)$ de $\Mod\text{-}B$. Elle est donc naturellement munie d'une action \`a droite de $B$, not\'ee $(p, b) \mapsto p \cdot b$.
+
+    \item \textbf{Structure de $A$-module \`a gauche :}
+    Pour tout $a \in A$, l'application de multiplication \`a gauche
+    \[
+    \lambda_a : A_A \longrightarrow A_A, \qquad x \longmapsto ax
+    \]
+    est additive et $A$-lin\'eaire \`a droite : pour tout $a' \in A$, $\lambda_a(xa') = a(xa') = (ax)a' = \lambda_a(x)a'$. Ainsi, $\lambda_a \in \End_{\Mod\text{-}A}(A_A)$. Par fonctorialit\'e de $F$, on obtient un endomorphisme $F(\lambda_a) \in \End_{\Mod\text{-}B}(P)$. On d\'efinit alors l'action \`a gauche de $a \in A$ sur $p \in P$ par :
+    \[
+    a \cdot p := F(\lambda_a)(p).
+    \]
+    V\'erifions les axiomes de $A$-module \`a gauche :
+    \begin{itemize}
+        \item \emph{Additivit\'e en $p$ :} $a \cdot (p + p') = F(\lambda_a)(p + p') = F(\lambda_a)(p) + F(\lambda_a)(p') = a \cdot p + a \cdot p'$ car $F(\lambda_a)$ est additif.
+        \item \emph{Additivit\'e en $a$ :} Comme $\lambda_{a + a'} = \lambda_a + \lambda_{a'}$ et que $F$ est additif, on a $(a + a') \cdot p = F(\lambda_{a + a'})(p) = (F(\lambda_a) + F(\lambda_{a'}))(p) = a \cdot p + a' \cdot p$.
+        \item \emph{Associativit\'e mixte :} Pour tous $a, a', x \in A$, $(\lambda_a \circ \lambda_{a'})(x) = a(a'x) = (aa')x = \lambda_{aa'}(x)$, d'o\`u $\lambda_{aa'} = \lambda_a \circ \lambda_{a'}$. Par fonctorialit\'e covariante de $F$ :
+        \[
+        (aa') \cdot p = F(\lambda_{aa'})(p) = \bigl(F(\lambda_a) \circ F(\lambda_{a'})\bigr)(p) = F(\lambda_a)\bigl(F(\lambda_{a'})(p)\bigr) = a \cdot (a' \cdot p).
+        \]
+        \item \emph{Action de l'unit\'e $1_A$ :} Comme $\lambda_{1_A} = \id_{A_A}$, on a $1_A \cdot p = F(\id_{A_A})(p) = \id_P(p) = p$.
+    \end{itemize}
+    Donc $P$ est un $A$-module \`a gauche.
+
+    \item \textbf{Compatibilit\'e des actions gauche et droite :}
+    Pour tout $a \in A$, $F(\lambda_a)$ est un morphisme de $B$-modules \`a droite. Il commute donc \`a l'action \`a droite de tout $b \in B$ :
+    \[
+    (a \cdot p) \cdot b = F(\lambda_a)(p) \cdot b = F(\lambda_a)(p \cdot b) = a \cdot (p \cdot b).
+    \]
+    Ainsi, $P$ est un $(A,B)$-bimodule.
+
+    \item \textbf{Compatibilit\'e avec l'anneau $R$ :}
+    Pour tout $r \in R$, l'endomorphisme $\lambda_{r \cdot 1_A}$ de $A_A$ v\'erifie $\lambda_{r \cdot 1_A}(x) = (r \cdot 1_A)x = r \cdot x = (r \cdot \id_{A_A})(x)$. Comme $F$ est un $R$-foncteur, il commute \`a la multiplication par $r$ sur les morphismes :
+    \[
+    (r \cdot 1_A) \cdot p = F(\lambda_{r \cdot 1_A})(p) = F(r \cdot \id_{A_A})(p) = \bigl(r \cdot F(\id_{A_A})\bigr)(p) = (r \cdot \id_P)(p) = r \cdot p.
+    \]
+    Par ailleurs, puisque $P \in \Mod\text{-}B$ et que $B$ est une $R$-alg\`ebre, l'action de $r \in R$ sur $P$ est \'egale \`a $p \cdot (r \cdot 1_B)$. On a donc $(r \cdot 1_A) \cdot p = r \cdot p = p \cdot (r \cdot 1_B)$, ce qui prouve que $P = F(A_A)$ est un $(A,B)/R$-bimodule. \qedhere
+\end{enumerate}
+\end{proof}
+
+\section{Th\'eor\`eme de Eilenberg-Watts (Version covariante \`a droite)}
+
+\begin{theorem}[Th\'eor\`eme de Eilenberg-Watts]
+Soient $A$ et $B$ deux $R$-alg\`ebres associatives unitaires et $F : \Mod\text{-}A \to \Mod\text{-}B$ un $R$-foncteur covariant. Les propositions suivantes sont \'equivalentes :
+\begin{enumerate}[label=\textbf{(\arabic*)}]
+    \item Il existe un $(A,B)/R$-bimodule $P$ tel que $F$ soit naturellement isomorphe au foncteur $- \otimes_A P : \Mod\text{-}A \to \Mod\text{-}B$.
+    \item Le foncteur $F$ est exact \`a droite et commute aux sommes directes quelconques.
+\end{enumerate}
+De plus, dans ce cas, on peut choisir $P = F(A_A)$, et l'isomorphisme naturel $- \otimes_A F(A_A) \xrightarrow{\sim} F$ est canonique.
+\end{theorem}
+
+\begin{proof}
+\textbf{Sens $(1) \implies (2)$ :}
+Si $F \cong - \otimes_A P$, alors par l'adjonction tenseur-Hom
+\[
+\Hom_B(M \otimes_A P,\, N) \cong \Hom_A\bigl(M,\, \Hom_B(P, N)\bigr)
+\]
+(o\`u $\Hom_B(P, N)$ est muni de l'action \`a droite $(\psi \cdot a)(p) = \psi(a \cdot p)$), le foncteur $- \otimes_A P$ est un adjoint \`a gauche. Il pr\'eserve donc toutes les colimites ; en particulier, il est exact \`a droite et commute aux sommes directes quelconques.
+
+\medskip
+\noindent \textbf{Sens $(2) \implies (1)$ :}
+Supposons que $F$ est exact \`a droite et commute aux sommes directes quelconques. Posons $P := F(A_A)$, muni de la structure de $(A,B)/R$-bimodule construite \`a la section pr\'ec\'edente.
+
+\paragraph{\'Etape 1 : Construction de la transformation naturelle $\Phi_M : M \otimes_A P \to F(M)$.}
+Pour tout $M \in \Mod\text{-}A$ et tout $m \in M$, notons $\rho_m : A_A \to M$ l'unique morphisme de $A$-modules \`a droite d\'efini par $\rho_m(x) = m \cdot x$. Par fonctorialit\'e de $F$, on obtient un morphisme $F(\rho_m) : P \to F(M)$ dans $\Mod\text{-}B$. Consid\'erons l'application :
+\[
+\tilde{\Phi}_M : M \times P \longrightarrow F(M), \qquad (m, p) \longmapsto F(\rho_m)(p).
+\]
+\begin{itemize}
+    \item \emph{Bilin\'earit\'e sur $R$ :} $\tilde{\Phi}_M$ est additive en $p$ (car $F(\rho_m)$ est additif), ainsi qu'additive et $R$-lin\'eaire en $m$ (car $\rho_{m + m'} = \rho_m + \rho_{m'}$, $\rho_{r \cdot m} = r \cdot \rho_m$ et $F$ est un $R$-foncteur additif).
+    \item \emph{\'Equilibrage sur $A$ :} Pour tous $m \in M$, $a \in A$ et $x \in A$, on a $(\rho_m \circ \lambda_a)(x) = m \cdot (ax) = (m \cdot a) \cdot x = \rho_{m \cdot a}(x)$, soit $\rho_{m \cdot a} = \rho_m \circ \lambda_a$. Par fonctorialit\'e covariante de $F$ :
+    \[
+    \tilde{\Phi}_M(m \cdot a,\, p) = F(\rho_{m \cdot a})(p) = F(\rho_m)\bigl(F(\lambda_a)(p)\bigr) = \tilde{\Phi}_M(m,\, a \cdot p).
+    \]
+\end{itemize}
+Par la propri\'et\'e universelle du produit tensoriel \'equilibr\'e sur $A$, $\tilde{\Phi}_M$ factorise en une application $R$-lin\'eaire :
+\[
+\Phi_M : M \otimes_A P \longrightarrow F(M), \qquad m \otimes_A p \longmapsto F(\rho_m)(p).
+\]
+Comme chaque $F(\rho_m)$ est $B$-lin\'eaire \`a droite, $\Phi_M$ est un morphisme dans $\Mod\text{-}B$ :
+\[
+\Phi_M\bigl((m \otimes_A p) \cdot b\bigr) = \Phi_M(m \otimes_A (p \cdot b)) = F(\rho_m)(p \cdot b) = F(\rho_m)(p) \cdot b = \Phi_M(m \otimes_A p) \cdot b.
+\]
+
+\paragraph{\'Etape 2 : Naturalit\'e de $\Phi$.}
+Soit $f : M \to N$ un morphisme dans $\Mod\text{-}A$. Pour tout $m \in M$ et tout $x \in A$, $(f \circ \rho_m)(x) = f(m \cdot x) = f(m) \cdot x = \rho_{f(m)}(x)$, d'o\`u $f \circ \rho_m = \rho_{f(m)}$. En appliquant $F$, il vient $F(f) \circ F(\rho_m) = F(\rho_{f(m)})$, et donc :
+\[
+F(f)\bigl(\Phi_M(m \otimes_A p)\bigr) = F(f)\bigl(F(\rho_m)(p)\bigr) = F(\rho_{f(m)})(p) = \Phi_N\bigl(f(m) \otimes_A p\bigr).
+\]
+Le diagramme suivant commute :
+\[
+\begin{tikzcd}[column sep=huge, row sep=large]
+M \otimes_A P \arrow[r, "\Phi_M"] \arrow[d, "f \otimes_A \id_P"'] & F(M) \arrow[d, "F(f)"] \\
+N \otimes_A P \arrow[r, "\Phi_N"'] & F(N)
+\end{tikzcd}
+\]
+Ainsi, $\Phi : - \otimes_A P \Rightarrow F$ est une transformation naturelle.
+
+\paragraph{\'Etape 3 : $\Phi_M$ est un isomorphisme pour tout $M \in \Mod\text{-}A$.}
+\begin{enumerate}[label=\textbf{3.\arabic*.}]
+    \item \textbf{Cas $M = A_A$ :}
+    Pour $m = 1_A$, on a $\rho_{1_A} = \id_{A_A}$, donc $\Phi_{A_A}(1_A \otimes_A p) = F(\id_{A_A})(p) = p$. Comme l'uniteur gauche $\lid_P : A_A \otimes_A P \xrightarrow{\sim} P$ est l'unique morphisme dans $\Mod\text{-}B$ tel que $\lid_P(1_A \otimes_A p) = 1_A \cdot p = p$, on a $\Phi_{A_A} = \lid_P$, qui est un isomorphisme.
+
+    \item \textbf{Cas $M = A_A^{(I)} = \bigoplus_{i \in I} A_A$ (module libre quelconque) :}
+    Les foncteurs $- \otimes_A P$ et $F$ commutent tous deux aux sommes directes quelconques. On dispose donc du diagramme commutatif dans $\Mod\text{-}B$ :
+    \[
+    \begin{tikzcd}[column sep=huge, row sep=large]
+    \bigoplus_{i \in I} (A_A \otimes_A P) \arrow[r, "\bigoplus_{i \in I} \Phi_{A_A}"] \arrow[d, "\sim"'] & \bigoplus_{i \in I} F(A_A) \arrow[d, "\sim"] \\
+    \left(\bigoplus_{i \in I} A_A\right) \otimes_A P \arrow[r, "\Phi_{A_A^{(I)}}"'] & F\left(\bigoplus_{i \in I} A_A\right)
+    \end{tikzcd}
+    \]
+    o\`u les fl\`eches verticales sont les isomorphismes canoniques li\'es aux sommes directes. Puisque $\Phi_{A_A}$ est un isomorphisme, $\bigoplus_{i \in I} \Phi_{A_A}$ en est un, et par commutativit\'e, $\Phi_{A_A^{(I)}}$ est un isomorphisme.
+
+    \item \textbf{Cas $M \in \Mod\text{-}A$ quelconque :}
+    Tout $A$-module \`a droite $M$ admet une pr\'esentation libre, c'est-\`a-dire une suite exacte dans $\Mod\text{-}A$ :
+    \[
+    A_A^{(J)} \xrightarrow{\ u\ } A_A^{(I)} \xrightarrow{\ \pi\ } M \longrightarrow 0.
+    \]
+    Les foncteurs $- \otimes_A P$ et $F$ \'etant tous deux exacts \`a droite, ils pr\'eservent les suites exactes \`a droite. En appliquant la transformation naturelle $\Phi$, on obtient le diagramme commutatif \`a lignes exactes suivant dans $\Mod\text{-}B$ :
+    \[
+    \begin{tikzcd}[column sep=large, row sep=large]
+    A_A^{(J)} \otimes_A P \arrow[r, "u \otimes_A \id_P"] \arrow[d, "\Phi_{A_A^{(J)}}"'] & A_A^{(I)} \otimes_A P \arrow[r, "\pi \otimes_A \id_P"] \arrow[d, "\Phi_{A_A^{(I)}}"'] & M \otimes_A P \arrow[r] \arrow[d, "\Phi_M"] & 0 \\
+    F\bigl(A_A^{(J)}\bigr) \arrow[r, "F(u)"'] & F\bigl(A_A^{(I)}\bigr) \arrow[r, "F(\pi)"'] & F(M) \arrow[r] & 0
+    \end{tikzcd}
+    \]
+    D'apr\`es l'\'etape pr\'ec\'edente, $\Phi_{A_A^{(J)}}$ et $\Phi_{A_A^{(I)}}$ sont des isomorphismes. Par le lemme des cinq (en compl\'etant \`a droite par $0 \to 0$), $\Phi_M$ est un isomorphisme pour tout $M \in \Mod\text{-}A$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\end{document}
