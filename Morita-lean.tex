@@ -1,4 +1,5 @@
 % Morita-lean.tex — Lemmes, théorèmes et preuves formalisés en Lean 4 / Mathlib.
+% NB : la référence de notation est Moritaéquivalence/Morita_gauche.tex — catégories de modules à gauche, notées A-\mathfrak{Mod}.
 % Document autonome, compilable avec pdflatex/xelatex/lualatex.
 \documentclass[11pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
@@ -62,7 +63,7 @@ sont signalés comme tels. Le théorème \ref{thm:centre} en est la version
 \section*{Conventions}
 Dans tout ce qui suit, $R$ est un anneau commutatif unitaire. Si $A$ est un anneau et $e$ un
 idempotent de $A$ ($e^2=e$), le produit de $A$ restreint à $eAe$ en fait un anneau dont l'unité
-est $e$ (l'\emph{anneau-coin} $eAe$). On note $\Mod\text{-}A$ la catégorie des $A$-modules à gauche.
+est $e$ (l'\emph{anneau-coin} $eAe$). On note $A\text{-}\Mod$ la catégorie des $A$-modules à gauche.
 Pour $A$, $B$ deux $R$-algèbres, un $A$-$B$-bimodule est un module à gauche sur $A\otimes_R B^{\circ}$.
 
 \section{R-foncteurs et R-équivalences de catégories}
@@ -70,13 +71,13 @@ Pour $A$, $B$ deux $R$-algèbres, un $A$-$B$-bimodule est un module à gauche su
 \subsection{R-foncteurs}
 
 \begin{definition}[R-foncteur]\lf{IsRFoncteur, RFoncteur.lean}
-Soient $A$ et $B$ deux $R$-algèbres et $F:\Mod\text{-}A\to\Mod\text{-}B$ un foncteur. On dit que $F$
+Soient $A$ et $B$ deux $R$-algèbres et $F:A\text{-}\Mod\to B\text{-}\Mod$ un foncteur. On dit que $F$
 est un \textbf{R-foncteur} si, pour tous $A$-modules $X,Y$, l'application
 $\Hom_A(X,Y)\to\Hom_B(F(X),F(Y))$ induite par $F$ est $R$-linéaire.
 \end{definition}
 
 \begin{proposition}[stabilité]\lf{isRFoncteur\_id, isRFoncteur\_comp, RFoncteur.lean}
-Le foncteur identité de $\Mod\text{-}A$ est un R-foncteur, et le composé de deux R-foncteurs
+Le foncteur identité de $A\text{-}\Mod$ est un R-foncteur, et le composé de deux R-foncteurs
 est un R-foncteur.
 \end{proposition}
 \begin{proof}
@@ -86,7 +87,7 @@ c'est la composition de deux applications $R$-linéaires. L'identité est trivia
 \end{proof}
 
 \begin{proposition}[caractérisation]\lf{isRFoncteur\_iff\_map\_id, RFoncteur.lean}
-Un foncteur $F:\Mod\text{-}A\to\Mod\text{-}B$ est un R-foncteur si et seulement si
+Un foncteur $F:A\text{-}\Mod\to B\text{-}\Mod$ est un R-foncteur si et seulement si
 $F(r\cdot\mathrm{id}_X)=r\cdot\mathrm{id}_{F(X)}$ pour tout objet $X$ et tout $r\in R$.
 \end{proposition}
 \begin{proof}
@@ -100,13 +101,13 @@ avec la multiplication par $r$ ; la condition $F(r\varphi)=rF(\varphi)$ pour tou
 
 \begin{definition}[R-Morita-équivalence]\lf{IsMoritaEquivalent, Basic.lean / RFoncteur.lean}
 Deux $R$-algèbres $A$ et $B$ sont \textbf{$R$-Morita-équivalentes}, notée $A\Morita{R}B$, si les
-catégories $\Mod\text{-}A$ et $\Mod\text{-}B$ sont $R$-équivalentes, c'est-à-dire s'il existe un
+catégories $A\text{-}\Mod$ et $B\text{-}\Mod$ sont $R$-équivalentes, c'est-à-dire s'il existe un
 R-foncteur qui est une équivalence de catégories.
 \end{definition}
 
 \begin{proposition}[pont]\lf{morita\_iff\_exists\_REquivalence, RFoncteur.lean}
 $A\Morita{R}B$ si et seulement s'il existe une équivalence de catégories
-$e:\Mod\text{-}A\to\Mod\text{-}B$ dont le foncteur sous-jacent est un R-foncteur.
+$e:A\text{-}\Mod\to B\text{-}\Mod$ dont le foncteur sous-jacent est un R-foncteur.
 \end{proposition}
 \begin{proof}
 Par définition, $A\Morita{R}B$ signifie l'existence d'une $R$-équivalence, c'est-à-dire d'une
@@ -128,7 +129,7 @@ Si $A$ et $B$ sont $R$-isomorphes, alors $A\Morita{R}B$.
 \end{proposition}
 \begin{proof}
 Un isomorphisme d'algèbres $f:A\to B$ induit une équivalence de catégories
-$\Mod\text{-}A\to\Mod\text{-}B$ (transport de structure) qui est un R-foncteur.
+$A\text{-}\Mod\to B\text{-}\Mod$ (transport de structure) qui est un R-foncteur.
 \end{proof}
 
 \begin{proposition}\lf{isRFoncteur\_of\_morita, isRFoncteur\_inverse\_of\_morita, RFoncteur.lean}

@@ -15,8 +15,9 @@ import Moritaéquivalence.ABRbimodule
 # Produit tensoriel balancé de bimodules sur des algèbres non commutatives
 
 Étant donné deux algèbres (non commutatives) `A` et `B` sur un anneau commutatif `R`, un
-`(A, B)`-bimodule à droite `P` (encodé par `Module A P`, `Module Bᵐᵒᵖ P`) et un `(B, A)`-bimodule
-à gauche `Q` (encodé par `Module B Q`, `Module Aᵐᵒᵖ Q`), on définit le produit tensoriel balancé
+`(A, B)`-bimodule `P` — action à gauche sur `A`, action à droite sur `B` (encodé par `Module A P`,
+`Module Bᵐᵒᵖ P`) — et un `(B, A)`-bimodule `Q` — action à gauche sur `B`, action à droite sur `A`
+(encodé par `Module B Q`, `Module Aᵐᵒᵖ Q`) —, on définit le produit tensoriel balancé
 `P ⊗[B] Q` comme le quotient `(P ⊗[R] Q) ⧸ rel`, où `rel` est le sous-`R`-module engendré par les
 relations `(op b • p) ⊗ q - p ⊗ (b • q)`.
 
