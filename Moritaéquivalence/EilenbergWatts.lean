@@ -233,17 +233,33 @@ theorem rightAction_algebraMap (r : R) (y : ↥(F.obj (ModuleCat.of A A))) :
     simp [rightMul, Algebra.smul_def]
   have key : F.map (ModuleCat.ofHom (rightMul A (algebraMap R A r)))
       = F.map (r • 𝟙 (ModuleCat.of A A)) := congrArg (F.map ·) h
-  rw [rightAction, key, Functor.Linear.map_smul, Functor.map_id]
-  exact ConcreteCategory.congr_hom rfl y
+  rw [rightAction, key]
+  have hm : F.map (r • 𝟙 (ModuleCat.of A A))
+      = r • 𝟙 (F.obj (ModuleCat.of A A)) := by
+    have hmap := Functor.Linear.map_smul (F := F) (𝟙 (ModuleCat.of A A)) r
+    rw [CategoryTheory.Functor.map_id] at hmap
+    convert hmap using 2
+    apply ModuleCat.hom_injective
+    ext
+    simp [Algebra.smul_def]
+    change (algebraMap R A r) = (algebraMap R A r) * (1 : A)
+    rw [mul_one]
+  rw [hm]
+  rfl
 
 /-- Compatibilité de la structure de `R`-module induite par `Aᵐᵒᵖ` avec celle de `R`. -/
 instance instIsScalarTowerOppRight :
     IsScalarTower R Aᵐᵒᵖ ↥(F.obj (ModuleCat.of A A)) where
   smul_assoc r a y := by
     obtain ⟨a'⟩ := a
-    have key : rightAction y (MulOpposite.unop a') = (Algebra.linearMap R A r) a' := by
-      simp [Algebra.linearMap_apply, rightAction_op, ← rightAction_mul,
-        rightAction_algebraMap]
-    exact key
+    change (r • (MulOpposite.op a' : Aᵐᵒᵖ)) • y =
+      r • (MulOpposite.op a') • y
+    have hsmul : r • (MulOpposite.op a' : Aᵐᵒᵖ) =
+        MulOpposite.op (algebraMap R A r * a') := by
+      rw [Algebra.smul_def]
+      simp [Algebra.commutes]
+    rw [hsmul, rightAction_op, ← rightAction_mul, rightAction_algebraMap,
+      rightAction_op]
+    exact (rightAction_smul (algebraMap R B r) y a').symm
 
 end ActionADroite
