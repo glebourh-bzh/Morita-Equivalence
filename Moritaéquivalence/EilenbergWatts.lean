@@ -136,7 +136,7 @@ theorem rightAction_add_a (y : ↥(F.obj (ModuleCat.of A A))) (a b : A) :
   have h : ModuleCat.ofHom (rightMul A (a + b)) =
       ModuleCat.ofHom (rightMul A a) + ModuleCat.ofHom (rightMul A b) := by
     rw [rightMul_add]; rfl
-  show F.map (ModuleCat.ofHom (rightMul A (a + b))) y = _
+  change F.map (ModuleCat.ofHom (rightMul A (a + b))) y = _
   rw [h, Functor.Additive.map_add]
   rfl
 
@@ -144,7 +144,7 @@ theorem rightAction_add_a (y : ↥(F.obj (ModuleCat.of A A))) (a b : A) :
 theorem rightAction_one (y : ↥(F.obj (ModuleCat.of A A))) : rightAction y 1 = y := by
   have h : ModuleCat.ofHom (rightMul A 1) = 𝟙 (ModuleCat.of A A) := by
     rw [rightMul_one]; rfl
-  show F.map (ModuleCat.ofHom (rightMul A 1)) y = _
+  change F.map (ModuleCat.ofHom (rightMul A 1)) y = _
   rw [h]
   simp
 
@@ -155,8 +155,7 @@ theorem rightAction_zero (y : ↥(F.obj (ModuleCat.of A A))) : rightAction y 0 =
     simpa using this
   have h' : (0 : ↥(F.obj (ModuleCat.of A A))) = rightAction y 0 := by
     have := congrArg (fun t => t - rightAction y 0) h
-    simp at this
-    exact this
+    simpa using this
   exact h'.symm
 
 /-- `ρ_a ∘ ρ_b = ρ_{a*b}` au niveau des morphismes de `ModuleCat A`. -/
@@ -261,5 +260,18 @@ instance instIsScalarTowerOppRight :
     rw [hsmul, rightAction_op, ← rightAction_mul, rightAction_algebraMap,
       rightAction_op]
     exact (rightAction_smul (algebraMap R B r) y a').symm
+
+/-! #### Conclusion : la structure de `(B,A)/R`-bimodule sur `F(A)` -/
+
+/-- **Proposition 2.1** (`.tex`, l.79-81) : pour tout `R`-foncteur covariant
+`F : A𝐌𝐨𝐝 → B𝐌𝐨𝐝`, `F(A)` est naturellement muni d'une structure de `(B,A)/R`-bimodule.
+
+C'est exactement la classe `Bimodule R B A` de `Moritaéquivalence/ABRbimodule.lean`
+(action à gauche de `B`, action à droite de `A` modélisée par `Aᵐᵒⁱ`, avec `A := B` et
+`B := A`). Les trois champs se lisent directement sur les instances démontrées ci-dessus. -/
+instance prop2_1_rightAction : Bimodule R B A ↥(F.obj (ModuleCat.of A A)) where
+  isScalarTower_left := inferInstance   -- portée `ModuleCat.Algebra`
+  isScalarTower_right := inferInstance  -- `instIsScalarTowerOppRight`
+  smulCommClass := inferInstance        -- `instSMulCommClassRight`
 
 end ActionADroite
