@@ -20,3 +20,4 @@ import Moritaéquivalence.ProjectiveSeparableAlgebra
 import Moritaéquivalence.ProjectiveModule
 import Moritaéquivalence.InvertibleBimodule
 import Moritaéquivalence.EilenbergWatts
+import Moritaéquivalence.FiveLemma
