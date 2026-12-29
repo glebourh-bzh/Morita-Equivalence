@@ -37,8 +37,8 @@ M₁ --f₁--> M₂ --f₂--> M₃ --f₃--> M₄ --f₄--> M₅
 
 ## Lien avec Mathlib
 
-La version Mathlib pour les modules (`LinearMap.bijective_of_surjective_of_bijective_of_bijective_of_injective`,
-dans `Mathlib/Algebra/FiveLemma.lean`) exige `[CommRing R]`. Notre démonstration passe par la
+La version Mathlib `LinearMap.bijective_of_surjective_of_bijective_of_bijective_of_injective`
+(`Mathlib/Algebra/FiveLemma.lean`) exige `[CommRing R]`. Notre démonstration passe par la
 version `AddMonoidHom` du même fichier, qui ne requiert qu'une structure de **groupe additif** :
 les A-modules à gauche sont des groupes additifs et tout morphisme A-linéaire est en particulier
 un morphisme de groupes additifs (`LinearMap.toAddMonoidHom`). La commutativité de `A` n'intervient
