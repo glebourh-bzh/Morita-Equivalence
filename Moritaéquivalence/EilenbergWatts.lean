@@ -304,3 +304,228 @@ theorem prop2_1_tensoringP :
   inferInstance
 
 end ApplicationTensorisation
+
+/-! ### §3 du compte-rendu : transformation naturelle `Φ : F(A) ⊗_A - ⇒ F`
+
+D'après le sens (2) ⟹ (1) de la caractérisation d'Eilenberg–Watts, on pose `P := F(A)`,
+muni de sa structure de `(B,A)/R`-bimodule (Prop. 2.1, `rightAction`). On construit la
+transformation naturelle `Φ_M : F(A) ⊗_A M → F(M)` (Étape 1) et l'on montre qu'elle est
+naturelle (Étape 2). -/
+
+section TransformationNaturelle
+
+variable {R : Type*} [CommRing R]
+variable {B : Type u} [Ring B] [Algebra R B]
+variable {A : Type u} [Ring A] [Algebra R A]
+variable {F : ModuleCat.{u} A ⥤ ModuleCat.{u} B}
+variable [Functor.Linear R F] [Functor.Additive F]
+
+/-- `λ_m : A → M` : l'unique morphisme de `A`-modules à gauche avec `λ_m(x) = x • m`
+(Étape 1 du `.tex`, l. 181). -/
+private noncomputable def lambdaMLinear {M : Type u} [AddCommGroup M] [Module R M] [Module A M]
+    [IsScalarTower R A M] (m : M) : A →ₗ[A] M where
+  toFun := fun x => x • m
+  map_add' := fun _ _ => add_smul _ _ _
+  map_smul' := fun _ _ => smul_assoc _ _ _
+
+/-- `λ_m : A → M` vue comme morphisme de `A`-modules. -/
+private noncomputable def lambdaM {M : Type u} [AddCommGroup M] [Module R M] [Module A M]
+    [IsScalarTower R A M] (m : M) : ModuleCat.of A A ⟶ ModuleCat.of A M :=
+  ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) m)
+
+/-- `λ_m` est additif en `m` : `λ_{m + m'} = λ_m + λ_{m'}`. -/
+private lemma lambdaMLinear_add {M : Type u} [AddCommGroup M] [Module R M] [Module A M]
+    [IsScalarTower R A M] (m m' : M) :
+    lambdaMLinear (R := R) (A := A) (m + m') =
+      lambdaMLinear (R := R) (A := A) m + lambdaMLinear (R := R) (A := A) m' := by
+  apply LinearMap.ext
+  intro x
+  change (x : A) • (m + m') = (x : A) • m + (x : A) • m'
+  exact smul_add _ _ _
+
+/-- `λ_m` est `R`-homogène en `m` : `λ_{r • m} = r • λ_m`. -/
+private lemma lambdaMLinear_smul {M : Type u} [AddCommGroup M] [Module R M] [Module A M]
+    [IsScalarTower R A M] (r : R) (m : M) :
+    lambdaMLinear (R := R) (A := A) (r • m) = r • lambdaMLinear (R := R) (A := A) m := by
+  apply LinearMap.ext
+  intro x
+  rw [LinearMap.smul_apply]
+  change (x : A) • (r • m) = r • ((x : A) • m)
+  conv_lhs => rw [← IsScalarTower.algebraMap_smul A r m]
+  conv_rhs => rw [← IsScalarTower.algebraMap_smul A r ((x : A) • m)]
+  simp only [smul_smul, Algebra.commutes r x]
+
+/-- `Φ̃_M : F(A) × M → F(M)` : `(y, m) ↦ F(λ_m)(y)` (Étape 1 du `.tex`, l. 185).
+`R`-linéaire en `y`, `R`-linéaire en `m`. -/
+private noncomputable def ΦtildeRaw {M : Type u} [AddCommGroup M] [Module R M] [Module A M]
+    [IsScalarTower R A M] : ↥(F.obj (ModuleCat.of A A)) →ₗ[R] M →ₗ[R]
+    ↥(F.obj (ModuleCat.of A M)) :=
+  LinearMap.mk₂ R
+    (fun y m => F.map (ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) m)) y)
+    (fun y₁ y₂ m => by
+      show F.map (ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) m)) (y₁ + y₂) =
+        F.map (ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) m)) y₁ +
+          F.map (ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) m)) y₂
+      exact map_add _ y₁ y₂)
+    (fun r y m => by
+      change F.map (ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) m)) (r • y) =
+        r • F.map (ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) m)) y
+      exact (ModuleCat.Hom.hom
+        (F.map (ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) m)))).map_smul_of_tower r y)
+    (fun y m₁ m₂ => by
+      show F.map (ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) (m₁ + m₂))) y =
+        F.map (ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) m₁)) y +
+          F.map (ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) m₂)) y
+      rw [lambdaMLinear_add, ModuleCat.ofHom_add, Functor.map_add]
+      rfl)
+    (fun r y m => by
+      change F.map (ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) (r • m))) y =
+        r • F.map (ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) m)) y
+      rw [lambdaMLinear_smul]
+      have hmap := F.map_smul r (ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) m))
+      have hm : F.map (ModuleCat.ofHom (r • lambdaMLinear (R := R) (A := A) m)) =
+          r • F.map (ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) m)) := by
+        convert hmap using 2
+        apply ModuleCat.hom_ext
+        apply LinearMap.ext
+        intro x
+        change r • (x • m) = (algebraMap R A r) • (x • m)
+        rw [IsScalarTower.algebraMap_smul]
+      exact congrArg
+        (fun g : F.obj (ModuleCat.of A A) ⟶ F.obj (ModuleCat.of A M) => g y) hm)
+
+/-! #### Équilibrage sur `A` et factorisation en `Φ_M` (Étape 1 du `.tex`, l. 197-209) -/
+
+/-- `(λ_m ∘ ρ_a) = λ_{a • m}` (.tex, l. 199) : `(x * a) • m = x • (a • m)`,
+c'est-à-dire l'associativité du `A`-module à gauche `M`. -/
+private lemma lambdaMLinear_comp_rightMul {M : Type u} [AddCommGroup M] [Module R M]
+    [Module A M] [IsScalarTower R A M] (m : M) (a : A) :
+    (lambdaMLinear (R := R) (A := A) m).comp (rightMul A a) =
+      lambdaMLinear (R := R) (A := A) (a • m) := by
+  apply LinearMap.ext
+  intro x
+  change (x * a) • m = x • (a • m)
+  exact smul_assoc x a m
+
+/-- Équilibrage sur `A` (.tex, l. 197-205) : `Φ̃_M(y · a, m) = Φ̃_M(y, a • m)`.
+
+On suit la démonstration du `.tex` :
+`Φ̃_M(y · a, m) = F(λ_m)(F(ρ_a)(y)) = F(λ_m ∘ ρ_a)(y) = F(λ_{a • m})(y) = Φ̃_M(y, a • m)`,
+où le saut de ligne duale utilise `ofHom (rightMul A a) ≫ ofHom (lambdaMLinear m)
+= ofHom (lambdaMLinear (a • m))`, conséquence de `lambdaMLinear_comp_rightMul`. -/
+private lemma ΦtildeRaw_balanced {M : Type u} [AddCommGroup M] [Module R M]
+    [Module A M] [IsScalarTower R A M]
+    (y : ↥(F.obj (ModuleCat.of A A))) (a : A) (m : M) :
+    ΦtildeRaw (R := R) (A := A) (MulOpposite.op a • y) m =
+      ΦtildeRaw (R := R) (A := A) y (a • m) := by
+  have h : ModuleCat.ofHom (rightMul A a) ≫
+      ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) m) =
+      ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) (a • m)) := by
+    rw [← ModuleCat.ofHom_comp, lambdaMLinear_comp_rightMul (M := M) m a]
+  have hy := congrArg
+    (fun f : F.obj (ModuleCat.of A A) ⟶ F.obj (ModuleCat.of A M) => f y)
+    (congrArg F.map h)
+  simpa [ΦtildeRaw, rightAction, rightAction_op] using hy
+
+/-- **Étape 1** (.tex, l. 206-209) : `Φ_M : F(A) ⊗_A M → F(M)`, `y ⊗ m ↦ F(λ_m)(y)`.
+
+La propriété universelle `unilateralLift` s'applique car `Φ̃_M` est `R`-bilinéaire
+(`ΦtildeRaw`) et équilibrée sur `A` (`ΦtildeRaw_balanced`). -/
+private noncomputable def Φtilde (M : Type u) [AddCommGroup M] [Module R M] [Module A M]
+    [IsScalarTower R A M] :
+    BalancedTensorProduct R A ↥(F.obj (ModuleCat.of A A)) M
+      →ₗ[R] ↥(F.obj (ModuleCat.of A M)) :=
+  unilateralLift R A ↥(F.obj (ModuleCat.of A A)) M ΦtildeRaw
+    (fun y a m => ΦtildeRaw_balanced y a m)
+
+/-- `Φ_M` envoie le tenseur élémentaire `y ⊗ m` sur `F(λ_m)(y)` (.tex, l. 208). -/
+private lemma Φtilde_tmul {M : Type u} [AddCommGroup M] [Module R M]
+    [Module A M] [IsScalarTower R A M]
+    (y : ↥(F.obj (ModuleCat.of A A))) (m : M) :
+    Φtilde M (BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) M y m) =
+      F.map (ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) m)) y :=
+  unilateralLift_tmul R A ↥(F.obj (ModuleCat.of A A)) M ΦtildeRaw
+    (fun y a m => ΦtildeRaw_balanced y a m) y m
+
+/-! #### Étape 2 : naturalité de `Φ` (.tex, l. 216-232) -/
+
+/-- `f ∘ λ_m = λ_{f(m)}` (.tex, l. 217-221) : `f(x • m) = x • f(m)`, car `f` est `A`-linéaire. -/
+private lemma comp_lambdaMLinear {M N : ModuleCat.{u} A} (f : M ⟶ N) (m : ↥M) :
+    (ModuleCat.Hom.hom f).comp (lambdaMLinear (R := R) (A := A) m) =
+      lambdaMLinear (R := R) (A := A) (ModuleCat.Hom.hom f m) := by
+  apply LinearMap.ext
+  intro x
+  change ModuleCat.Hom.hom f (x • m) = x • ModuleCat.Hom.hom f m
+  exact (ModuleCat.Hom.hom f).map_smul x m
+
+/-- `Φ_M` est `B`-linéaire à gauche (.tex, l. 210-214) : `F(λ_m)` l'est aussi. -/
+private lemma Φtilde_map_smul {M : ModuleCat.{u} A} (b : B)
+    (z : BalancedTensorProduct R A ↥(F.obj (ModuleCat.of A A)) ↥M) :
+    Φtilde ↥M (b • z) = b • Φtilde ↥M z := by
+  induction z using BalancedTensorProduct.induction_on with
+  | tmul p m =>
+      rw [unilateral_smul_tmul_left, Φtilde_tmul]
+      exact (ModuleCat.Hom.hom
+        (F.map (ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) m)))).map_smul b p
+  | add u v hu hv => simp only [smul_add, map_add, hu, hv]
+
+/-- `Φ_M` vue comme morphisme de `B`-modules à gauche (`.tex`, l. 214).
+
+`ModuleCat.of B ↥(F.obj M)` est identifiable à `F.obj M` par `rfl` (structure `ModuleCat` à
+champs `carrier`, `isAddCommGroup`, `isModule`), donc ce `LinearMap` donne bien un morphisme
+`(tensoringP R B A (F(A))).obj M ⟶ F.obj M` via `ModuleCat.ofHom`. -/
+private noncomputable def ΦBLinear {M : ModuleCat.{u} A} :
+    BalancedTensorProduct R A ↥(F.obj (ModuleCat.of A A)) ↥M →ₗ[B] ↥(F.obj M) where
+  toFun := Φtilde ↥M
+  map_add' := fun _ _ => map_add _ _ _
+  map_smul' := fun b _ => Φtilde_map_smul b _
+
+/-- Naturalité de `Φ` (.tex, l. 216-225) : `Φ_N ∘ (id_{F(A)} ⊗_A f) = F(f) ∘ Φ_M`.
+
+La clé est `f ∘ λ_m = λ_{f(m)}` (.tex, l. 219), transportée par `F` via `Functor.map_comp`. -/
+private lemma Φtilde_nat {M N : ModuleCat.{u} A} (f : M ⟶ N)
+    (z : BalancedTensorProduct R A ↥(F.obj (ModuleCat.of A A)) ↥M) :
+    Φtilde ↥N ((tensoringP R B A ↥(F.obj (ModuleCat.of A A))).map f z) =
+      ModuleCat.Hom.hom (F.map f) (Φtilde ↥M z) := by
+  induction z using BalancedTensorProduct.induction_on with
+  | tmul p m =>
+      have h1 : (tensoringP R B A ↥(F.obj (ModuleCat.of A A))).map f
+          (BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) ↥M p m) =
+          BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) ↥N p
+            (ModuleCat.Hom.hom f m) := tensoringP_map_tmul f p m
+      rw [h1, Φtilde_tmul]
+      have h : ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) m) ≫ f =
+          ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) (ModuleCat.Hom.hom f m)) := by
+        apply ModuleCat.hom_ext
+        apply LinearMap.ext
+        intro x
+        exact congrArg (fun l : A →ₗ[A] N => l x)
+          (comp_lambdaMLinear (R := R) (A := A) f m)
+      have hy := congrArg
+        (fun g : F.obj (ModuleCat.of A A) ⟶ F.obj N => g p)
+        (congrArg F.map h)
+      simp only [Φtilde_tmul]
+      simpa using hy.symm
+  | add u v hu hv =>
+      let G : BalancedTensorProduct R A ↥(F.obj (ModuleCat.of A A)) ↥M →ₗ[B]
+          BalancedTensorProduct R A ↥(F.obj (ModuleCat.of A A)) ↥N :=
+        ConcreteCategory.hom ((tensoringP R B A ↥(F.obj (ModuleCat.of A A))).map f)
+      change (Φtilde ↥N) (G (u + v)) =
+        (ModuleCat.Hom.hom (F.map f)) ((Φtilde ↥M) (u + v))
+      have hu' : (Φtilde ↥N) (G u) =
+          (ModuleCat.Hom.hom (F.map f)) ((Φtilde ↥M) u) := hu
+      have hv' : (Φtilde ↥N) (G v) =
+          (ModuleCat.Hom.hom (F.map f)) ((Φtilde ↥M) v) := hv
+      rw [map_add, map_add, hu', hv', map_add, map_add]
+
+/-- **Étape 2** (.tex, l. 216-232) : la transformation naturelle
+`Φ : F(A) ⊗_A - ⇒ F`. -/
+private noncomputable def ΦNatTrans :
+    tensoringP R B A ↥(F.obj (ModuleCat.of A A)) ⟶ F where
+  app M := ModuleCat.ofHom (ΦBLinear (M := M))
+  naturality {M N : ModuleCat.{u} A} (f : M ⟶ N) := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro z
+    exact Φtilde_nat f z
+end TransformationNaturelle
