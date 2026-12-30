@@ -1,0 +1,203 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathrsfs}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+% Environnements théorèmes
+\theoremstyle{definition}
+\newtheorem{definition}{Définition}[section]
+\newtheorem{remarque}{Remarque}[section]
+
+\theoremstyle{plain}
+\newtheorem{theoreme}{Théorème}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemme}{Lemme}[section]
+
+% Commandes personnalisées
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\im}{\mathrm{Im}}
+\newcommand{\Mod}{\text{-}\mathrm{mod}}
+
+\title{\textbf{Produit tensoriel balancé sur une $R$-algèbre : construction par quotient, exactitude à droite et sommes directes}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Construction du produit tensoriel balancé}
+
+Soit $R$ un anneau commutatif unitaire. Soient $A$ et $B$ deux $R$-algèbres (non nécessairement commutatives), et soient $A\Mod$ et $B\Mod$ les catégories respectives des $A$-modules à gauche et des $B$-modules à gauche.
+
+Soit $P$ un $(B,A)$-bimodule sur $R$ : il s'agit d'un $R$-module muni d'une structure de $B$-module à gauche et d'une structure de $A$-module à droite telles que
+\[
+(b \cdot p) \cdot a = b \cdot (p \cdot a), \quad \forall b \in B, \; \forall p \in P, \; \forall a \in A,
+\]
+et telles que les actions induites de $R$ (via les morphismes structuraux $R \to A$ et $R \to B$) coïncident : $r \cdot p = p \cdot r$ pour tout $r \in R$.
+
+Lorsque $A$ n'est pas commutatif, le produit tensoriel $P \otimes_A M$ (pour $M \in A\Mod$) se construit à partir du produit tensoriel standard sur l'anneau commutatif de base $R$.
+
+\begin{definition}[Produit tensoriel balancé]
+Pour tout $A$-module à gauche $M$, on définit le \emph{produit tensoriel balancé} $P \otimes_A M$ comme le quotient du $B$-module à gauche $P \otimes_R M$ (où $b \cdot (p \otimes_R m) = (b \cdot p) \otimes_R m$) par le sous-$B$-module $J(P,M)$ engendré par les éléments de la forme :
+\[
+(p \cdot a) \otimes_R m - p \otimes_R (a \cdot m), \quad \forall p \in P, \; \forall a \in A, \; \forall m \in M.
+\]
+On note $p \otimes_A m$ (ou simplement $p \otimes m$) l'image canonique de $p \otimes_R m$ dans $P \otimes_A M = (P \otimes_R M) / J(P,M)$.
+\end{definition}
+
+\begin{remarque}
+Il est immédiat que $J(P,M)$ est bien stable sous l'action à gauche de $B$ grâce à l'associativité mixte $(b \cdot p) \cdot a = b \cdot (p \cdot a)$ et à la $R$-linéarité des actions. Ainsi, $P \otimes_A M$ est naturellement un $B$-module à gauche, engendré par les tenseurs purs $p \otimes_A m$.
+\end{remarque}
+
+\section{Propriété universelle et principe d'extension}
+
+La définition par quotient de $P \otimes_R M$ fournit directement l'outil fondamental pour construire des morphismes partant de $P \otimes_A M$.
+
+\begin{proposition}[Propriété universelle / Élimination]
+Soit $N$ un $B$-module à gauche. Pour toute application $R$-bilinéaire $f : P \times M \to N$ vérifiant :
+\begin{enumerate}
+    \item la $B$-linéarité à gauche : $f(b \cdot p, m) = b \cdot f(p, m)$ pour tous $b \in B, p \in P, m \in M$ ;
+    \item la condition d'équilibrage sur $A$ : $f(p \cdot a, m) = f(p, a \cdot m)$ pour tous $p \in P, a \in A, m \in M$,
+\end{enumerate}
+il existe un unique morphisme de $B$-modules $\tilde{f} : P \otimes_A M \to N$ tel que $\tilde{f}(p \otimes_A m) = f(p, m)$ pour tous $p \in P$ et $m \in M$.
+\end{proposition}
+
+\begin{proof}
+Par propriété universelle du produit tensoriel sur l'anneau commutatif $R$, l'application $R$-bilinéaire $f$ induit une unique application $R$-linéaire $\bar{f} : P \otimes_R M \to N$ vérifiant $\bar{f}(p \otimes_R m) = f(p, m)$. La condition (1) garantit sur les générateurs que $\bar{f}$ est un morphisme de $B$-modules. La condition (2) assure que $\bar{f}$ s'annule sur tous les générateurs de $J(P,M)$, donc $J(P,M) \subset \ker(\bar{f})$. Par propriété universelle du quotient, $\bar{f}$ factorise de manière unique en un morphisme de $B$-modules $\tilde{f} : P \otimes_A M \to N$.
+\end{proof}
+
+\begin{lemme}[Principe d'extension]
+Deux morphismes de $B$-modules $\varphi, \psi : P \otimes_A M \to N$ sont égaux si et seulement si $\varphi(p \otimes_A m) = \psi(p \otimes_A m)$ pour tous $p \in P$ et $m \in M$.
+\end{lemme}
+
+\begin{proof}
+Les tenseurs purs $p \otimes_A m$ engendrent $P \otimes_A M$ en tant que groupe abélien (et a fortiori comme $B$-module).
+\end{proof}
+
+\begin{proposition}[Fonctorialité]
+Pour tout morphisme de $A$-modules à gauche $u : M \to M'$, l'application $(p, m) \mapsto p \otimes_A u(m)$ est $R$-bilinéaire, $B$-linéaire à gauche et $A$-équilibrée (car $(p \cdot a) \otimes_A u(m) = p \otimes_A (a \cdot u(m)) = p \otimes_A u(a \cdot m)$). Elle induit donc un unique morphisme de $B$-modules :
+\[
+\id_P \otimes_A u : P \otimes_A M \longrightarrow P \otimes_A M', \quad p \otimes_A m \longmapsto p \otimes_A u(m).
+\]
+Par principe d'extension, $\id_P \otimes_A \id_M = \id_{P \otimes_A M}$ et $\id_P \otimes_A (v \circ u) = (\id_P \otimes_A v) \circ (\id_P \otimes_A u)$.
+\end{proposition}
+
+\section{Exactitude à droite}
+
+\begin{theoreme}[Exactitude à droite]
+Soit $M' \xrightarrow{u} M \xrightarrow{v} M'' \to 0$ une suite exacte de $A$-modules à gauche (c'est-à-dire $v$ surjective et $\im(u) = \ker(v)$). Alors la suite induite dans $B\Mod$ :
+\[
+P \otimes_A M' \xrightarrow{\id_P \otimes_A u} P \otimes_A M \xrightarrow{\id_P \otimes_A v} P \otimes_A M'' \to 0
+\]
+est exacte.
+\end{theoreme}
+
+\begin{proof}
+Nous procédons en trois étapes :
+
+\begin{enumerate}
+    \item \textbf{Surjectivité de $\id_P \otimes_A v$ :} Tout élément de $P \otimes_A M''$ est une somme finie de tenseurs purs $p \otimes_A m''$. Par surjectivité de $v$, il existe un antécédent $m \in M$ tel que $v(m) = m''$. On a alors $(\id_P \otimes_A v)(p \otimes_A m) = p \otimes_A m''$. L'image de $\id_P \otimes_A v$ étant un sous-$B$-module contenant tous les générateurs, $\id_P \otimes_A v$ est surjectif.
+
+    \item \textbf{Inclusion $\im(\id_P \otimes_A u) \subset \ker(\id_P \otimes_A v)$ :} Par fonctorialité,
+    \[
+    (\id_P \otimes_A v) \circ (\id_P \otimes_A u) = \id_P \otimes_A (v \circ u) = \id_P \otimes_A 0 = 0,
+    \]
+    ce qui donne l'inclusion directe.
+
+    \item \textbf{Inclusion $\ker(\id_P \otimes_A v) \subset \im(\id_P \otimes_A u)$ :} Posons $K = \im(\id_P \otimes_A u)$, qui est un sous-$B$-module de $P \otimes_A M$. Puisque $K \subset \ker(\id_P \otimes_A v)$, le morphisme $\id_P \otimes_A v$ factorise à travers le quotient en un morphisme de $B$-modules :
+    \[
+    g : (P \otimes_A M) / K \longrightarrow P \otimes_A M'', \quad \overline{x} \longmapsto (\id_P \otimes_A v)(x).
+    \]
+    Construisons un inverse à gauche $h : P \otimes_A M'' \to (P \otimes_A M) / K$ à l'aide de la propriété universelle. Fixons une section ensembliste $s : M'' \to M$ de $v$ (de sorte que $v(s(m'')) = m''$ pour tout $m'' \in M''$), et définissons :
+    \[
+    f : P \times M'' \longrightarrow (P \otimes_A M) / K, \quad (p, m'') \longmapsto \overline{p \otimes_A s(m'')}.
+    \]
+    Vérifions que $f$ satisfait les hypothèses de la propriété universelle :
+    \begin{itemize}
+        \item \emph{Additivité en $M''$ :} Pour $m''_1, m''_2 \in M''$, l'élément $d = s(m''_1 + m''_2) - s(m''_1) - s(m''_2)$ vérifie $v(d) = 0$, donc $d \in \ker(v) = \im(u)$. Il existe $m' \in M'$ tel que $d = u(m')$. Alors :
+        \[
+        p \otimes_A s(m''_1 + m''_2) - p \otimes_A s(m''_1) - p \otimes_A s(m''_2) = p \otimes_A u(m') = (\id_P \otimes_A u)(p \otimes_A m') \in K,
+        \]
+        d'où $f(p, m''_1 + m''_2) = f(p, m''_1) + f(p, m''_2)$.
+        \item \emph{$R$-linéarité et $A$-équilibrage :} Pour tout $a \in A$ et $m'' \in M''$, on a $v(s(a \cdot m'') - a \cdot s(m'')) = a \cdot m'' - a \cdot v(s(m'')) = 0$, donc $s(a \cdot m'') - a \cdot s(m'') = u(m')$ pour un certain $m' \in M'$. On en déduit :
+        \[
+        f(p, a \cdot m'') = \overline{p \otimes_A s(a \cdot m'')} = \overline{p \otimes_A (a \cdot s(m''))} = \overline{(p \cdot a) \otimes_A s(m'')} = f(p \cdot a, m'').
+        \]
+        En particulier, en prenant l'image de $r \in R$ dans $A$, $f$ est $R$-bilinéaire.
+        \item \emph{$B$-linéarité à gauche :} Immédiate par définition de l'action de $B$ sur le quotient.
+    \end{itemize}
+    Par la propriété universelle du produit tensoriel balancé, $f$ induit un morphisme de $B$-modules $h : P \otimes_A M'' \to (P \otimes_A M) / K$ tel que $h(p \otimes_A m'') = \overline{p \otimes_A s(m'')}$.
+
+    Pour tout $p \in P$ et tout $m \in M$, posons $m'' = v(m)$. Comme $v(s(v(m)) - m) = 0$, on a $s(v(m)) - m \in \im(u)$, donc $\overline{p \otimes_A s(v(m))} = \overline{p \otimes_A m}$. Ainsi :
+    \[
+    (h \circ g)(\overline{p \otimes_A m}) = h(p \otimes_A v(m)) = \overline{p \otimes_A s(v(m))} = \overline{p \otimes_A m}.
+    \]
+    Par principe d'extension et passage au quotient, $h \circ g = \id_{(P \otimes_A M)/K}$. Par conséquent, $g$ est injectif : si $(\id_P \otimes_A v)(x) = 0$, alors $g(\overline{x}) = 0$, d'où $\overline{x} = 0$, soit $x \in K = \im(\id_P \otimes_A u)$.
+\end{enumerate}
+\end{proof}
+
+\section{Préservation des sommes directes quelconques}
+
+\begin{theoreme}[Commutation avec les sommes directes]
+Soit $(M_i)_{i \in I}$ une famille indexée par un ensemble quelconque $I$ de $A$-modules à gauche. Il existe un isomorphisme canonique de $B$-modules :
+\[
+\Phi : \bigoplus_{i \in I} (P \otimes_A M_i) \xrightarrow{\;\sim\;} P \otimes_A \left(\bigoplus_{i \in I} M_i\right).
+\]
+\end{theoreme}
+
+\begin{proof}
+Notons $\iota_j : M_j \hookrightarrow \bigoplus_{i \in I} M_i$ et $\tilde{\iota}_j : P \otimes_A M_j \hookrightarrow \bigoplus_{i \in I} (P \otimes_A M_i)$ les injections canoniques dans les sommes directes respectives.
+
+\begin{enumerate}
+    \item \textbf{Construction de $\Phi : \bigoplus_{i \in I} (P \otimes_A M_i) \to P \otimes_A \left(\bigoplus_{i \in I} M_i\right)$ :} \\
+    Pour chaque indice $j \in I$, la fonctorialité fournit un morphisme de $B$-modules $\id_P \otimes_A \iota_j : P \otimes_A M_j \to P \otimes_A \left(\bigoplus_{i \in I} M_i\right)$. Par propriété universelle de la somme directe dans $B\Mod$, il existe un unique morphisme de $B$-modules $\Phi$ tel que :
+    \[
+    \Phi \circ \tilde{\iota}_j = \id_P \otimes_A \iota_j, \quad \forall j \in I.
+    \]
+
+    \item \textbf{Construction de $\Psi : P \otimes_A \left(\bigoplus_{i \in I} M_i\right) \to \bigoplus_{i \in I} (P \otimes_A M_i)$ :} \\
+    Tout élément $x = (m_i)_{i \in I} \in \bigoplus_{i \in I} M_i$ étant à support fini (l'ensemble $\mathrm{supp}(x) = \{i \in I \mid m_i \neq 0\}$ est fini), on peut définir l'application :
+    \[
+    \beta : P \times \left(\bigoplus_{i \in I} M_i\right) \longrightarrow \bigoplus_{i \in I} (P \otimes_A M_i), \quad (p, (m_i)_{i \in I}) \longmapsto \sum_{i \in I} \tilde{\iota}_i(p \otimes_A m_i),
+    \]
+    où la somme est bien finie puisque $\tilde{\iota}_i(p \otimes_A 0) = 0$ hors du support fini de $(m_i)_{i \in I}$.
+    
+    Vérifions les conditions de la propriété universelle pour $\beta$ :
+    \begin{itemize}
+        \item \emph{Bi-additivité et $R$-linéarité :} L'additivité en $p$ et en $(m_i)_{i \in I}$ résulte directement de la bilinéarité de $\otimes_A$ et de la linéarité des injections $\tilde{\iota}_i$ sur la réunion finie des supports.
+        \item \emph{$B$-linéarité à gauche :} Pour tout $b \in B$,
+        \[
+        \beta\left(b \cdot p, (m_i)_{i \in I}\right) = \sum_{i \in I} \tilde{\iota}_i((b \cdot p) \otimes_A m_i) = b \cdot \sum_{i \in I} \tilde{\iota}_i(p \otimes_A m_i) = b \cdot \beta\left(p, (m_i)_{i \in I}\right).
+        \]
+        \item \emph{$A$-équilibrage :} Pour tout $a \in A$, comme $a \cdot (m_i)_{i \in I} = (a \cdot m_i)_{i \in I}$, on a :
+        \[
+        \beta\left(p \cdot a, (m_i)_{i \in I}\right) = \sum_{i \in I} \tilde{\iota}_i((p \cdot a) \otimes_A m_i) = \sum_{i \in I} \tilde{\iota}_i(p \otimes_A (a \cdot m_i)) = \beta\left(p, a \cdot (m_i)_{i \in I}\right).
+        \]
+    \end{itemize}
+    Par la propriété universelle du produit tensoriel balancé, $\beta$ factorise en un unique morphisme de $B$-modules $\Psi : P \otimes_A \left(\bigoplus_{i \in I} M_i\right) \to \bigoplus_{i \in I} (P \otimes_A M_i)$ vérifiant $\Psi\left(p \otimes_A (m_i)_{i \in I}\right) = \sum_{i \in I} \tilde{\iota}_i(p \otimes_A m_i)$.
+
+    \item \textbf{Vérification que $\Phi$ et $\Psi$ sont inverses l'un de l'autre :}
+    \begin{itemize}
+        \item Pour tout $j \in I$ et tout générateur $p \otimes_A m_j \in P \otimes_A M_j$, on a $\iota_j(m_j) = (\delta_{ij} m_j)_{i \in I}$, d'où :
+        \[
+        (\Psi \circ \Phi)\left(\tilde{\iota}_j(p \otimes_A m_j)\right) = \Psi\left(p \otimes_A \iota_j(m_j)\right) = \tilde{\iota}_j(p \otimes_A m_j).
+        \]
+        Par principe d'extension sur chaque $P \otimes_A M_j$ puis par unicité dans la propriété universelle de la somme directe, $\Psi \circ \Phi = \id_{\bigoplus_{i \in I} (P \otimes_A M_i)}$.
+
+        \item Réciproquement, pour tout $p \in P$ et tout $x = (m_i)_{i \in I} \in \bigoplus_{i \in I} M_i$, comme $x = \sum_{i \in I} \iota_i(m_i)$ (somme finie), on obtient :
+        \[
+        (\Phi \circ \Psi)\left(p \otimes_A x\right) = \Phi\left(\sum_{i \in I} \tilde{\iota}_i(p \otimes_A m_i)\right) = \sum_{i \in I} (\Phi \circ \tilde{\iota}_i)(p \otimes_A m_i) = \sum_{i \in I} p \otimes_A \iota_i(m_i) = p \otimes_A x.
+        \]
+        Par principe d'extension, $\Phi \circ \Psi = \id_{P \otimes_A (\bigoplus_{i \in I} M_i)}$.
+    \end{itemize}
+    Ainsi, $\Phi$ est un isomorphisme de $B$-modules.
+\end{enumerate}
+\end{proof}
+
+\end{document}
