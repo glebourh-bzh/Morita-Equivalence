@@ -10,6 +10,7 @@ import Mathlib.CategoryTheory.Linear.LinearFunctor
 import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 import Moritaéquivalence.RFoncteur
 import Moritaéquivalence.ABRbimodule
+import Moritaéquivalence.UnilateralTensorProduct
 
 /-!
 # §2 du compte-rendu Eilenberg–Watts : `F(A)` est un `(B,A)/R`-bimodule
@@ -275,3 +276,31 @@ instance prop2_1_rightAction : Bimodule R B A ↥(F.obj (ModuleCat.of A A)) wher
   smulCommClass := inferInstance        -- `instSMulCommClassRight`
 
 end ActionADroite
+
+/-! ### 3. Application de la Proposition 2.1 au foncteur de tensorisation -/
+
+section ApplicationTensorisation
+
+variable {R : Type*} [CommRing R]
+variable {B : Type u} [Ring B] [Algebra R B]
+variable {A : Type u} [Ring A] [Algebra R A]
+variable {P : Type u} [AddCommGroup P] [Module R P] [Module B P] [Module Aᵐᵒᵖ P]
+  [Bimodule R B A P]
+
+/-- Le foncteur de tensorisation `tensoringP R B A P : ModuleCat A ⥤ ModuleCat B`
+(cf. `Moritaéquivalence/UnilateralTensorProduct.lean`) est un `R`-foncteur au sens du §1 du
+compte-rendu : sa moitié scalaire est `tensoringP_linear`.
+
+Preuve en mode terme : `IsRFoncteur R F` se réduit definitionnellement à
+`Functor.Linear R F`, si bien que `tensoringP_linear` s'applique directement. -/
+theorem isRFoncteur_tensoringP : IsRFoncteur R (tensoringP R B A P) :=
+  tensoringP_linear
+
+/-- **Proposition 2.1 appliquée à la tensorisation** : pour `P` un `(B,A)/R`-bimodule,
+`P ⊗_A A = (tensoringP R B A P)(A)` est muni de la structure de `(B,A)/R`-bimodule héritée
+de la Prop. 2.1. -/
+theorem prop2_1_tensoringP :
+    Bimodule R B A ↥((tensoringP R B A P).obj (ModuleCat.of A A)) :=
+  inferInstance
+
+end ApplicationTensorisation

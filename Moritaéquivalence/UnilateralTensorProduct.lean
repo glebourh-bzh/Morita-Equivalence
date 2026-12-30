@@ -70,7 +70,7 @@ private def unilateralLeftMul (b : B) :
   Submodule.mapQ (BalancedTensorProduct.rel R A P M) (BalancedTensorProduct.rel R A P M)
     (unilateralLeftMulRaw R B A P M b) (fun _ hx => unilateralLeftMulRaw_mem_rel R B A P M b hx)
 
-instance (priority := low) : SMul B (BalancedTensorProduct R A P M) where
+instance (priority := low) unilateralSMul : SMul B (BalancedTensorProduct R A P M) where
   smul b z := unilateralLeftMul R B A P M b z
 
 /-- L'action de `B` commute au tenseur élémentaire : `b • (p ⊗ m) = (b • p) ⊗ m`. -/
@@ -78,7 +78,7 @@ theorem unilateral_smul_tmul_left (b : B) (p : P) (m : M) :
     b • BalancedTensorProduct.tmul R A P M p m =
       BalancedTensorProduct.tmul R A P M (b • p) m := rfl
 
-instance (priority := low) : Module B (BalancedTensorProduct R A P M) where
+instance (priority := low) unilateralModule : Module B (BalancedTensorProduct R A P M) where
   one_smul z := by
     induction z using BalancedTensorProduct.induction_on with
     | tmul p m => rw [unilateral_smul_tmul_left, one_smul]
@@ -132,7 +132,7 @@ instance (priority := low) : Module B (BalancedTensorProduct R A P M) where
 
 /-! ### Compatibilité avec `R` : `P ⊗_A M` est un `B`-module à gauche sur `R` -/
 
-instance : IsScalarTower R B (BalancedTensorProduct R A P M) where
+instance unilateralIsScalarTower : IsScalarTower R B (BalancedTensorProduct R A P M) where
   smul_assoc r b z := by
     induction z using BalancedTensorProduct.induction_on with
     | tmul p m =>

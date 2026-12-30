@@ -19,5 +19,6 @@ import Moritaéquivalence.Trivialtensor
 import Moritaéquivalence.ProjectiveSeparableAlgebra
 import Moritaéquivalence.ProjectiveModule
 import Moritaéquivalence.InvertibleBimodule
+import Moritaéquivalence.UnilateralTensorProduct
 import Moritaéquivalence.EilenbergWatts
 import Moritaéquivalence.FiveLemma
