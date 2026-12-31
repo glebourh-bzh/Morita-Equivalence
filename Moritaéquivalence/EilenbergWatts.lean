@@ -9,6 +9,7 @@ import Mathlib.Algebra.Category.ModuleCat.Basic
 import Mathlib.CategoryTheory.Linear.LinearFunctor
 import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 import Mathlib.CategoryTheory.Limits.Preserves.Finite
+import Mathlib.CategoryTheory.Adjunction.Limits
 import Moritaéquivalence.RFoncteur
 import Moritaéquivalence.ABRbimodule
 import Moritaéquivalence.UnilateralTensorProduct
@@ -704,3 +705,341 @@ theorem ΦA_bijective :
   · exact ΦtildeA_comp_ψA z
 
 end Etape3a
+
+/-! #### Route « adjonction » : `tensoringP R B A P ⊣ Hom_B(P, -)`
+
+Un foncteur **adjoint à gauche** préserve toutes les colimites. Établir l'adjonction entre
+`tensoringP R B A P` et `Hom_B(P, -)` livre donc *d'un coup* les deux ingrédients manquants
+des étapes 3.b et 3.c du compte-rendu :
+
+* la préservation des **coproduits** — étape 3.b (`Φ_M` bijectif pour `M` libre) ;
+* la préservation des **conoyaux**, donc des colimites finies — étape 3.c (exactitude à droite,
+  préalable à `fiveLemma_moduleCat`).
+
+Le foncteur droit est `N ↦ Hom_B(P, N)`, muni de sa structure de `A`-module à gauche héritée de
+l'action à **droite** de `A` sur `P` : `(a • φ)(p) = φ(p • a)`.
+
+*Point technique.* `MulOpposite.op` est un anti-morphisme (`op a * op b = op (b * a)`), si bien
+que cette définition donne bien une action à **gauche** : `a₁ • (a₂ • φ) = (a₁ * a₂) • φ`. En
+revanche, la `B`-linéarité de `a • φ` exige la compatibilité `SMulCommClass B Aᵐᵒᵖ P` fournie
+par `Bimodule R B A P`. -/
+
+section AdjonctionTensorHom
+
+variable {R : Type*} [CommRing R]
+variable {B : Type u} [Ring B] [Algebra R B]
+variable {A : Type u} [Ring A] [Algebra R A]
+variable {P : Type u} [AddCommGroup P] [Module R P] [Module B P] [Module Aᵐᵒᵖ P]
+  [Bimodule R B A P]
+
+/-- Structure de `A`-module à gauche sur `Hom_B(P, M)` : `(a • φ)(p) = φ(op a • p)`.
+
+Le choix du côté est forcé par `op` étant un anti-morphisme (`op a * op b = op (b * a)`), ce qui
+donne `a₁ • (a₂ • φ) = (a₁ * a₂) • φ` : une action à **gauche**.
+
+*Point critique.* L'instance est paramétrée par le type sous-jacent `M` (et non par
+`N : ModuleCat B`), et surtout par `SMulCommClass B Aᵐᵒᵖ P` **écrit en toutes lettres** plutôt que
+par `Bimodule R B A P` : c'est la seule façon d'écarter `R` de ses binders. Sinon le premier
+implicite reste une metavariable indéterminée par la conclusion `Module A (P →ₗ[B] M)`, et la
+synthèse échoue avec « cannot find synthesization order ». -/
+private instance instModuleA_linearMap (M : Type u) [AddCommGroup M] [Module B M]
+    [SMulCommClass B Aᵐᵒᵖ P] : Module A (P →ₗ[B] M) where
+  smul a φ :=
+    { toFun := fun p => φ (op a • p)
+      map_add' := fun p q => by rw [smul_add]; exact map_add φ _ _
+      map_smul' := fun b p =>
+        (congrArg φ (smul_comm b (op a) p).symm).trans (map_smul φ b _) }
+  one_smul φ := by
+    ext p
+    show φ (op (1 : A) • p) = φ p
+    simp
+  mul_smul a₁ a₂ φ := by
+    ext p
+    show φ (op (a₁ * a₂) • p) = φ (op a₂ • (op a₁ • p))
+    rw [MulOpposite.op_mul, mul_smul]
+  smul_zero a := by ext p; rfl
+  smul_add a φ ψ := by ext p; rfl
+  add_smul a₁ a₂ φ := by
+    ext p
+    show φ (op (a₁ + a₂) • p) = φ (op a₁ • p) + φ (op a₂ • p)
+    rw [MulOpposite.op_add, add_smul, map_add]
+  zero_smul φ := by
+    ext p
+    show φ (op (0 : A) • p) = 0
+    simp
+
+/-- Le foncteur droit de l'adjonction : `Hom_B(P, -) : ModuleCat B ⥤ ModuleCat A`. -/
+def homBFunctor : ModuleCat.{u} B ⥤ ModuleCat.{u} A where
+  obj N := ModuleCat.of A (P →ₗ[B] ↥N)
+  map {N N'} f :=
+    ModuleCat.ofHom
+      { toFun := fun φ => (ModuleCat.Hom.hom f).comp φ
+        map_add' := fun φ ψ => LinearMap.ext fun p => by
+          simp [LinearMap.add_apply, LinearMap.comp_apply, LinearMap.map_add]
+        map_smul' := fun a φ => LinearMap.ext fun _ => rfl }
+  map_id _ := by ext φ; rfl
+  map_comp {N N' N''} f g := by ext φ; rfl
+
+/-! ##### Les deux directions de l'équivalence tensor–Hom -/
+
+/-- Additivité à gauche de `tmul` : `(p₁ + p₂) ⊗ m = p₁ ⊗ m + p₂ ⊗ m`. -/
+private theorem tmul_add_left {M : ModuleCat.{u} A} (p₁ p₂ : P) (m : ↥M) :
+    BalancedTensorProduct.tmul R A P ↥M (p₁ + p₂) m =
+      BalancedTensorProduct.tmul R A P ↥M p₁ m +
+        BalancedTensorProduct.tmul R A P ↥M p₂ m := by
+  simp only [BalancedTensorProduct.tmul, TensorProduct.add_tmul, Submodule.Quotient.mk_add]
+
+/-- Additivité à droite de `tmul` : `p ⊗ (m₁ + m₂) = p ⊗ m₁ + p ⊗ m₂`. -/
+private theorem tmul_add_right {M : ModuleCat.{u} A} (p : P) (m₁ m₂ : ↥M) :
+    BalancedTensorProduct.tmul R A P ↥M p (m₁ + m₂) =
+      BalancedTensorProduct.tmul R A P ↥M p m₁ +
+        BalancedTensorProduct.tmul R A P ↥M p m₂ := by
+  simp only [BalancedTensorProduct.tmul, TensorProduct.tmul_add, Submodule.Quotient.mk_add]
+
+/-- Sens direct de l'équivalence tensor–Hom au niveau des applications linéaires :
+`Hom_B(P ⊗_A M, N) → (M → Hom_B(P, N))`, `f ↦ (m ↦ (p ↦ f (p ⊗ m)))`. -/
+private noncomputable def tensorHomFwdLin {M : ModuleCat.{u} A} {N : ModuleCat.{u} B}
+    (f : BalancedTensorProduct R A P ↥M →ₗ[B] ↥N) : ↥M →ₗ[A] (P →ₗ[B] ↥N) where
+  toFun m :=
+    { toFun := fun p => f (BalancedTensorProduct.tmul R A P ↥M p m)
+      map_add' := fun p q => by
+        show f (BalancedTensorProduct.tmul R A P ↥M (p + q) m)
+            = f (BalancedTensorProduct.tmul R A P ↥M p m)
+              + f (BalancedTensorProduct.tmul R A P ↥M q m)
+        rw [tmul_add_left p q m]
+        exact map_add f _ _
+      map_smul' := fun b p => by
+        show f (BalancedTensorProduct.tmul R A P ↥M (b • p) m)
+            = b • f (BalancedTensorProduct.tmul R A P ↥M p m)
+        rw [← unilateral_smul_tmul_left]
+        exact map_smul f _ _ }
+  map_add' := fun m₁ m₂ => by
+    ext p
+    show f (BalancedTensorProduct.tmul R A P ↥M p (m₁ + m₂))
+        = f (BalancedTensorProduct.tmul R A P ↥M p m₁)
+          + f (BalancedTensorProduct.tmul R A P ↥M p m₂)
+    rw [tmul_add_right p m₁ m₂]
+    exact map_add f _ _
+  map_smul' := fun a m => by
+    ext p
+    show f (BalancedTensorProduct.tmul R A P ↥M p (a • m))
+        = f (BalancedTensorProduct.tmul R A P ↥M (op a • p) m)
+    rw [BalancedTensorProduct.smul_tmul]
+
+/-- L'application `R`-bilinéaire équilibrée `P × M → N` associée à `g : M → Hom_B(P, N)` :
+`(p, m) ↦ g(m)(p)`. -/
+private noncomputable def tensorHomInvFbal {M : ModuleCat.{u} A} {N : ModuleCat.{u} B}
+    (g : ↥M →ₗ[A] (P →ₗ[B] ↥N)) : P →ₗ[R] (↥M →ₗ[R] ↥N) where
+  toFun p :=
+    { toFun := fun m => (g m) p
+      map_add' := fun m₁ m₂ => by
+        show (g (m₁ + m₂)) p = (g m₁) p + (g m₂) p
+        rw [LinearMap.map_add g m₁ m₂, LinearMap.add_apply]
+      map_smul' := fun r m => by
+        have h3 : op (algebraMap R A r) • p = algebraMap R B r • p := by
+          rw [IsScalarTower.algebraMap_smul B r p]
+          exact IsScalarTower.algebraMap_smul Aᵐᵒᵖ r p
+        show (g (r • m)) p = r • (g m) p
+        show (g (algebraMap R A r • m)) p = algebraMap R B r • (g m) p
+        rw [LinearMap.map_smul g]
+        show (g m) (op (algebraMap R A r) • p) = algebraMap R B r • (g m) p
+        rw [h3]
+        exact LinearMap.map_smul (g m) _ _ }
+  map_add' := fun p₁ p₂ => by
+    ext m
+    show (g m) (p₁ + p₂) = (g m) p₁ + (g m) p₂
+    exact LinearMap.map_add (g m) p₁ p₂
+  map_smul' := fun r p => by
+    ext m
+    show (g m) (r • p) = r • (g m) p
+    rw [show (r : R) • p = algebraMap R B r • p from
+      (IsScalarTower.algebraMap_smul B r p).symm]
+    exact LinearMap.map_smul (g m) _ _
+
+/-- La condition d'équilibrage exigée par `BalancedTensorProduct.lift` pour
+`tensorHomInvFbal g`, écrite sous sa forme dépliée. -/
+private theorem tensorHomInvFbal_balanced {M : ModuleCat.{u} A} {N : ModuleCat.{u} B}
+    (g : ↥M →ₗ[A] (P →ₗ[B] ↥N)) :
+    ∀ (p : P) (a : A) (m : ↥M),
+      (g m) (op a • p) = (g (a • m)) p :=
+  fun p a m => by
+    rw [LinearMap.map_smul g a m]
+    rfl
+
+/-- La factorisation `R`-linéaire `P ⊗_A M → N` associée à `g : M → Hom_B(P, N)`. -/
+private noncomputable def tensorHomInvLift {M : ModuleCat.{u} A} {N : ModuleCat.{u} B}
+    (g : ↥M →ₗ[A] (P →ₗ[B] ↥N)) :
+    BalancedTensorProduct R A P ↥M →ₗ[R] ↥N :=
+  BalancedTensorProduct.lift R A P ↥M (tensorHomInvFbal (R := R) g)
+    (fun p a m => tensorHomInvFbal_balanced (R := R) g p a m)
+
+/-- Évaluation de la factorisation ci-dessus sur un élément pur. -/
+private theorem tensorHomInvLift_tmul {M : ModuleCat.{u} A} {N : ModuleCat.{u} B}
+    (g : ↥M →ₗ[A] (P →ₗ[B] ↥N)) (p : P) (m : ↥M) :
+    tensorHomInvLift g (BalancedTensorProduct.tmul R A P ↥M p m) = (g m) p :=
+  BalancedTensorProduct.lift_tmul R A P ↥M (tensorHomInvFbal (R := R) g)
+    (fun p a m => tensorHomInvFbal_balanced (R := R) g p a m) p m
+
+/-- Additivité de la factorisation `tensorHomInvLift`. -/
+private theorem tensorHomInvLift_map_add {M : ModuleCat.{u} A} {N : ModuleCat.{u} B}
+    (g : ↥M →ₗ[A] (P →ₗ[B] ↥N)) (z w : BalancedTensorProduct R A P ↥M) :
+    tensorHomInvLift g (z + w) = tensorHomInvLift g z + tensorHomInvLift g w :=
+  map_add (tensorHomInvLift g) z w
+
+/-- `B`-homogénéité de la factorisation `tensorHomInvLift`. -/
+private theorem tensorHomInvLift_map_smul {M : ModuleCat.{u} A} {N : ModuleCat.{u} B}
+    (g : ↥M →ₗ[A] (P →ₗ[B] ↥N)) (b : B) (z : BalancedTensorProduct R A P ↥M) :
+    tensorHomInvLift g (b • z) = b • tensorHomInvLift g z := by
+  induction z using BalancedTensorProduct.induction_on with
+  | tmul p m =>
+    simp only [unilateral_smul_tmul_left, tensorHomInvLift_tmul]
+    exact LinearMap.map_smul (g m) b p
+  | add z w hz hw => simp only [smul_add, map_add, hz, hw]
+
+/-! ##### Les deux directions de l'adjonction au niveau des morphismes -/
+
+/-- Vue linéaire d'un morphisme de `ModuleCat B`, avec un domaine explicitement typé
+comme produit tensoriel balancé. -/
+private noncomputable def tensorPToModuleHom {M : ModuleCat.{u} A} {N : ModuleCat.{u} B}
+    (f : (tensoringP R B A P).obj M ⟶ N) :
+    BalancedTensorProduct R A P ↥M →ₗ[B] ↥N :=
+  ModuleCat.Hom.hom f
+
+/-- Vue linéaire d'un morphisme à valeurs dans `Hom_B(P, N)`. -/
+private noncomputable def homBMapToLin {M : ModuleCat.{u} A} {N : ModuleCat.{u} B}
+    (g : M ⟶ (homBFunctor (R := R) (B := B) (A := A) (P := P)).obj N) :
+    ↥M →ₗ[A] (P →ₗ[B] ↥N) :=
+  ModuleCat.Hom.hom g
+
+/-- Action d'un morphisme `N ⟶ N'` sur `Hom_B(P, N)`. -/
+private noncomputable def homBMapLin {N N' : ModuleCat.{u} B}
+    (g : N ⟶ N') :
+    (P →ₗ[B] ↥N) →ₗ[A] (P →ₗ[B] ↥N') :=
+  ModuleCat.Hom.hom ((homBFunctor (R := R) (B := B) (A := A) (P := P)).map g)
+
+/-- Vue linéaire de `tensoringP.map f`, avec un domaine et un codomaine explicitement
+typés comme produits tensoriels balancés. -/
+private noncomputable def tP_mapLinear {M N : ModuleCat.{u} A} (f : M ⟶ N) :
+    BalancedTensorProduct R A P ↥M →ₗ[B] BalancedTensorProduct R A P ↥N :=
+  ModuleCat.Hom.hom ((tensoringP R B A P).map f)
+
+private theorem tP_mapLinear_tmul {M N : ModuleCat.{u} A} (f : M ⟶ N)
+    (p : P) (m : ↥M) :
+    tP_mapLinear (R := R) (B := B) (A := A) (P := P) f
+        (BalancedTensorProduct.tmul R A P ↥M p m) =
+      BalancedTensorProduct.tmul R A P ↥N p
+        (LinearMap.restrictScalars R (ModuleCat.Hom.hom f) m) :=
+  tensoringP_map_tmul (R := R) (B := B) (A := A) (P := P) f p m
+
+private theorem homBMapToLin_comp_linear {M X : ModuleCat.{u} A} {N : ModuleCat.{u} B}
+    (f : M ⟶ X)
+    (g : X ⟶ (homBFunctor (R := R) (B := B) (A := A) (P := P)).obj N) :
+    homBMapToLin (f ≫ g) =
+      (homBMapToLin g).comp (ModuleCat.Hom.hom f) := rfl
+
+private theorem homBMapLin_apply_apply {N N' : ModuleCat.{u} B} (g : N ⟶ N')
+    (φ : P →ₗ[B] ↥N) (p : P) :
+    (homBMapLin (R := R) (B := B) (A := A) (P := P) g φ) p =
+      (ModuleCat.Hom.hom g) (φ p) := rfl
+
+/-- Sens direct de l'équivalence tensor–Hom au niveau des morphismes de `ModuleCat`. -/
+private noncomputable def tensorHomFwd {M : ModuleCat.{u} A} {N : ModuleCat.{u} B}
+    (f : (tensoringP R B A P).obj M ⟶ N) :
+    M ⟶ (homBFunctor (R := R) (B := B) (A := A) (P := P)).obj N :=
+  ModuleCat.ofHom (tensorHomFwdLin (tensorPToModuleHom f))
+
+/-- Sens indirect de l'équivalence tensor–Hom au niveau des morphismes de `ModuleCat`. -/
+private noncomputable def tensorHomInv {M : ModuleCat.{u} A} {N : ModuleCat.{u} B}
+    (g : M ⟶ (homBFunctor (R := R) (B := B) (A := A) (P := P)).obj N) :
+    (tensoringP R B A P).obj M ⟶ N :=
+  ModuleCat.ofHom
+    { toFun := fun z => tensorHomInvLift (homBMapToLin g) z
+      map_add' := fun z w =>
+        tensorHomInvLift_map_add (homBMapToLin g) z w
+      map_smul' := fun b z =>
+        tensorHomInvLift_map_smul (homBMapToLin g) b z }
+
+/-- Évaluation de `tensorHomFwd` : `(tensorHomFwd f).hom m p = f.hom (p ⊗ m)`. -/
+private theorem homBMapToLin_tensorHomFwd {M : ModuleCat.{u} A} {N : ModuleCat.{u} B}
+    (f : (tensoringP R B A P).obj M ⟶ N) (m : ↥M) (p : P) :
+    (homBMapToLin (tensorHomFwd f) m) p =
+      tensorPToModuleHom f (BalancedTensorProduct.tmul R A P ↥M p m) := rfl
+
+/-- Évaluation de `tensorHomInv`. -/
+private theorem tensorPToModuleHom_tensorHomInv {M : ModuleCat.{u} A} {N : ModuleCat.{u} B}
+    (g : M ⟶ (homBFunctor (R := R) (B := B) (A := A) (P := P)).obj N)
+    (z : BalancedTensorProduct R A P ↥M) :
+    tensorPToModuleHom (tensorHomInv g) z =
+      tensorHomInvLift (homBMapToLin g) z := rfl
+
+private theorem tensorPToModuleHom_comp_apply {M : ModuleCat.{u} A} {N N' : ModuleCat.{u} B}
+    (f : (tensoringP R B A P).obj M ⟶ N) (g : N ⟶ N')
+    (z : BalancedTensorProduct R A P ↥M) :
+    tensorPToModuleHom (f ≫ g) z =
+      (ModuleCat.Hom.hom g) (tensorPToModuleHom f z) := rfl
+
+/-- L'équivalence `Hom(tensoringP M, N) ≃ Hom(M, Hom_B(P, N))` au niveau des objets. -/
+private noncomputable def tensorHomEquiv (M : ModuleCat.{u} A) (N : ModuleCat.{u} B) :
+    ((tensoringP R B A P).obj M ⟶ N) ≃
+      (M ⟶ (homBFunctor (R := R) (B := B) (A := A) (P := P)).obj N) where
+  toFun := tensorHomFwd
+  invFun := tensorHomInv
+  left_inv := fun f => by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro z
+    change tensorPToModuleHom (tensorHomInv (tensorHomFwd f)) z =
+      tensorPToModuleHom f z
+    induction z using BalancedTensorProduct.induction_on with
+    | tmul p m =>
+      rw [tensorPToModuleHom_tensorHomInv, tensorHomInvLift_tmul]
+      exact homBMapToLin_tensorHomFwd f m p
+    | add z w hz hw =>
+      simp only [map_add, hz, hw]
+  right_inv := fun g => by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro m
+    apply LinearMap.ext
+    intro p
+    change (homBMapToLin (tensorHomFwd (tensorHomInv g)) m) p =
+      (homBMapToLin g m) p
+    rw [homBMapToLin_tensorHomFwd, tensorPToModuleHom_tensorHomInv,
+      tensorHomInvLift_tmul]
+
+/-- L'adjonction `tensoringP R B A P ⊣ Hom_B(P, -)`. -/
+noncomputable def tensoringP_adj_homB :
+    tensoringP R B A P ⊣ homBFunctor (R := R) (B := B) (A := A) (P := P) :=
+  Adjunction.mkOfHomEquiv
+    { homEquiv := tensorHomEquiv
+      homEquiv_naturality_left_symm := by
+        intro X' X Y f g
+        apply ModuleCat.hom_ext
+        apply LinearMap.ext
+        intro z
+        change tensorPToModuleHom (tensorHomInv (f ≫ g)) z =
+          tensorPToModuleHom (tensorHomInv g) (tP_mapLinear f z)
+        induction z using BalancedTensorProduct.induction_on with
+        | tmul p m =>
+          rw [tensorPToModuleHom_tensorHomInv, tensorHomInvLift_tmul,
+            tP_mapLinear_tmul, tensorPToModuleHom_tensorHomInv,
+            tensorHomInvLift_tmul, homBMapToLin_comp_linear,
+            LinearMap.comp_apply]
+          rfl
+        | add z w hz hw =>
+          simp only [map_add, hz, hw]
+      homEquiv_naturality_right := by
+        intro X Y Y' f g
+        apply ModuleCat.hom_ext
+        apply LinearMap.ext
+        intro m
+        apply LinearMap.ext
+        intro p
+        change (homBMapToLin (tensorHomFwd (f ≫ g)) m) p =
+          ((homBMapLin (R := R) (B := B) (A := A) (P := P) g)
+            (homBMapToLin (tensorHomFwd f) m)) p
+        rw [homBMapToLin_tensorHomFwd, homBMapLin_apply_apply,
+          homBMapToLin_tensorHomFwd, tensorPToModuleHom_comp_apply]
+    }
+
+end AdjonctionTensorHom
