@@ -593,119 +593,6 @@ abbrev IsRightExact (F : ModuleCat.{u} A ⥤ ModuleCat.{u} B) : Prop :=
 
 end HypothesesEW
 
-/-! #### Étape 3.a : `Φ_A : F(A) ⊗_A A → F(A)` est un isomorphisme (.tex, l. 240-250)
-
-Sous-étape (a) de l'étape 3. C'est la **seule** qui ne requière aucune des hypothèses (2) :
-elle est purement formelle et vaut pour tout `R`-foncteur additif.
-
-La clé du `.tex` (l. 244) est le calcul `Φ_A(y ⊗ 1) = F(λ_1)(y) = F(id_A)(y) = y`, car
-`λ_1 = id_A`. L'application réciproque est `ψ_A(y) = y ⊗ 1`, et la composée `ψ_A ∘ Φ_A` est
-l'identité grâce à l'équilibrage sur `A` : `(y · a) ⊗ 1 = y ⊗ (a · 1) = y ⊗ a`
-(`.tex`, l. 246).
-
-Le point technique est que `λ_a`, pour `a ∈ A`, n'est autre que la multiplication à droite
-`ρ_a` : `λ_a(x) = x • a = x * a`. On en déduit `Φ_A(y ⊗ a) = y · a`, c'est-à-dire l'action à
-droite de `A` sur `F(A)` de la Prop. 2.1 — ce qui relie directement cette sous-étape à
-`rightAction` et donc à la structure de bimodule construite au §2. -/
-
-section Etape3a
-
-variable {R : Type*} [CommRing R]
-variable {B : Type u} [Ring B] [Algebra R B]
-variable {A : Type u} [Ring A] [Algebra R A]
-variable {F : ModuleCat.{u} A ⥤ ModuleCat.{u} B}
-variable [Functor.Linear R F] [Functor.Additive F]
-
-/-- `A`, muni de son `A`-module à gauche régulier, est un `R`-scalar tower sur lui-même.
-
-Mathlib ne déclare **pas** `IsScalarTower R A A` comme instance globale : la clause n'y
-apparaît que comme *hypothesis* (`Mathlib/Algebra/Algebra/Basic.lean`, l. 328 et 498).
-L'étape 3.a en a besoin pour instancier `Φtilde` en `M := A`. -/
-private instance instIsScalarTowerSelf : IsScalarTower R A A where
-  smul_assoc r a m := by
-    simp [Algebra.smul_def, smul_eq_mul, mul_assoc]
-
-/-- `λ_a = ρ_a` : le morphisme `λ_a : x ↦ x • a` de l'étape 1 coïncide avec la multiplication
-à droite par `a`, l'action de `A` sur `{}_A A` étant la multiplication régulier. -/
-private lemma lambdaMLinear_eq_rightMul (a : A) :
-    lambdaMLinear (R := R) (A := A) a = rightMul A a := by
-  apply LinearMap.ext
-  intro x
-  show x • a = x * a
-  simp
-
-/-- **Calcul clé de l'étape 3.a** : `Φ_A(y ⊗ a) = y · a = (op a) • y`, c'est-à-dire
-l'action à droite de `A` sur `F(A)` fournie par la Prop. 2.1. -/
-private lemma ΦtildeA_tmul (y : ↥(F.obj (ModuleCat.of A A))) (a : A) :
-    Φtilde A (BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) A y a) =
-      MulOpposite.op a • y := by
-  rw [Φtilde_tmul, lambdaMLinear_eq_rightMul]
-  exact (rightAction_op a y).symm
-
-/-- `Φ_A(y ⊗ 1) = y` (.tex, l. 244) : cas particulier de `ΦtildeA_tmul` avec `a = 1`,
-puisque `y · 1 = y` (`rightAction_one`). -/
-private lemma ΦtildeA_tmul_one (y : ↥(F.obj (ModuleCat.of A A))) :
-    Φtilde A (BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) A y 1) = y := by
-  rw [ΦtildeA_tmul, rightAction_op, rightAction_one]
-
-/-- `ψ_A : F(A) → F(A) ⊗_A A`, `y ↦ y ⊗ 1` (.tex, l. 243) : réciproque candidate de `Φ_A`.
-
-`B`-linéaire à gauche : l'action de `B` sur `F(A) ⊗_A A` étant celle héritée de `F(A)`
-(`unilateral_smul_tmul_left`, qui est un `rfl`), la vérification est immédiate. -/
-private noncomputable def ψA : ↥(F.obj (ModuleCat.of A A)) →ₗ[B]
-    BalancedTensorProduct R A ↥(F.obj (ModuleCat.of A A)) A where
-  toFun := fun y => BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) A y 1
-  map_add' := fun y z => by
-    show BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) A (y + z) 1 =
-      BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) A y 1 +
-        BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) A z 1
-    simp only [BalancedTensorProduct.tmul, TensorProduct.add_tmul,
-      Submodule.Quotient.mk_add]
-  map_smul' := fun _ _ => rfl
-
-/-- `Φ_A ∘ ψ_A = id` (.tex, l. 244).
-
-Le `(R := R)` explicite est nécessaire : dans `Φtilde A (ψA y)`, le `R` implicite de `Φtilde`
-n'est pas déterminé par le seul type de `ψA y` (il l'est dans `ΦtildeA_tmul_one` grâce au
-`tmul R A …` qui l'écrit en toutes lettres). -/
-private lemma ΦtildeA_comp_ψA (y : ↥(F.obj (ModuleCat.of A A))) :
-    Φtilde (R := R) A (ψA y) = y :=
-  ΦtildeA_tmul_one y
-
-/-- `ψ_A ∘ Φ_A = id` : c'est ici qu'intervient l'équilibrage sur `A`,
-`(y · a) ⊗ 1 = y ⊗ (a · 1) = y ⊗ a` (.tex, l. 246). -/
-private lemma ψA_comp_ΦtildeA
-    (z : BalancedTensorProduct R A ↥(F.obj (ModuleCat.of A A)) A) : ψA (Φtilde A z) = z := by
-  induction z using BalancedTensorProduct.induction_on with
-  | tmul y a =>
-      -- `(op a • y) ⊗ 1 = y ⊗ (a • 1) = y ⊗ a`
-      have hbal := BalancedTensorProduct.smul_tmul
-        R A ↥(F.obj (ModuleCat.of A A)) A y a (1 : A)
-      have hone : a • (1 : A) = a := by simp
-      rw [hone] at hbal
-      rw [ΦtildeA_tmul]
-      show BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) A
-          (MulOpposite.op a • y) 1 =
-        BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) A y a
-      exact hbal
-  | add z w hz hw => simp only [map_add, hz, hw]
-
-/-- **Étape 3.a** (.tex, l. 240-250) : `Φ_A : F(A) ⊗_A A → F(A)` est bijectif, de réciproque
-`ψ_A(y) = y ⊗ 1`.
-
-Aucune hypothèse (2) n'est utilisée : cette sous-étape vaut pour tout `R`-foncteur covariant
-additif. -/
-theorem ΦA_bijective :
-    Function.Bijective
-      (Φtilde A : BalancedTensorProduct R A ↥(F.obj (ModuleCat.of A A)) A →
-        ↥(F.obj (ModuleCat.of A A))) := by
-  refine ⟨fun x y hxy => ?_, fun z => ⟨ψA z, ?_⟩⟩
-  · rw [← ψA_comp_ΦtildeA x, ← ψA_comp_ΦtildeA y]
-    exact congrArg (fun t => ψA t) hxy
-  · exact ΦtildeA_comp_ψA z
-
-end Etape3a
-
 /-! #### Route « adjonction » : `tensoringP R B A P ⊣ Hom_B(P, -)`
 
 Un foncteur **adjoint à gauche** préserve toutes les colimites. Établir l'adjonction entre
@@ -1044,6 +931,386 @@ noncomputable def tensoringP_adj_homB :
 
 end AdjonctionTensorHom
 
+/-! #### Étape 3.a : `Φ_A : F(A) ⊗_A A → F(A)` est un isomorphisme (.tex, l. 240-250)
+
+Sous-étape (a) de l'étape 3. C'est la **seule** qui ne requière aucune des hypothèses (2) :
+elle est purement formelle et vaut pour tout `R`-foncteur additif.
+
+La clé du `.tex` (l. 244) est le calcul `Φ_A(y ⊗ 1) = F(λ_1)(y) = F(id_A)(y) = y`, car
+`λ_1 = id_A`. L'application réciproque est `ψ_A(y) = y ⊗ 1`, et la composée `ψ_A ∘ Φ_A` est
+l'identité grâce à l'équilibrage sur `A` : `(y · a) ⊗ 1 = y ⊗ (a · 1) = y ⊗ a`
+(`.tex`, l. 246).
+
+Le point technique est que `λ_a`, pour `a ∈ A`, n'est autre que la multiplication à droite
+`ρ_a` : `λ_a(x) = x • a = x * a`. On en déduit `Φ_A(y ⊗ a) = y · a`, c'est-à-dire l'action à
+droite de `A` sur `F(A)` de la Prop. 2.1 — ce qui relie directement cette sous-étape à
+`rightAction` et donc à la structure de bimodule construite au §2. -/
+
+section Etape3a
+
+variable {R : Type*} [CommRing R]
+variable {B : Type u} [Ring B] [Algebra R B]
+variable {A : Type u} [Ring A] [Algebra R A]
+variable {F : ModuleCat.{u} A ⥤ ModuleCat.{u} B}
+variable [Functor.Linear R F] [Functor.Additive F]
+
+/-- Copie nommée de `ModuleCat.of A A`, pour garder les instances regroupées par l'objet. -/
+private def unitModule : ModuleCat.{u} A := ModuleCat.of A A
+
+/-- Élément `1` du module unité, avec son type exact `↥unitModule`. -/
+private def unitOne : ↥(unitModule (A := A)) := (1 : A)
+
+/-- Coercition explicite `↥unitModule → A`, utile pour les calculs de multiplication. -/
+private def toA (a : ↥(unitModule (A := A))) : A := a
+
+/-- Coercition explicite `A → ↥unitModule`. -/
+private def fromA (a : A) : ↥(unitModule (A := A)) := a
+
+/-- `A`, muni de son `A`-module à gauche régulier, est un `R`-scalar tower sur lui-même.
+
+Mathlib ne déclare **pas** `IsScalarTower R A A` comme instance globale : la clause n'y
+apparaît que comme *hypothesis* (`Mathlib/Algebra/Algebra/Basic.lean`, l. 328 et 498).
+L'étape 3.a en a besoin pour instancier `Φtilde` en `M := A`. -/
+private instance instIsScalarTowerSelf : IsScalarTower R A ↥(unitModule (A := A)) where
+  smul_assoc r a m := by
+    rw [smul_assoc]
+
+/-- `λ_a = ρ_a` : le morphisme `λ_a : x ↦ x • a` de l'étape 1 coïncide avec la multiplication
+à droite par `a`, l'action de `A` sur `{}_A A` étant la multiplication régulier. -/
+private lemma lambdaMLinear_eq_rightMul (a : A) :
+    lambdaMLinear (R := R) (A := A) a = rightMul A a := by
+  apply LinearMap.ext
+  intro x
+  show x • a = x * a
+  simp
+
+/-- **Calcul clé de l'étape 3.a** : `Φ_A(y ⊗ a) = y · a = (op a) • y`, c'est-à-dire
+l'action à droite de `A` sur `F(A)` fournie par la Prop. 2.1. -/
+private lemma ΦtildeA_tmul (y : ↥(F.obj (ModuleCat.of A A))) (a : A) :
+    Φtilde A (BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) A y a) =
+      MulOpposite.op a • y := by
+  rw [Φtilde_tmul, lambdaMLinear_eq_rightMul]
+  exact (rightAction_op a y).symm
+
+/-- `Φ_A(y ⊗ 1) = y` (.tex, l. 244) : cas particulier de `ΦtildeA_tmul` avec `a = 1`,
+puisque `y · 1 = y` (`rightAction_one`). -/
+private lemma ΦtildeA_tmul_one (y : ↥(F.obj (ModuleCat.of A A))) :
+    Φtilde A (BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) A y 1) = y := by
+  rw [ΦtildeA_tmul, rightAction_op, rightAction_one]
+
+/-- `ψ_A : F(A) → F(A) ⊗_A A`, `y ↦ y ⊗ 1` (.tex, l. 243) : réciproque candidate de `Φ_A`.
+
+`B`-linéaire à gauche : l'action de `B` sur `F(A) ⊗_A A` étant celle héritée de `F(A)`
+(`unilateral_smul_tmul_left`, qui est un `rfl`), la vérification est immédiate. -/
+private noncomputable def ψA : ↥(F.obj (ModuleCat.of A A)) →ₗ[B]
+    BalancedTensorProduct R A ↥(F.obj (ModuleCat.of A A)) A where
+  toFun := fun y => BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) A y 1
+  map_add' := fun y z => by
+    show BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) A (y + z) 1 =
+      BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) A y 1 +
+        BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) A z 1
+    simp only [BalancedTensorProduct.tmul, TensorProduct.add_tmul,
+      Submodule.Quotient.mk_add]
+  map_smul' := fun _ _ => rfl
+
+/-- `Φ_A ∘ ψ_A = id` (.tex, l. 244).
+
+Le `(R := R)` explicite est nécessaire : dans `Φtilde A (ψA y)`, le `R` implicite de `Φtilde`
+n'est pas déterminé par le seul type de `ψA y` (il l'est dans `ΦtildeA_tmul_one` grâce au
+`tmul R A …` qui l'écrit en toutes lettres). -/
+private lemma ΦtildeA_comp_ψA (y : ↥(F.obj (ModuleCat.of A A))) :
+    Φtilde (R := R) A (ψA y) = y :=
+  ΦtildeA_tmul_one y
+
+/-- `ψ_A ∘ Φ_A = id` : c'est ici qu'intervient l'équilibrage sur `A`,
+`(y · a) ⊗ 1 = y ⊗ (a · 1) = y ⊗ a` (.tex, l. 246). -/
+private lemma ψA_comp_ΦtildeA
+    (z : BalancedTensorProduct R A ↥(F.obj (ModuleCat.of A A)) A) : ψA (Φtilde A z) = z := by
+  induction z using BalancedTensorProduct.induction_on with
+  | tmul y a =>
+      -- `(op a • y) ⊗ 1 = y ⊗ (a • 1) = y ⊗ a`
+      have hbal := BalancedTensorProduct.smul_tmul
+        R A ↥(F.obj (ModuleCat.of A A)) A y a (1 : A)
+      have hone : a • (1 : A) = a := by simp
+      rw [hone] at hbal
+      rw [ΦtildeA_tmul]
+      show BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) A
+          (MulOpposite.op a • y) 1 =
+        BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) A y a
+      exact hbal
+  | add z w hz hw => simp only [map_add, hz, hw]
+
+/-- **Étape 3.a** (.tex, l. 240-250) : `Φ_A : F(A) ⊗_A A → F(A)` est bijectif, de réciproque
+`ψ_A(y) = y ⊗ 1`.
+
+Aucune hypothèse (2) n'est utilisée : cette sous-étape vaut pour tout `R`-foncteur covariant
+additif. -/
+theorem ΦA_bijective :
+    Function.Bijective
+      (Φtilde A : BalancedTensorProduct R A ↥(F.obj (ModuleCat.of A A)) A →
+        ↥(F.obj (ModuleCat.of A A))) := by
+  refine ⟨fun x y hxy => ?_, fun z => ⟨ψA z, ?_⟩⟩
+  · rw [← ψA_comp_ΦtildeA x, ← ψA_comp_ΦtildeA y]
+    exact congrArg (fun t => ψA t) hxy
+  · exact ΦtildeA_comp_ψA z
+
+
+/-- Variante paramétrée de `ψ_A`, utilisant un module `M` et un élément `q : M` comme second
+facteur du produit tensoriel. La paramétrisation par une variable de catégorie `M` conserve
+exactement les instances de module portées par `M`. -/
+private noncomputable def ψAaux (M : ModuleCat.{u} A) (q : ↥M) :
+    ↥(F.obj (ModuleCat.of A A)) →ₗ[B]
+      BalancedTensorProduct R A ↥(F.obj (ModuleCat.of A A)) ↥M where
+  toFun := fun y =>
+    BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A)) ↥M y q
+  map_add' := fun y z => tmul_add_left y z q
+  map_smul' := fun b y => by
+    exact (unilateral_smul_tmul_left R B A ↥(F.obj (ModuleCat.of A A)) ↥M b y q).symm
+
+/-- Évaluation de `Φ` sur `ψAaux M q`. -/
+private lemma Φtilde_ψAaux (M : ModuleCat.{u} A) (q : ↥M)
+    (y : ↥(F.obj (ModuleCat.of A A))) :
+    Φtilde (R := R) (B := B) (A := A) ↥M (ψAaux M q y) =
+      F.map (ModuleCat.ofHom (lambdaMLinear (R := R) (A := A) q)) y := by
+  simpa [ψAaux] using
+    (Φtilde_tmul (R := R) (B := B) (A := A) (F := F) (M := ↥M) y q)
+
+/-- Version sur `(unitModule (A := A))` de `lambdaMLinear_eq_rightMul`. -/
+private lemma lambdaMLinear_unitModule (a : A) :
+    lambdaMLinear (R := R) (A := A) (M := ↥(unitModule (A := A)))
+      (fromA a) = rightMul A a := by
+  apply LinearMap.ext
+  intro x
+  change x * toA (fromA a) = x * a
+  rfl
+
+/-- Calcul de `Φ_A` sur le module `(unitModule (A := A))` : `Φ_A(y ⊗ a) = y · a`. -/
+private lemma Φtilde_unitModule_tmul (y : ↥(F.obj (ModuleCat.of A A)))
+    (a : ↥(unitModule (A := A))) :
+    Φtilde (R := R) (B := B) (A := A) (F := F) ↥(unitModule (A := A))
+        (BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A))
+          ↥(unitModule (A := A)) y a) =
+      MulOpposite.op (toA a) • y := by
+  rw [Φtilde_tmul]
+  have hlam : ModuleCat.ofHom
+      (lambdaMLinear (R := R) (A := A) (M := ↥(unitModule (A := A))) a) =
+      ModuleCat.ofHom (rightMul A (toA a)) := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    change x * toA a = x * toA a
+    rfl
+  rw [hlam]
+  exact (rightAction_op (toA a) y).symm
+
+/-- `ψ_A ∘ Φ_A = id` sur `(unitModule (A := A))`. -/
+private lemma ψAaux_unitModule_left_inv
+    (z : BalancedTensorProduct R A
+      ↥(F.obj (ModuleCat.of A A)) ↥(unitModule (A := A))) :
+    ψAaux (R := R) (B := B) (A := A) (F := F) (unitModule (A := A))
+      unitOne
+      (Φtilde (R := R) (B := B) (A := A) (F := F)
+        ↥(unitModule (A := A)) z) = z := by
+  induction z using BalancedTensorProduct.induction_on with
+  | tmul y a =>
+      change BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A))
+        ↥(unitModule (A := A))
+        (Φtilde (R := R) (B := B) (A := A) (F := F)
+          ↥(unitModule (A := A))
+          (BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A))
+            ↥(unitModule (A := A)) y a))
+        unitOne =
+        BalancedTensorProduct.tmul R A ↥(F.obj (ModuleCat.of A A))
+          ↥(unitModule (A := A)) y a
+      rw [Φtilde_unitModule_tmul]
+      have hbal := BalancedTensorProduct.smul_tmul
+        R A ↥(F.obj (ModuleCat.of A A)) ↥(unitModule (A := A))
+        y (toA a) unitOne
+      have hone : toA a • unitOne = a := by
+        change toA a * (1 : A) = toA a
+        rw [mul_one]
+      rw [hone] at hbal
+      exact hbal
+  | add z w hz hw =>
+      have hΦ : Φtilde (R := R) (B := B) (A := A) (F := F)
+            ↥(unitModule (A := A)) (z + w) =
+          Φtilde (R := R) (B := B) (A := A) (F := F)
+            ↥(unitModule (A := A)) z +
+          Φtilde (R := R) (B := B) (A := A) (F := F)
+            ↥(unitModule (A := A)) w := map_add _ _ _
+      rw [hΦ]
+      let u : ↥(F.obj (ModuleCat.of A A)) :=
+        Φtilde (R := R) (B := B) (A := A) (F := F) ↥(unitModule (A := A)) z
+      let v : ↥(F.obj (ModuleCat.of A A)) :=
+        Φtilde (R := R) (B := B) (A := A) (F := F) ↥(unitModule (A := A)) w
+      change ψAaux (R := R) (B := B) (A := A) (F := F) (unitModule (A := A))
+          unitOne (u + v) = z + w
+      rw [map_add]
+      change ψAaux (R := R) (B := B) (A := A) (F := F) (unitModule (A := A))
+          unitOne (Φtilde (R := R) (B := B) (A := A) (F := F)
+            ↥(unitModule (A := A)) z) +
+        ψAaux (R := R) (B := B) (A := A) (F := F) (unitModule (A := A))
+          unitOne (Φtilde (R := R) (B := B) (A := A) (F := F)
+            ↥(unitModule (A := A)) w) = z + w
+      rw [hz, hw]
+
+/-- `Φ_A ∘ ψ_A = id` sur `(unitModule (A := A))`. -/
+private lemma ψAaux_unitModule_right_inv
+    (y : ↥(F.obj (ModuleCat.of A A))) :
+    Φtilde (R := R) (B := B) (A := A) (F := F) ↥(unitModule (A := A))
+      (ψAaux (R := R) (B := B) (A := A) (F := F) (unitModule (A := A))
+        unitOne y) = y := by
+  rw [Φtilde_ψAaux]
+  have hlam : lambdaMLinear (R := R) (A := A) (M := ↥(unitModule (A := A)))
+      unitOne = LinearMap.id := by
+    apply LinearMap.ext
+    intro x
+    change x * toA unitOne = x
+    change x * (1 : A) = x
+    rw [mul_one]
+  have hmap : ModuleCat.ofHom
+      (lambdaMLinear (R := R) (A := A) (M := ↥(unitModule (A := A)))
+        unitOne) =
+      𝟙 (ModuleCat.of A A) := by
+    rw [hlam]
+    rfl
+  have hy := congrArg
+    (fun f : ModuleCat.of A A ⟶ ModuleCat.of A A =>
+      (F.map f) y) hmap
+  rw [F.map_id, CategoryTheory.id_apply] at hy
+  exact hy
+
+/-! ##### Étape 3.b du compte-rendu : `Φ_M` est un isomorphisme pour `M` libre
+(.tex, l. 244-251)
+
+L'étape 3.b traite le cas où `M` est un **module libre** `A^(I) = ⨁_{i ∈ I} A`, l'ensemble
+`I` étant arbitraire — fini *ou infini*. Le raisonnement est celui du **carré naturel des
+coproduits** :
+
+```text
+  ⨁_{i ∈ I} (F(A) ⊗_A A) ──────────⨁_{i ∈ I} Φ_A──────────▶ ⨁_{i ∈ I} F(A)
+          │                                                        │
+          ~│ (colim des ι)                                 ~│ (colim des ι)
+          ▼                                                        ▼
+  F(A) ⊗_A ⨁_{i ∈ I} A ──────────────Φ_{A^(I)}────────────▶ F(⨁_{i ∈ I} A)
+```
+
+La ligne du haut est la colimite du composé `freeDiagram I ⋙ tensoringP R B A ↥(F A)`, la ligne
+du bas celle du composé `freeDiagram I ⋙ F`, où `freeDiagram I` est le diagramme constant de
+shape `Discrete I` en `{}_A A`. Les deux flèches verticales sont les isomorphismes de
+`preservesColimitIso` : le foncteur de tensorisation préserve les coproduits car il est adjoint
+à gauche (`tensoringP_adj_homB`), et `F` par hypothèse (2) du théorème
+(`PreservesArbitraryCoproducts`).
+
+*Hypothèse utilisée.* Seule l'hypothèse **(2)** (`PreservesArbitraryCoproducts F`) est mobilisée
+ici, pour la colonne droite du carré. Les hypothèses (1) et (3) ne sont pas nécessaires pour
+cette sous-étape — contrairement à l'étape 3.c (exactitude à droite), qui demande le `FiveLemma`.
+
+*Cette section est placée à l'intérieur de `Etape3a`* afin d'accéder à `ΦNatTrans`, `ψA`,
+`ΦtildeA_comp_ψA` et `ψA_comp_ΦtildeA`, qui y sont déclarés.
+-/
+
+/-- Le diagramme constant `Discrete I → ModuleCat A` en `{}_A A`. Sa colimite est le module
+libre `A^(I) = ⨁_{i ∈ I} A` du compte-rendu (.tex, l. 244). -/
+private noncomputable def freeDiagram (I : Type u) : Discrete I ⥤ ModuleCat.{u} A :=
+  (Functor.const (Discrete I)).obj (ModuleCat.of A A)
+
+@[simp] private theorem freeDiagram_obj (I : Type u) (i : Discrete I) :
+    (freeDiagram I).obj i = ModuleCat.of A A := rfl
+
+/-- La transformation naturelle `Φ` transportée le long du diagramme constant `A^(I)`. -/
+private noncomputable def freeNatTrans (I : Type u) :
+    (freeDiagram I ⋙ tensoringP R B A ↥(F.obj (ModuleCat.of A A))) ⟶
+      (freeDiagram I ⋙ F) where
+  app i := (ΦNatTrans (R := R) (B := B) (A := A) (F := F)).app ((freeDiagram I).obj i)
+  naturality := fun _ _ f =>
+    (ΦNatTrans (R := R) (B := B) (A := A) (F := F)).naturality ((freeDiagram I).map f)
+
+@[simp] private theorem freeNatTrans_app (I : Type u) (i : Discrete I) :
+    (freeNatTrans I).app i =
+      (ΦNatTrans (R := R) (B := B) (A := A) (F := F)).app (ModuleCat.of A A) := rfl
+
+/-- **Étape 3.a** en formulation catégorique : `Φ_A` est un isomorphisme de `B`-modules à
+gauche, de réciproque `ψ_A`. -/
+private theorem ΦA_isIso :
+    IsIso ((ΦNatTrans (R := R) (B := B) (A := A) (F := F)).app (ModuleCat.of A A)) := by
+  let X : ModuleCat.{u} B :=
+    (tensoringP R B A ↥(F.obj (ModuleCat.of A A))).obj (ModuleCat.of A A)
+  let g : ↥(F.obj (ModuleCat.of A A)) →ₗ[B] ↥X :=
+    ψAaux (R := R) (B := B) (A := A) (F := F) (unitModule (A := A))
+      unitOne
+  let inv : F.obj (ModuleCat.of A A) ⟶ X :=
+    @ModuleCat.ofHom.{u, u} B (inferInstance : Ring B)
+      ↥(F.obj (ModuleCat.of A A)) ↥X
+      (F.obj (ModuleCat.of A A)).isAddCommGroup (F.obj (ModuleCat.of A A)).isModule
+      X.isAddCommGroup X.isModule g
+  refine ⟨inv, ?_, ?_⟩
+  · apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro z
+    change g (Φtilde (R := R) (B := B) (A := A) (F := F)
+      ↥(unitModule (A := A)) z) = z
+    exact ψAaux_unitModule_left_inv z
+  · apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro y
+    change Φtilde (R := R) (B := B) (A := A) (F := F)
+      ↥(unitModule (A := A)) (g y) = y
+    exact ψAaux_unitModule_right_inv y
+
+/-- **Étape 3.b** (.tex, l. 244-251) : `Φ_{A^(I)}` est un isomorphisme pour tout module libre
+`A^(I) = ⨁_{i ∈ I} A`, `I` arbitraire — fini *ou infini*.
+
+Hors de l'étape 3.a, seule l'hypothèse (2) du théorème est utilisée : `F` préserve les coproduits
+indexés par `I`. -/
+theorem Φ_isIso_free (I : Type u) (hFcop : PreservesArbitraryCoproducts F) :
+    IsIso ((ΦNatTrans (R := R) (B := B) (A := A) (F := F)).app
+      (CategoryTheory.Limits.colimit (freeDiagram I))) := by
+  -- les deux foncteurs préservent les coproduits indexés par `I`
+  have hG₁ : CategoryTheory.Limits.PreservesColimitsOfShape (Discrete I)
+      (tensoringP R B A ↥(F.obj (ModuleCat.of A A))) :=
+    (tensoringP_adj_homB (R := R) (B := B) (A := A)
+      (P := ↥(F.obj (ModuleCat.of A A)))).leftAdjoint_preservesColimits
+      |>.preservesColimitsOfShape
+  have hF' : CategoryTheory.Limits.PreservesColimitsOfShape (Discrete I) F := hFcop I
+  -- `Φ` transportée le long du diagramme est composante par composante `Φ_A`, donc un isomorphisme
+  have hα : IsIso (freeNatTrans (R := R) (B := B) (A := A) (F := F) I) := by
+    rw [CategoryTheory.NatTrans.isIso_iff_isIso_app]
+    intro i
+    show IsIso ((ΦNatTrans (R := R) (B := B) (A := A) (F := F)).app (ModuleCat.of A A))
+    exact ΦA_isIso
+  -- donc la ligne du haut du carré, `colimMap`, est aussi un isomorphisme
+  have hcol : IsIso (CategoryTheory.Limits.colimMap (freeNatTrans (R := R) (B := B) (A := A) (F := F) I)) :=
+    CategoryTheory.Limits.isIso_colimMap (freeNatTrans (R := R) (B := B) (A := A) (F := F) I)
+  -- le carré des coproduits commute (`.tex`, l. 246-249)
+  have hsq : (CategoryTheory.preservesColimitIso
+          (tensoringP R B A ↥(F.obj (ModuleCat.of A A))) (freeDiagram I)).inv ≫
+        (ΦNatTrans (R := R) (B := B) (A := A) (F := F)).app
+          (CategoryTheory.Limits.colimit (freeDiagram I)) =
+      CategoryTheory.Limits.colimMap (freeNatTrans (R := R) (B := B) (A := A) (F := F) I) ≫
+        (CategoryTheory.preservesColimitIso F (freeDiagram I)).inv := by
+    refine CategoryTheory.Limits.colimit.hom_ext fun i => ?_
+    rw [← Category.assoc, CategoryTheory.ι_preservesColimitIso_inv]
+    rw [← Category.assoc, CategoryTheory.Limits.ι_colimMap, Category.assoc]
+    rw [CategoryTheory.ι_preservesColimitIso_inv]
+    exact (ΦNatTrans (R := R) (B := B) (A := A) (F := F)).naturality
+      (CategoryTheory.Limits.colimit.ι (freeDiagram I) i)
+  -- transitivité dans le carré : `Φ_{A^(I)}` est conjugué à `colimMap`, donc un isomorphisme
+  have hmain : (ΦNatTrans (R := R) (B := B) (A := A) (F := F)).app
+      (CategoryTheory.Limits.colimit (freeDiagram I)) =
+      (CategoryTheory.preservesColimitIso
+        (tensoringP R B A ↥(F.obj (ModuleCat.of A A))) (freeDiagram I)).hom ≫
+        CategoryTheory.Limits.colimMap (freeNatTrans (R := R) (B := B) (A := A) (F := F) I) ≫
+          (CategoryTheory.preservesColimitIso F (freeDiagram I)).inv := by
+    have h1 := congrArg (fun f => (CategoryTheory.preservesColimitIso
+      (tensoringP R B A ↥(F.obj (ModuleCat.of A A))) (freeDiagram I)).hom ≫ f) hsq
+    rw [← Category.assoc, CategoryTheory.Iso.hom_inv_id, Category.id_comp] at h1
+    exact h1
+  rw [hmain]
+  infer_instance
+
+end Etape3a
+
 /-! #### Étapes 3.b et 3.c : `P ⊗_A -` satisfait l'hypothèse (2) d'Eilenberg–Watts
 
 Le théorème d'Eilenberg–Watts (`.tex`, l. 160-167) caractérise les `R`-foncteurs covariants
@@ -1110,3 +1377,4 @@ theorem tensoringP_rightExact :
   exact CategoryTheory.Limits.PreservesColimitsOfSize.preservesFiniteColimits _
 
 end Etape3b3c
+
