@@ -1043,3 +1043,70 @@ noncomputable def tensoringP_adj_homB :
     }
 
 end AdjonctionTensorHom
+
+/-! #### Étapes 3.b et 3.c : `P ⊗_A -` satisfait l'hypothèse (2) d'Eilenberg–Watts
+
+Le théorème d'Eilenberg–Watts (`.tex`, l. 160-167) caractérise les `R`-foncteurs covariants
+additifs naturellement isomorphes à un foncteur `P ⊗_A -` par l'hypothèse (2) :
+
+> `F` est exact à droite et commute aux sommes directes quelconques.
+
+Cette section vérifie que le foncteur construit dans `UnilateralTensorProduct.lean`,
+`tensoringP R B A P`, satisfait **précisément** cette hypothèse — et ce d'un seul coup,
+grâce à l'adjonction `tensoringP_adj_homB` de la section précédente :
+
+* **étape 3.b** (`.tex`, l. 244) : `tensoringP R B A P` commute aux sommes directes
+  quelconques — il préserve les colimites de forme `Discrete ι` pour tout `ι`
+  (`tensoringP_preserves_coproducts`) ;
+* **étape 3.c** (`.tex`, l. 257) : `tensoringP R B A P` est exact à droite — il préserve
+  les colimites finies, donc les cokernels (`tensoringP_rightExact`).
+
+La clé est que **un adjoint à gauche préserve toutes les colimites**
+(`Adjunction.leftAdjoint_preservesColimits`, `Mathlib/CategoryTheory/Adjunction/Limits.lean`,
+l. 84-92) : comme `tensoringP R B A P ⊣ homBFunctor`, les deux moitiés de (2) suivent
+sans aucun calcul supplémentaire sur les modules présentés. -/
+
+section Etape3b3c
+
+variable {R : Type*} [CommRing R]
+variable {B : Type u} [Ring B] [Algebra R B]
+variable {A : Type u} [Ring A] [Algebra R A]
+variable {P : Type u} [AddCommGroup P] [Module R P] [Module B P] [Module Aᵐᵒᵖ P]
+  [Bimodule R B A P]
+
+/-- **Étape 3.b** (`.tex`, l. 244) : `P ⊗_A -` commute aux sommes directes quelconques.
+
+C'est la première moitié de l'hypothèse (2) du théorème d'Eilenberg–Watts
+(`PreservesArbitraryCoproducts`, section `HypothesesEW`) : pour tout type `ι`, le foncteur
+préserve les colimites de forme `Discrete ι`, c'est-à-dire les coproduits indexés par `ι` —
+`ι` étant arbitraire, fini *ou infini*.
+
+*Preuve.* `tensoringP R B A P` est adjoint à gauche de `homBFunctor`
+(`tensoringP_adj_homB`), et un adjoint à gauche préserve toutes les colimites
+(`Adjunction.leftAdjoint_preservesColimits`) : en particulier celles de forme `Discrete ι`. -/
+theorem tensoringP_preserves_coproducts :
+    PreservesArbitraryCoproducts (tensoringP R B A P) := by
+  intro ι
+  exact (tensoringP_adj_homB (R := R) (B := B) (A := A) (P := P)).leftAdjoint_preservesColimits
+    |>.preservesColimitsOfShape
+
+/-- **Étape 3.c** (`.tex`, l. 257) : `P ⊗_A -` est exact à droite.
+
+C'est la deuxième moitié de l'hypothèse (2) (`IsRightExact`, section `HypothesesEW`) : le
+foncteur préserve les colimites finies, donc en particulier les cokernels — l'énoncé dont
+l'étape c du `.tex` a besoin pour écrire `F(M) = coker(F(A^(J)) → F(A^(I)))` à partir d'une
+présentation `A^(J) → A^(I) → M → 0`.
+
+*Preuve.* Même argument : adjoint à gauche ⇒ préservation de toutes les colimites, donc de
+toutes les colimites finies. L'annotation `.{0, 0}` fixe les univers de *shape* : les
+diagrammes finies vivent en `Type 0`, et
+`PreservesColimitsOfSize.preservesFiniteColimits`
+(`Mathlib/CategoryTheory/Limits/Preserves/Finite.lean`, l. 77-89) adapte ensuite les
+univers. -/
+theorem tensoringP_rightExact :
+    IsRightExact (tensoringP R B A P) := by
+  have h : CategoryTheory.Limits.PreservesColimitsOfSize.{0, 0} (tensoringP R B A P) :=
+    (tensoringP_adj_homB (R := R) (B := B) (A := A) (P := P)).leftAdjoint_preservesColimits
+  exact CategoryTheory.Limits.PreservesColimitsOfSize.preservesFiniteColimits _
+
+end Etape3b3c
