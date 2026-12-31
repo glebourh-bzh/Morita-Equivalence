@@ -3,6 +3,9 @@
 Correspondance entre les résultats du document `Moritaéquivalence/Morita_gauche.tex` (856 lignes) et la
 formalisation Lean 4 / Mathlib `v4.37.0-rc2` du dépôt.
 
+Le **théorème d'Eilenberg–Watts** (cas covariant), pris dans `Moritaéquivalence/eilenberg_watts_compte_rendu.tex`
+(270 lignes), fait l'objet d'une section dédiée en fin de fichier.
+
 **Légende.** ✅ formalisé · 🟡 partiellement formalisé · ❌ non formalisé (obstacle indiqué).
 
 Les références « l. N » sont des numéros de ligne de `Moritaéquivalence/Morita_gauche.tex`. Les fichiers concernés sont
@@ -11,7 +14,8 @@ Les références « l. N » sont des numéros de ligne de `Moritaéquivalence/Mo
 `Category.lean`, `CatEquiv.lean`, `Converse.lean`, `Foncteurs.lean`, `Morita144.lean`, `ABRbimodule.lean`,
 `BalancedTensorProduct.lean`, `RectTensorProduct.lean`, `Bimodulescategory.lean`,
 `TensorAssociativity.lean`, `Trivialtensor.lean`, `ProjectiveSeparableAlgebra.lean`,
-`ProjectiveModule.lean` et `InvertibleBimodule.lean`.
+`ProjectiveModule.lean`, `InvertibleBimodule.lean`, `UnilateralTensorProduct.lean`,
+`EilenbergWatts.lean` et `FiveLemma.lean`.
 
 ---
 
@@ -81,6 +85,43 @@ Les références « l. N » sont des numéros de ligne de `Moritaéquivalence/Mo
 | 3.8 | l. 849–856 | Proposition : transport de la séparable-projectivité | ❌ | — | Dépend de la théorie d'Azumaya (non formalisée). |
 
 ---
+## Compte-rendu Eilenberg–Watts — `eilenberg_watts_compte_rendu.tex`
+
+Correspondance avec le **théorème d'Eilenberg–Watts (cas covariant)**. Les références « l. N » sont des
+numéros de ligne de `Moritaéquivalence/eilenberg_watts_compte_rendu.tex`. Les fichiers concernés sont
+`UnilateralTensorProduct.lean`, `EilenbergWatts.lean` et `FiveLemma.lean`.
+
+> **Énoncé (l. 160–167).** Soient `A` et `B` deux `R`-algèbres et `F : A𝐌𝐨𝐝 → B𝐌𝐨𝐝` un `R`-foncteur
+> covariant. Les assertions suivantes sont équivalentes : **(1)** il existe un `(B,A)/R`-bimodule `P`
+> tel que `F` soit naturellement isomorphe à `P ⊗_A -` ; **(2)** `F` est exact à droite et commute aux
+> sommes directes quelconques. De plus on peut prendre `P = F(A)` muni de la structure de la
+> Proposition 2.1, et l'isomorphisme naturel canonique est `Φ : F(A) ⊗_A - ≃ F`.
+
+| § | Lignes | Résultat du document | Statut | Formalisation | Obstacle |
+|---|---|---|---|---|---|
+| 1 | l. 46–76 | Cadre : `R`-foncteur covariant, dont les composantes `Hom_A(M,N) → Hom_B(F M, F N)` sont additives **et** `R`-linéaires | 🟡 | `IsRFoncteur R F` (`RFoncteur.lean`) n'est que `Functor.Linear R F` ; l'additivité vient de `Functor.Additive F` (Mathlib). Les deux sont requises comme hypothèses distinctes `[Functor.Linear R F] [Functor.Additive F]` dans `EilenbergWatts.lean` | Mathlib **ventile** la condition du document en deux classes indépendantes (`Functor.Linear` = moitié scalaire, `Functor.Additive` = moitié additive), aucune n'entraînant l'autre ; il va même dans l'autre sens (`F.Linear ℕ` construit *à partir de* `[Additive F]`). L'additivité est indispensable à l'étape 2 (`ρ_{a+a'} = ρ_a + ρ_{a'}` ⇒ `F(ρ_a + ρ_{a'}) = F(ρ_a) + F(ρ_{a'})`). |
+| 2 | l. 77–156 | **Proposition 2.1** : pour tout `R`-foncteur covariant `F`, `F(A)` est naturellement muni d'une structure de `(B,A)/R`-bimodule | ✅ | `EilenbergWatts.lean` : `rightMul A a : A →ₗ[A] A` (multiplication à droite `ρ_a`, l. 92 du `.tex`) avec `rightMul_one`, `rightMul_zero`, `rightMul_add`, `rightMul_comp` ; action `rightAction y a := F.map (ModuleCat.ofHom (rightMul A a)) y` (l. 104) avec `rightAction_add_y`, `rightAction_add_a`, `rightAction_one`, `rightAction_zero`, `rightAction_mul`, `rightAction_smul`, `rightAction_algebraMap` ; instances `instModuleOppRight` (`Aᵐᵒᵖ`-module à gauche), `instSMulCommClassRight`, `instIsScalarTowerOppRight` ; conclusion `prop2_1_rightAction : Bimodule R B A ↥(F.obj (ModuleCat.of A A))`. Application au tenseur : `isRFoncteur_tensoringP`, `prop2_1_tensoringP` | — (les quatre paragraphes du `.tex` — l. 86, 89, 131, 138 — correspondent chacun à une instance Lean) |
+| 3 | l. 160–167 | **Théorème d'Eilenberg–Watts** : équivalence (1) ⟺ (2), avec `P = F(A)` et `Φ : F(A) ⊗_A - ≃ F` | ❌ | Les deux moitiés de (2) sont énoncées et vérifiées pour le foncteur tensoriel ; les étapes 3.a et 3.b sont démontrées | Reste le **cas général** `M` (étape 3.c) et l'assemblage de l'isomorphisme naturel `Φ`. |
+| 3 | l. 164 | Énoncé de l'hypothèse **(2)** : `F` exact à droite et commutant aux sommes directes quelconques | ✅ | `EilenbergWatts.lean`, section `HypothesesEW` : `PreservesArbitraryCoproducts F := ∀ ι, PreservesColimitsOfShape (Discrete ι) F` (1ʳᵉ moitié) et `abbrev IsRightExact F := PreservesFiniteColimits F` (2ᵉ moitié) | Mathlib ne fournit de préservation que pour les colimites finies ou pour une forme fixée : d'où le prédicat *ad hoc* `PreservesArbitraryCoproducts`. Le choix `PreservesFiniteColimits` suit la convention de Mathlib (un foncteur **additif** préserve déjà les sommes finies par `map_sum`, donc « préserve les colimites finies » ⟺ « préserve les cokernels » = exactitude à droite). |
+| 3 | l. 170–174 | Sens (1) ⟹ (2) : `P ⊗_A -` est exact à droite et commute aux sommes directes | 🟡 | L'adjonction est démontrée (`tensoringP_adj_homB`), donc `tensoringP R B A P` est adjoint à gauche et préserve toutes les colimites ; `tensoringP_preserves_coproducts` et `tensoringP_rightExact` en déduisent les deux moitiés de (2) | Le **transport** le long d'un isomorphisme naturel `F ≅ P ⊗_A -` (qui préserve colimites et exactitude à droite) n'est pas formalisé. |
+| 3 | l. 172 | Adjonction tenseur–Hom `Hom_B(P ⊗_A M, N) ≅ Hom_A(M, Hom_B(P, N))` | ✅ | `EilenbergWatts.lean`, section `AdjonctionTensorHom` : `instModuleA_linearMap` (action à gauche de `A` sur `Hom_B(P,N)` héritée de l'action à droite de `A` sur `P`), `homBFunctor : ModuleCat B ⥤ ModuleCat A`, `tensorHomEquiv`, et l'adjonction `tensoringP_adj_homB : tensoringP R B A P ⊣ homBFunctor` | `MulOpposite.op` est un anti-morphisme (`op a * op b = op (b * a)`), ce qui donne bien une action à *gauche* ; la `B`-linéarité exige `SMulCommClass B Aᵐᵒᵖ P`, fournie par `Bimodule R B A P`. |
+| 3 | l. 180–214 | **Étape 1** : construction de `Φ_M : F(A) ⊗_A M → F(M)`, `y ⊗ m ↦ F(λ_m)(y)` | ✅ | `EilenbergWatts.lean`, section `TransformationNaturelle` : `lambdaMLinear` / `lambdaM` (`λ_m : A →ₗ[A] M`, `x ↦ x • m`) avec `lambdaMLinear_add`, `lambdaMLinear_smul` ; application `ΦtildeRaw` (`R`-bilinéaire en `(y, m)`) ; équilibrage `ΦtildeRaw_balanced` (via `lambdaMLinear_comp_rightMul` : `λ_m ∘ ρ_a = λ_{am}`) ; factorisation `Φtilde` par la propriété universelle du tenseur balancé ; `Φtilde_tmul` (valeur sur les tenseurs) ; `Φtilde_map_smul` et `ΦBLinear` (`B`-linéarité à gauche) | — |
+| 3 | l. 216–232 | **Étape 2** : naturalité de `Φ` (`f ∘ λ_m = λ_{f(m)}` ⇒ carré commutatif) | ✅ | `Φtilde_nat` (via `comp_lambdaMLinear`) puis la transformation naturelle `ΦNatTrans : tensoringP R B A ↥(F.obj (ModuleCat.of A A)) ⟶ F` | — |
+| 3 | l. 238–242 | **Étape 3.a** : `Φ_A(y ⊗ 1_A) = y`, donc `Φ_A` est un isomorphisme | ✅ | `EilenbergWatts.lean`, section `Etape3a` : `unitModule`/`unitOne`/`toA`/`fromA` et `instIsScalarTowerSelf` (contournement : Mathlib ne déclare pas `IsScalarTower R A A` comme instance globale) ; `ΦtildeA_tmul`, `ΦtildeA_tmul_one` ; réciproque `ψA` avec `ΦtildeA_comp_ψA` et `ψA_comp_ΦtildeA` ; `ΦA_bijective` ; en formulation catégorique `ΦA_isIso : IsIso ((ΦNatTrans …).app (ModuleCat.of A A))` (réciproque explicite `ψAaux (unitModule A) unitOne`, `ModuleCat.hom_ext`, `LinearMap.ext`) | — |
+| 3 | l. 244–251 | **Étape 3.b** : `Φ_{A^(I)}` est un isomorphisme pour tout module libre `A^(I) = ⨁_{i ∈ I} A` (carré naturel des coproduits) | ✅ | `EilenbergWatts.lean` : `freeDiagram` (diagramme constant `Discrete I → ModuleCat A` en `{}_A A`), `freeDiagram_obj`, `freeNatTrans`, `freeNatTrans_app`, et le théorème **`Φ_isIso_free (I) (hFcop : PreservesArbitraryCoproducts F) : IsIso ((ΦNatTrans …).app (colimit (freeDiagram I)))`** | Seul l'hypothèse **(2)** (`PreservesArbitraryCoproducts F`) est utilisée, pour la colonne droite du carré ; le côté tensoriel vient de l'adjonction (`tensoringP_adj_homB.leftAdjoint_preservesColimits`). La commutativité `hsq` repose sur `ι_preservesColimitIso_inv` + `ι_colimMap` + la naturalité de `ΦNatTrans`, puis `hmain` (conjugaison) et `infer_instance`. |
+| 3 | l. 253–264 | **Étape 3.c** : cas général `M` via une présentation `A^(J) → A^(I) → M → 0` et le lemme des cinq | 🟡 | Les briques sont en place : `fiveLemma_moduleCat` et `fiveLemma` (`FiveLemma.lean`) ; étapes 3.a/3.b démontrées ; `tensoringP_rightExact` (exactitude à droite, préalable à l'écriture `F(M) = coker(F(A^(J)) → F(A^(I)))`) | Manquent la **présentation libre** d'un `A`-module (suite exacte `A^(J) → A^(I) → M → 0`) et l'assemblage du diagramme à deux lignes exactes. |
+| 3 | l. 166 | Isomorphisme naturel **canonique** `Φ : F(A) ⊗_A - ≃ F` | ❌ | — | Théorème principal : exige l'étape 3.c. |
+
+### Lemme des cinq (`FiveLemma.lean`)
+
+| Résultat | Statement |
+|---|---|
+| `fiveLemma` | Version **unbundled** : deux suites de morphismes `A`-linéaires `M₁ →⋯→ M₅` et `N₁ →⋯→ N₅`, cinq carrés commutants, trois exactitudes ; si `i₁` est surjectif, `i₂` et `i₄` bijectifs et `i₅` injectif, alors `i₃` est bijectif |
+| `fiveLemma_moduleCat` | Version **catégorique** dans `ModuleCat A` : pour deux diagrammes `ComposableArrows (ModuleCat A) 4` exacts `R₁`, `R₂` reliés par `φ`, si `app' φ 0` est épimorphe, `app' φ 1` et `app' φ 3` des isomorphismes et `app' φ 4` monomorphe, alors `app' φ 2` est un isomorphisme |
+
+`FiveLemma.lean` n'importe que du Mathlib (`Mathlib.Algebra.FiveLemma`,
+`Mathlib.Algebra.Category.ModuleCat.Abelian`, `Mathlib.CategoryTheory.Abelian.DiagramLemmas.Four`) :
+il n'y a **aucune circularité** avec `EilenbergWatts.lean`, qui peut l'importer librement.
 
 ## Bilan
 
@@ -91,7 +132,9 @@ Les références « l. N » sont des numéros de ligne de `Moritaéquivalence/Mo
 | §1.5 | 2 | 0 | 0 | 2 |
 | §2 | 5 | 1 | 1 | 3 |
 | §3 | 8 | 0 | 0 | 8 |
-| **Total** | **32** | **9** | **5** | **18** |
+| *Sous-total `Morita_gauche.tex`* | *32* | *9* | *5* | *18* |
+| E–W (`eilenberg_watts_compte_rendu.tex`) | 12 | 7 | 3 | 2 |
+| **Total** | **44** | **16** | **8** | **20** |
 
 **Axiômes.** Aucun `sorry`, `admit` ou `native_decide` dans le dépôt. Les théorèmes nouveaux de
 `Pointed.lean` (`MoritaAlg.idem_isFull_of_g_surj`, `MoritaAlg.oneSubIdem_isFull_of_f_surj`,
@@ -122,9 +165,11 @@ constructions et théorèmes de `BalancedTensorProduct.lean` (`lift`, `lift_tmul
 `projective_left_finite`, `projective_right_finite`, `traceIdeal_eq_top_left`,
 `traceIdeal_eq_top_right`, `invertible_bimodule_faithfully_projective_left`,
 `invertible_bimodule_faithfully_projective_right`) n'utilisent que `propext`, `Classical.choice` et
-`Quot.sound`.
+`Quot.sound` ; et enfin `fiveLemma` et `fiveLemma_moduleCat` (`FiveLemma.lean`), `tensoringP_linear`
+et `tensoringP_additive` (`UnilateralTensorProduct.lean`) n'utilisent que `propext`,
+`Classical.choice` et `Quot.sound`.
 
-**Obstacle transversal.** Les 18 résultats non formalisés (et les 5 partiellement couverts) partagent la
+**Obstacle transversal.** Les 20 résultats non formalisés et les 8 partiellement couverts partagent la
 même racine : ils énoncent des **équivalences de catégories de modules**. La formalisation de `A-Mod`
 comme catégorie abélienne, des foncteurs tensoriels `P ⊗_A -` et de la `R`-linéarité des `Hom` dépasse
 la portée de ce dépôt, qui se concentre sur le **cœur algébrique** : données d'équivalence
@@ -146,6 +191,39 @@ cet obstacle :
 `Trivialtensor.lean` (unités `A ⊗_A P ≃ P` et `P ⊗_B B ≃ P` et les isomorphismes de foncteurs `leftUnitNatIso`/`rightUnitNatIso`),
 `ProjectiveModule.lean` (modules projectifs `IsProjectiveLeft`/`IsProjectiveRight` et bimodule projectif `IsProjectiveBimodule`) et
 `ProjectiveSeparableAlgebra.lean` (algèbre enveloppante `Aᵉ` et classes `Algebra.IsSeparableRing` / `Algebra.IsProjectiveSeparable`).
+
+### Eilenberg–Watts et foncteurs tensoriels (`UnilateralTensorProduct.lean`, `EilenbergWatts.lean`, `FiveLemma.lean`)
+
+Trois fichiers achèvent la chaîne du produit tensoriel balancé et ouvrent la voie au
+**théorème d'Eilenberg–Watts** :
+
+- **`UnilateralTensorProduct.lean`** : le tenseur **unilatéral**. Pour `P` un `(B, A)/R`-bimodule et
+  `M` un simple `A`-module à gauche, `P ⊗_A M` (instancié via `BalancedTensorProduct R A P M`) porte
+  une action à gauche de `B` héritée de `P`, compatible avec `R` (`IsScalarTower R B`) — c'est le seul
+  côté qui subsiste lorsque le second facteur n'est pas un bimodule. Les instances `SMul`/`Module` sont
+  déclarées `priority := low` pour ne pas entrer en conflit avec les instances symétriques de
+  `BalancedTensorProduct.lean` et `RectTensorProduct.lean` lorsque les anneaux se spécialisent. Le
+  fichier donne la **propriété universelle** (`unilateralLift`, `unilateralLift_tmul`) puis le
+  **foncteur de tensorisation** `tensoringP R B A P : ModuleCat A ⥤ ModuleCat B`
+  (`tensoringP_obj`, `tensoringP_map`, `tensoringP_map_tmul`), muni de `tensoringP_additive` et
+  `tensoringP_linear` (le `R`-foncteur au sens du §1 du compte-rendu).
+- **`EilenbergWatts.lean`** : le squelette du théorème. Sections `RightMul`/`ActionADroite` pour la
+  **Proposition 2.1** (`prop2_1_rightAction`) et son application au tenseur ; section
+  `TransformationNaturelle` pour les **étapes 1 et 2** (`Φtilde`, `ΦBLinear`, `ΦNatTrans`) ; section
+  `HypothesesEW` pour les deux moitiés de l'**hypothèse (2)** ; section `AdjonctionTensorHom` pour
+  l'**adjonction** `tensoringP_adj_homB : tensoringP R B A P ⊣ homBFunctor`, qui livre *d'un coup* la
+  préservation des coproduits **et** celle des colimites finies ; sections `Etape3a`/`Etape3b3c` pour
+  les **étapes 3.a et 3.b** (`ΦA_isIso`, `Φ_isIso_free`) et pour vérifier que `tensoringP R B A P`
+  satisfait exactement l'hypothèse (2) (`tensoringP_preserves_coproducts`, `tensoringP_rightExact`).
+
+  Deux points techniques méritent d'être signalés. D'abord, `ΦNatTrans` est construite **sans aucune
+  hypothèse** : seule sa bijectivité exige l'hypothèse (2), ce qui laisse la section
+  `TransformationNaturelle` inconditionnelle. Ensuite, l'étape 3.a exige un contournement : Mathlib ne
+  déclare pas `IsScalarTower R A A` comme instance globale (elle serait divergente), d'où la structure
+  locale `instIsScalarTowerSelf` du module `unitModule`.
+- **`FiveLemma.lean`** : le **lemme des cinq** en deux versions, unbundled (`fiveLemma`) et
+  catégorique (`fiveLemma_moduleCat`) — l'outil annoncé à l'**étape 3.c** pour déduire que `Φ_M` est un
+  isomorphisme au cas général `M` à partir d'une présentation libre `A^(J) → A^(I) → M → 0`.
 
 **Bimodule inversible.** `InvertibleBimodule.lean` formalise la notion de **bimodule inversible**
 (classe `IsInvertibleBimodule R A B P Q` : isomorphismes `φ : P ⊗_B Q ≃ A` et `ψ : Q ⊗_A P ≃ B`
@@ -218,11 +296,12 @@ triangles) : l'infrastructure catégorique manquante est désormais en place.
 
 ## Points de blocage
 
-Les 22 points non couverts (18 ❌ + 5 🟡) se regroupent en **7 foyers** d'obstacles distincts. Le foyer
+Les 28 points non couverts (20 ❌ + 8 🟡) se regroupent en **8 foyers** d'obstacles distincts. Le foyer
 **A** est largement dominant et cause directe ou indirecte de la moitié d'entre eux.
 
 | # | Foyer | Obstacle technique | Points | Lignes concernées |
 |---|---|---|---|---|
+| **H** | Eilenberg–Watts : cas général `M` (étape 3.c) et assemblage de `Φ` | Le lemme des cinq est disponible (`FiveLemma.lean`) et les étapes 3.a/3.b sont démontrées, mais il manque la **présentation libre** d'un `A`-module à gauche (`A^(J) → A^(I) → M → 0`) et le transport le long d'un isomorphisme naturel `F ≅ P ⊗_A -` | **2** | E–W l. 160–167, l. 170–174, l. 253–264, l. 166 |
 | **A** | Bimodules projectifs de type fini et foncteurs `- ⊗_A P` | Les foncteurs tensoriels **entre catégories de bimodules** existent désormais (`Bimodulescategory.lean` : catégorie `BimoduleCat R A B` et morphismes `BimoduleHom` ; `Trivialtensor.lean` : `leftTensorFunctor`/`rightTensorFunctor` et isomorphismes de foncteurs `leftUnitNatIso`/`rightUnitNatIso`), et la chaîne tensorielle **élémentaire** est complète (`BalancedTensorProduct.lean`, `RectTensorProduct.lean`, `TensorAssociativity.lean`), mais rien ne prouve encore que ces foncteurs sont des *équivalences* ; `MoritaEquivalence` de Mathlib est une boîte noire non décomposable (`Equivalence.mk'` est protégé) | **12** | §1.3.1–§1.3.5 (×6), §1.4.4 l. 437–465, §1.5.1, §1.5.2, §2.2, §2.3 (réciproque), §2.4.1 |
 | **G** | Séparabilité, Azumaya, étales finies, décomposition spectrale du centre | Théorie d'Azumaya absente ; récurrence sur le rang du centre et `Spec` | **5** | §3.4–§3.8 |
 | **B** | Foncteurs et équivalences non enregistrés en tant que `CategoryTheory` | Les catégories `R-𝔭𝔢𝔮` (`PreEqCat`), `R-𝔞𝔩𝔤*` (`PointedAlgCat`) et les sous-catégories `R-𝔢𝔮`/`R-𝔐𝔬𝔯` sont enregistrées (`Category.lean`, foyer levé) ; les foncteurs `𝔐` (`MoritaFunctor`) et `𝔓` (`PierceFunctor`) sont **formalisés** (objets et morphismes, `Foncteurs.lean`), le counit `ε_T : 𝔐(𝔓(T)) ≅ T` est démontré et la phase 1 du théorème 1.4.4 est faite (`pierceObj_isEqData`, `Morita144.lean` : `𝔓` envoie les objets de `R-𝔐𝔬𝔯` sur les objets de `R-𝔢𝔮`) ; **restent** l'assemblage en isomorphisme `η_S : S ≅ 𝔓(𝔐(S))` (les deux morphismes `unitHom` et `unitInv` sont construits, `CatEquiv.lean`), la naturalité et les triangles d'adjonction | **2** | §1.4.2, §1.4.4 l. 377–469 |

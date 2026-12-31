@@ -5,6 +5,12 @@ contextes de Morita, décomposition de Pierce, algèbres de Morita, théorème 1
 tensorielles (bimodules projectifs et inversibles, produits tensoriels balancés, catégorie des
 `(A,B)`-bimodules et isomorphismes unitaires du tenseur).
 
+Elle couvre aussi le **théorème d'Eilenberg–Watts** (cas covariant) tel qu'énoncé dans
+`Moritaéquivalence/eilenberg_watts_compte_rendu.tex` : structure de `(B,A)/R`-bimodule sur `F(A)`
+(Prop. 2.1), transformation naturelle `Φ : F(A) ⊗_A - ⇒ F` et sa naturalité, hypothèses (2),
+adjonction tenseur–Hom `P ⊗_A - ⊣ Hom_B(P, -)`, et les étapes 3.a/3.b — `Φ` est un isomorphisme
+sur `A` et sur tout module libre `A^(I)`.
+
 ## Structure
 
 | Fichier | Contenu |
@@ -32,6 +38,9 @@ tensorielles (bimodules projectifs et inversibles, produits tensoriels balancés
 | `Moritaéquivalence/TensorAssociativity.lean` | Associativité du produit tensoriel balancé : isomorphisme de `(A,B)`-bimodules `(P ⊗_B Q) ⊗_A P ≃ P ⊗_B (Q ⊗_A P)` (`assocEquiv`, `assoc_bimoduleEquiv`, via la structure `BimoduleEquiv` de `Bimodulescategory.lean`), naturalité en `P` et `Q` (`assoc_natural`, `assoc_natural_pointwise`) et version symétrique `(Q ⊗_A P) ⊗_B Q ≃ Q ⊗_A (P ⊗_B Q)` en `(B,A)`-bimodules (`assocSymmEquiv`, `assocSymm`) |
 | `Moritaéquivalence/Trivialtensor.lean` | **Unités du produit tensoriel balancé** : `instBimoduleSelf` (`A` est un `(A,A)`-bimodule), `leftUnit : A ⊗_A P → P` (`a ⊗ p ↦ a·p`) et `rightUnit : P ⊗_B B → P` (`p ⊗ b ↦ p·b`), injectivité par collapsing `t = 1 ⊗ leftUnit t` (`eq_one_tmul_leftUnit`, `eq_pTmul_one_rightUnit`), équivalences `R`-linéaires `leftUnitEquiv`/`rightUnitEquiv`, upgrading en isomorphismes de `(A,B)`-bimodules (`leftUnit_bimoduleEquiv`, `rightUnit_bimoduleEquiv`), naturalité en `P` (`leftUnit_natural`, `rightUnit_natural` et versions `BimoduleCat`), et **isomorphismes de foncteurs** `leftTensorFunctor ≅ 𝟭` / `rightTensorFunctor ≅ 𝟭` (`leftUnitNatIso`, `rightUnitNatIso`) sur `BimoduleCat R A B` |
 | `Moritaéquivalence/ProjectiveSeparableAlgebra.lean` | Algèbres séparables projectives (définitions) : algèbre enveloppante `Aᵉ = A ⊗[R] Aᵐᵒᵖ`, module enveloppant `envelopingModule`, classes `Algebra.IsSeparableRing` et `Algebra.IsProjectiveSeparable` |
+| `Moritaéquivalence/UnilateralTensorProduct.lean` | Produit tensoriel balancé « unilatéral » : pour `P` un `(B,A)/R`-bimodule et `M` un simple `A`-module à gauche, `P ⊗_A M = (P ⊗[R] M) ⧸ rel` porte une action à gauche de `B` compatible avec `R` ; propriété universelle `unilateralLift`/`unilateralLift_tmul` ; **foncteur de tensorisation** `tensoringP R B A P : ModuleCat A ⥤ ModuleCat B` (`tensoringP_obj`, `tensoringP_map_tmul`) avec `tensoringP_additive` et `tensoringP_linear` |
+| `Moritaéquivalence/EilenbergWatts.lean` | Théorème d'Eilenberg–Watts : **Prop. 2.1** (`F(A)` est un `(B,A)/R`-bimodule, `prop2_1_rightAction`), transformation naturelle `Φ : F(A) ⊗_A - ⇒ F` (`ΦNatTrans`, étapes 1–2), hypothèses (2) (`PreservesArbitraryCoproducts`, `IsRightExact`), adjonction `tensoringP_adj_homB : tensoringP R B A P ⊣ homBFunctor`, **étapes 3.a/3.b** (`ΦA_isIso`, `Φ_isIso_free` : `Φ_{A^(I)}` est un isomorphisme sur tout module libre) et **étapes 3.b/3.c** (`tensoringP_preserves_coproducts`, `tensoringP_rightExact`) |
+| `Moritaéquivalence/FiveLemma.lean` | Lemme des cinq : version unbundled `fiveLemma` (morphismes `A`-linéaires entre `A`-modules) et version catégorique `fiveLemma_moduleCat` dans `ModuleCat A` (diagrammes `ComposableArrows`) |
 
 L'état de la formalisation résultat par résultat est consigné dans **[COUVERTURE.md](COUVERTURE.md)**.
 

@@ -1,21 +1,21 @@
 % Morita-lean.tex — Lemmes, théorèmes et preuves formalisés en Lean 4 / Mathlib.
 % NB : la référence de notation est Moritaéquivalence/Morita_gauche.tex — catégories de modules à gauche, notées A-\mathfrak{Mod}.
 % Document autonome, compilable avec pdflatex/xelatex/lualatex.
-\documentclass[11pt,a4paper]{article}
+\documentclass[10pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
-\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{amsmath,amssymb,amsthm,mathtools,fourier}
 \usepackage{mathrsfs}
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage{array}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
-% Les identifiants Lean (\texttt{...}) sont longs et non coupables : on donne à TeX
+% Les identifiants Lean (\textsf{...}) sont longs et non coupables : on donne à TeX
 % de la matière pour réajuster les lignes et éviter les débordements en marge.
 \emergencystretch=3em
-
+\usepackage[a4paper,left=2cm,right=2cm,top=2.3cm,bottom=2.2cm,footskip=10mm,bindingoffset=4mm,twoside]{geometry}
 %--- Environnements théorèmes ---
 \theoremstyle{definition}
 \newtheorem{definition}{Définition}
@@ -35,7 +35,7 @@
 % Morita-équivalence : A \Morita{R} B   (notation Lean : MoritaEquivalence R A B)
 \newcommand{\Morita}[1]{\,\overset{#1}{\sim}\,}
 % Macro de référence : nom du résultat Lean, puis fichier source.
-\newcommand{\lf}[1]{\quad{\scriptsize\textsf{[Lean : \texttt{#1}]}}}
+\newcommand{\lf}[1]{\small\textsf{[Lean : {\small #1} ]}}
 % Symboles : \Mat = algèbre de Morita (MoritaAlg) ; \IsFull = prédicat « e est plein »
 \newcommand{\Mat}{\mathcal{M}}
 \newcommand{\IsFull}{\operatorname{IsFull}}
@@ -43,10 +43,17 @@
 \newcommand{\peq}{\operatorname{peq}}
 \newcommand{\algstar}{\mathfrak{alg}^*}
 \newcommand{\AlgCat}{\operatorname{AlgCat}}
+% Les identifiants Lean \Phi... et \psi... contiennent des lettres grecs : pdflatex ne sait pas
+% les composer en mode texte. On les rend donc en mode maths (\ensuremath), ce qui reste
+% compatible avec les trois moteurs (pdflatex, xelatex, lualatex).
+\newcommand{\phiName}[1]{\textsf{\ensuremath{\Phi}#1}}
+\newcommand{\psiName}[1]{\textsf{\ensuremath{\psi}#1}}
+% Le théorème d'Eilenberg--Watts : foncteur de tensorisation F(A) ⊗_A -
+\newcommand{\tensorP}{F(A)\otimes_A-}
 
 \title{\bfseries La Morita-équivalence formalisée en Lean\\
 \large Lemmes, théorèmes et preuves formalisés (Lean 4 / Mathlib)}
-\author{D'après \texttt{Morita_gauche.tex} — projet \texttt{Morita-équivalence}}
+\author{D'après \textsf{Morita\_gauche.tex} — projet \textsf{Morita-équivalence}}
 \date{}
 
 \begin{document}
@@ -54,7 +61,7 @@
 
 \begin{abstract}\small
 Ce document réunit les énoncés et les preuves des résultats \textbf{formalisés en Lean 4 / Mathlib}
-dans le projet \texttt{Morita-équivalence}, suivant la structure de \texttt{Morita_gauche.tex}.
+dans le projet \textsf{Morita-équivalence}, suivant la structure de \textsf{Morita\_gauche.tex}.
 Chaque résultat porte entre crochets le nom Lean correspondant. Les résultats non formalisés
 sont signalés comme tels. Le théorème \ref{thm:centre} en est la version
 « anneau-coin » pour une algèbre de Morita pointée.
@@ -159,11 +166,11 @@ Les morphismes $f$ et $g$ satisfont les \emph{règles d'associativité} :
 \end{definition}
 
 \begin{remarque}\label{rem:tensor}
-Dans \texttt{Basic.lean}, les morphismes $f$ et $g$ sont codés élément par élément
+Dans \textsf{Basic.lean}, les morphismes $f$ et $g$ sont codés élément par élément
 ($f:P\to Q\to A$, $g:Q\to P\to B$), exactement comme les règles d'associativité du document ; la
 $R$-linéarité, l'additivité et l'équilibrage de $f$ et $g$ font partie des données de la structure.
 Ce choix était imposé par l'absence d'un produit tensoriel équilibré sur un anneau non commutatif
-dans Mathlib : \textbf{\texttt{BalancedTensorProduct.lean} fournit désormais cette construction}, voir
+dans Mathlib : \textbf{\textsf{BalancedTensorProduct.lean} fournit désormais cette construction}, voir
 §\ref{sub:tensor}.
 \end{remarque}
 
@@ -177,9 +184,9 @@ $\sum_j g(q_j,p_j)$). Le théorème 1.3.2 du document en déduit qu'elles sont a
 \section{Briques bimodules : actions, tenseurs balancés, associativité et séparabilité}
 \label{sec:briques}
 
-Cette section réunit les briques (\texttt{ABRbimodule.lean}, \texttt{BalancedTensorProduct.lean},
-\texttt{RectTensorProduct.lean}, \texttt{TensorAssociativity.lean},
-\texttt{ProjectiveSeparableAlgebra.lean}) mises en place pour aborder le théorème 1.3.2. Il s'agit
+Cette section réunit les briques (\textsf{ABRbimodule.lean}, \textsf{BalancedTensorProduct.lean},
+\textsf{RectTensorProduct.lean}, \textsf{TensorAssociativity.lean},
+\textsf{ProjectiveSeparableAlgebra.lean}) mises en place pour aborder le théorème 1.3.2. Il s'agit
 de \emph{structures} : elles ne portent pas encore les énoncés des équivalences de catégories de
 modules des théorèmes 1.3.1 à 1.3.5.
 
@@ -188,28 +195,28 @@ modules des théorèmes 1.3.1 à 1.3.5.
 \begin{definition}[bimodule $A$-$B/R$]\lf{Bimodule, ABRbimodule.lean}
 Soient $R$ un anneau commutatif, $A$ et $B$ deux $R$-algèbres et $M$ un $R$-module additif muni d'une
 action à gauche de $A$ et d'une action à droite de $B$ (codée par une structure de
-$B^{\circ}$-module à gauche). La classe \texttt{Bimodule R A B M}, à valeurs dans \texttt{Prop},
+$B^{\circ}$-module à gauche). La classe \textsf{Bimodule R A B M}, à valeurs dans \textsf{Prop},
 résume les trois conditions de compatibilité :
 \begin{itemize}[nosep]
 \item $M$ est un $R$-module à gauche compatible avec la $R$-algèbre $A$,
-i.e.\ \texttt{IsScalarTower R A M} ;
-\item $M$ est un $R$-module à droite, i.e.\ \texttt{IsScalarTower R B\textsuperscript{op} M} ;
-\item les deux actions commutent, i.e.\ \texttt{SMulCommClass A B\textsuperscript{op} M}, ce qui
+i.e.\ \textsf{IsScalarTower R A M} ;
+\item $M$ est un $R$-module à droite, i.e.\ \textsf{IsScalarTower R B\textsuperscript{op} M} ;
+\item les deux actions commutent, i.e.\ \textsf{SMulCommClass A B\textsuperscript{op} M}, ce qui
 s'écrit $(a\cdot m)\cdot b=a\cdot(m\cdot b)$.
 \end{itemize}
 \end{definition}
 
 \begin{proposition}[action via l'algèbre tensorielle]\lf{Bimodule.toEnd, Bimodule.toTensorModule, ABRbimodule.lean}
 Un $A$-$B/R$-bimodule $M$ est la même chose qu'un module à gauche sur $A\otimes_R B^{\circ}$ :
-\texttt{Bimodule.toEnd} construit le morphisme d'$R$-algèbres
-$A\otimes_R B^{\circ}\to\End_R(M)$ et \texttt{Bimodule.toTensorModule} la structure de
+\textsf{Bimodule.toEnd} construit le morphisme d'$R$-algèbres
+$A\otimes_R B^{\circ}\to\End_R(M)$ et \textsf{Bimodule.toTensorModule} la structure de
 $(A\otimes_R B^{\circ})$-module sur $M$.
 \end{proposition}
 \begin{proof}
 Les deux actions $A\to\End_R(M)$ et $B^{\circ}\to\End_R(M)$ sont des morphismes d'$R$-algèbres : la
-composition des actions correspond à la multiplicativité (\texttt{mul\_smul}) et la $R$-centralité
-à \texttt{algebraMap\_smul}. Comme elles commutent — c'est exactement \texttt{SMulCommClass} — le
-lemme universel du produit tensoriel (\texttt{Algebra.TensorProduct.lift}) fournit le morphisme
+composition des actions correspond à la multiplicativité (\textsf{mul\_smul}) et la $R$-centralité
+à \textsf{algebraMap\_smul}. Comme elles commutent — c'est exactement \textsf{SMulCommClass} — le
+lemme universel du produit tensoriel (\textsf{Algebra.TensorProduct.lift}) fournit le morphisme
 unique $A\otimes_R B^{\circ}\to\End_R(M)$, dont le module sous-jacent est celui cherché.
 \end{proof}
 
@@ -222,9 +229,9 @@ de $P\otimes_R Q$ engendré par les
 (b\cdot p)\otimes q-p\otimes(b\cdot q)\quad (p\in P,\ q\in Q,\ b\in B),
 \]
 et le \textbf{produit tensoriel balancé} est le quotient
-$P\otimes_B Q:=(P\otimes_R Q)/\mathrm{rel}$ (notation \texttt{BalancedTensorProduct R B P Q}). Le tenseur
-élémentaire $p\otimes_B q$ est noté \texttt{BalancedTensorProduct.tmul} et l'équilibrage
-\texttt{BalancedTensorProduct.smul\_tmul} s'écrit $(b\cdot p)\otimes_B q=p\otimes_B(b\cdot q)$.
+$P\otimes_B Q:=(P\otimes_R Q)/\mathrm{rel}$ (notation \textsf{BalancedTensorProduct R B P Q}). Le tenseur
+élémentaire $p\otimes_B q$ est noté \textsf{BalancedTensorProduct.tmul} et l'équilibrage
+\textsf{BalancedTensorProduct.smul\_tmul} s'écrit $(b\cdot p)\otimes_B q=p\otimes_B(b\cdot q)$.
 \end{definition}
 
 \begin{proposition}[principe d'induction sur les tenseurs]\lf{BalancedTensorProduct.induction\_on, BalancedTensorProduct.lean}
@@ -233,8 +240,8 @@ sur tous les tenseurs élémentaires, alors $C$ est vraie en tout point.
 \end{proposition}
 \begin{proof}
 On applique deux principes d'induction en cascade : d'abord
-\texttt{Submodule.Quotient.induction\_on} pour remonter du quotient $(P\otimes_R Q)/\mathrm{rel}$ à
-$P\otimes_R Q$, puis \texttt{TensorProduct.induction\_on} pour traiter un tenseur de $P\otimes_R Q$.
+\textsf{Submodule.Quotient.induction\_on} pour remonter du quotient $(P\otimes_R Q)/\mathrm{rel}$ à
+$P\otimes_R Q$, puis \textsf{TensorProduct.induction\_on} pour traiter un tenseur de $P\otimes_R Q$.
 Les trois cas obtenus (nul, tenseur élémentaire, somme) correspondent exactement aux trois
 hypothèses.
 \end{proof}
@@ -248,20 +255,20 @@ a\cdot(p\otimes q)=(a\cdot p)\otimes q,\qquad (p\otimes q)\cdot a=p\otimes(q\cdo
 \end{proposition}
 \begin{proof}
 \emph{Puits bien défini.} Sur $P\otimes_R Q$, l'application $(a,x)\mapsto a\cdot x$ est
-$R$-linéaire (construction par \texttt{TensorProduct.map}) et \emph{stabilise} $\mathrm{rel}$. C'est
+$R$-linéaire (construction par \textsf{TensorProduct.map}) et \emph{stabilise} $\mathrm{rel}$. C'est
 le point délicat : il utilise la compatibilité $R$-centrale des actions,
 $a\cdot(b\cdot p)=b\cdot(a\cdot p)$, de sorte que
 $a\cdot\big((b\cdot p)\otimes q-p\otimes(b\cdot q)\big)=(b\cdot(a\cdot p))\otimes q-(a\cdot p)\otimes(b\cdot q)$
-reste dans $\mathrm{rel}$ (\texttt{leftMulRaw\_mem\_rel}, et de même
-\texttt{rightMulRaw\_mem\_rel} à droite). Les applications descendent donc au quotient
-(\texttt{Submodule.mapQ}), d'où \texttt{leftMul} et \texttt{rightMul}.
+reste dans $\mathrm{rel}$ (\textsf{leftMulRaw\_mem\_rel}, et de même
+\textsf{rightMulRaw\_mem\_rel} à droite). Les applications descendent donc au quotient
+(\textsf{Submodule.mapQ}), d'où \textsf{leftMul} et \textsf{rightMul}.
 
 \emph{Lois de module.} Chacune se vérifie sur les tenseurs élémentaires — où elle se réduit à une
 loi dans $P$ ou dans $Q$ — puis se propage à tout $P\otimes_B Q$ par
-\texttt{BalancedTensorProduct.induction\_on}. La compatibilité avec $R$ des deux actions donne
-\texttt{IsScalarTower R A} et \texttt{IsScalarTower R A\textsuperscript{op}}, et leur commutation
-\texttt{SMulCommClass A A\textsuperscript{op}} ; les trois conditions ensemble fournissent
-\texttt{Bimodule R A A (BalancedTensorProduct R B P Q)}.
+\textsf{BalancedTensorProduct.induction\_on}. La compatibilité avec $R$ des deux actions donne
+\textsf{IsScalarTower R A} et \textsf{IsScalarTower R A\textsuperscript{op}}, et leur commutation
+\textsf{SMulCommClass A A\textsuperscript{op}} ; les trois conditions ensemble fournissent
+\textsf{Bimodule R A A (BalancedTensorProduct R B P Q)}.
 \end{proof}
 
 \subsection{Le produit tensoriel rectangulaire $X\otimes_M Y$}\label{sub:rect}
@@ -269,34 +276,34 @@ loi dans $P$ ou dans $Q$ — puis se propage à tout $P\otimes_B Q$ par
 \begin{definition}[produit tensoriel rectangulaire]\lf{rect\_smul\_tmul\_left, rect\_smul\_tmul\_right, RectTensorProduct.lean}
 Soient $R$ un anneau commutatif, $L$, $M$ et $Rt$ trois $R$-algèbres, $X$ un $L$-$M/R$-bimodule
 et $Y$ un $M$-$Rt/R$-bimodule. Le produit tensoriel balancé $X\otimes_M Y$
-(notation \texttt{BalancedTensorProduct R M X Y}, construit dans \texttt{BalancedTensorProduct.lean})
+(notation \textsf{BalancedTensorProduct R M X Y}, construit dans \textsf{BalancedTensorProduct.lean})
 est muni d'une action à gauche de $L$ et d'une action à droite de $Rt$ (codée par une action de
 $Rt^{\circ}$ à gauche) :
 \[
 l\cdot(x\otimes_M y)=(l\cdot x)\otimes_M y,\qquad
 (x\otimes_M y)\cdot rt=x\otimes_M(y\cdot rt).
 \]
-Ces deux identités sur les tenseurs élémentaires sont \texttt{rect\_smul\_tmul\_left} et
-\texttt{rect\_smul\_tmul\_right}.
+Ces deux identités sur les tenseurs élémentaires sont \textsf{rect\_smul\_tmul\_left} et
+\textsf{rect\_smul\_tmul\_right}.
 \end{definition}
 
 \begin{proposition}[structure de $L$-$Rt/R$-bimodule]\lf{Bimodule, RectTensorProduct.lean}
 $X\otimes_M Y$ est un $L$-$Rt/R$-bimodule : l'instance
-\texttt{Bimodule R L Rt (BalancedTensorProduct R M X Y)} est enregistrée.
+\textsf{Bimodule R L Rt (BalancedTensorProduct R M X Y)} est enregistrée.
 \end{proposition}
 \begin{proof}
-Chaque action est construite par \texttt{TensorProduct.map}, stabilise la relation
-\texttt{BalancedTensorProduct.rel} -- point délicat : la $R$-centralité des actions
-(\texttt{smul\_comm}) -- puis descend au quotient par \texttt{Submodule.mapQ}. Les lois de module
+Chaque action est construite par \textsf{TensorProduct.map}, stabilise la relation
+\textsf{BalancedTensorProduct.rel} -- point délicat : la $R$-centralité des actions
+(\textsf{smul\_comm}) -- puis descend au quotient par \textsf{Submodule.mapQ}. Les lois de module
 se vérifient sur les tenseurs élémentaires puis se propagent par
-\texttt{BalancedTensorProduct.induction\_on} ; les compatibilités avec $R$
-(\texttt{IsScalarTower R L}, \texttt{IsScalarTower R} $Rt^{\circ}$) et leur commutation
-(\texttt{SMulCommClass L} $Rt^{\circ}$) complètent la structure.
+\textsf{BalancedTensorProduct.induction\_on} ; les compatibilités avec $R$
+(\textsf{IsScalarTower R L}, \textsf{IsScalarTower R} $Rt^{\circ}$) et leur commutation
+(\textsf{SMulCommClass L} $Rt^{\circ}$) complètent la structure.
 \end{proof}
 
 \begin{remarque}
-Les instances \texttt{SMul} et \texttt{Module} sont déclarées avec \texttt{priority := low} afin de
-ne pas entrer en conflit avec les instances symétriques de \texttt{BalancedTensorProduct.lean}
+Les instances \textsf{SMul} et \textsf{Module} sont déclarées avec \textsf{priority := low} afin de
+ne pas entrer en conflit avec les instances symétriques de \textsf{BalancedTensorProduct.lean}
 lorsque $L=Rt$ : le cas rectangulaire $X\otimes_M Y$ généralise le cas symétrique $P\otimes_B Q$,
 où les deux actions proviennent du même anneau $A$.
 \end{remarque}
@@ -304,41 +311,41 @@ où les deux actions proviennent du même anneau $A$.
 \subsection{Associativité des produits tensoriels}\label{sub:assoc}
 
 \begin{definition}[isomorphisme de bimodules]\lf{BimoduleEquiv, TensorAssociativity.lean}
-Un \emph{isomorphisme de $(A,B)$-bimodules} (\texttt{BimoduleEquiv R A B M N}) est une équivalence
+Un \emph{isomorphisme de $(A,B)$-bimodules} (\textsf{BimoduleEquiv R A B M N}) est une équivalence
 $R$-linéaire entrelaçant les actions à gauche de $A$ et à droite de $B$ (champs
-\texttt{map\_smul\_left} et \texttt{map\_smul\_right}).
+\textsf{map\_smul\_left} et \textsf{map\_smul\_right}).
 \end{definition}
 
 \begin{theoreme}[associateur]\lf{assocEquiv, assoc\_bimoduleEquiv, TensorAssociativity.lean}
 Soient $R$ un anneau commutatif, $A$ et $B$ deux $R$-algèbres, $P$ un $(A,B)/R$-bimodule et $Q$ un
 $(B,A)/R$-bimodule. Les produits itérés
 $X=(P\otimes_B Q)\otimes_A P$ et $Y=P\otimes_B(Q\otimes_A P)$, munis de leur structure de
-$(A,B)$-bimodule par \texttt{RectTensorProduct.lean}, sont isomorphes :
+$(A,B)$-bimodule par \textsf{RectTensorProduct.lean}, sont isomorphes :
 \[
 (P\otimes_B Q)\otimes_A P\;\simeq\;P\otimes_B(Q\otimes_A P).
 \]
 \end{theoreme}
 \begin{proof}
 L'associateur est construit en cascade par la propriété universelle du produit tensoriel balancé
-(\texttt{BalancedTensorProduct.lift}) : l'application trilinéaire
+(\textsf{BalancedTensorProduct.lift}) : l'application trilinéaire
 $(p,q,p')\mapsto p\otimes_B(q\otimes_A p')$ est équilibrée en $p$ (donc factorise à travers
-$P\otimes_B Q$ : \texttt{Kmap} puis \texttt{Fmap}), puis équilibrée en $(P\otimes_B Q)$ (donc
-factorise à travers $X$ : \texttt{assoc}). L'application inverse $Y\to X$ est construite de même
-(\texttt{KmapInv}, \texttt{FmapInv}, \texttt{Gmap}, \texttt{assocInv}), et les deux composées
-sont l'identité par induction sur les tenseurs (\texttt{assoc\_assocInv},
-\texttt{assocInv\_assoc}). L'équivalence $R$-linéaire \texttt{assocEquiv} assemble ces données.
+$P\otimes_B Q$ : \textsf{Kmap} puis \textsf{Fmap}), puis équilibrée en $(P\otimes_B Q)$ (donc
+factorise à travers $X$ : \textsf{assoc}). L'application inverse $Y\to X$ est construite de même
+(\textsf{KmapInv}, \textsf{FmapInv}, \textsf{Gmap}, \textsf{assocInv}), et les deux composées
+sont l'identité par induction sur les tenseurs (\textsf{assoc\_assocInv},
+\textsf{assocInv\_assoc}). L'équivalence $R$-linéaire \textsf{assocEquiv} assemble ces données.
 \end{proof}
 
 \begin{proposition}[linéarité bimodule de l'associateur]\lf{assoc\_smul\_left, assoc\_smul\_right, assocInv\_smul\_left, assocInv\_smul\_right, TensorAssociativity.lean}
 L'associateur et son inverse sont compatibles aux actions à gauche de $A$ et à droite de $B$ ;
-ensemble, ils forment un isomorphisme de $(A,B)$-bimodules (\texttt{assoc\_bimoduleEquiv}).
+ensemble, ils forment un isomorphisme de $(A,B)$-bimodules (\textsf{assoc\_bimoduleEquiv}).
 \end{proposition}
 \begin{proof}
 La compatibilité se vérifie sur les tenseurs élémentaires -- où elle se réduit aux lois
-\texttt{rect\_smul\_tmul\_left} et \texttt{rect\_smul\_tmul\_right} de
-\texttt{RectTensorProduct.lean} -- puis se propage par
-\texttt{BalancedTensorProduct.induction\_on}. Celle de l'application inverse s'en déduit en
-composant avec l'associateur (\texttt{assocInv\_smul\_left}, \texttt{assocInv\_smul\_right}).
+\textsf{rect\_smul\_tmul\_left} et \textsf{rect\_smul\_tmul\_right} de
+\textsf{RectTensorProduct.lean} -- puis se propage par
+\textsf{BalancedTensorProduct.induction\_on}. Celle de l'application inverse s'en déduit en
+composant avec l'associateur (\textsf{assocInv\_smul\_left}, \textsf{assocInv\_smul\_right}).
 \end{proof}
 
 \begin{proposition}[symétrie des rôles]\lf{assocSymmEquiv, assocSymm, TensorAssociativity.lean}
@@ -347,7 +354,7 @@ $(B,A)$-bimodules
 \[
 (Q\otimes_A P)\otimes_B Q\;\simeq\;Q\otimes_A(P\otimes_B Q)
 \]
-(\texttt{assocSymmEquiv}, \texttt{assocSymm}).
+(\textsf{assocSymmEquiv}, \textsf{assocSymm}).
 \end{proposition}
 \begin{proof}
 L'associateur est construit pour des bimodules arbitraires : en le spécialisant aux rôles inversés
@@ -357,29 +364,29 @@ L'associateur est construit pour des bimodules arbitraires : en le spécialisant
 \begin{proposition}[naturalité en $P$ et $Q$]\lf{assoc\_natural, assoc\_natural\_pointwise, mapX, mapY, mapXAP, mapPY, TensorAssociativity.lean}
 Soient $f\colon P\to P'$ un morphisme de $(A,B)$-bimodules et $g\colon Q\to Q'$ un morphisme de
 $(B,A)$-bimodules. Les produits tensoriels balancés se functorialisent : notons
-\texttt{mapX}, \texttt{mapY}, \texttt{mapXAP} et \texttt{mapPY} les applications $R$-linéaires
+\textsf{mapX}, \textsf{mapY}, \textsf{mapXAP} et \textsf{mapPY} les applications $R$-linéaires
 induites sur $P\otimes_B Q$, $Q\otimes_A P$, $(P\otimes_B Q)\otimes_A P$ et
 $P\otimes_B(Q\otimes_A P)$ (et leurs analogues primés pour $P'$ et $Q'$). Alors le carré
 \[
 \mathtt{mapPY}\circ\mathtt{assoc}=\mathtt{assoc}'\circ\mathtt{mapXAP}
 \]
-commute (\texttt{assoc\_natural}, et sa version ponctuelle
-\texttt{assoc\_natural\_pointwise}).
+commute (\textsf{assoc\_natural}, et sa version ponctuelle
+\textsf{assoc\_natural\_pointwise}).
 \end{proposition}
 \begin{proof}
-Chaque application induite est construite par \texttt{BalancedTensorProduct.lift} à partir de $f$
-et $g$, avec pour valeurs sur les tenseurs élémentaires \texttt{mapX\_tmul}, \texttt{mapY\_tmul},
-\texttt{mapXAP\_tmul} et \texttt{mapPY\_tmul}. La commutation se vérifie donc sur les tenseurs
+Chaque application induite est construite par \textsf{BalancedTensorProduct.lift} à partir de $f$
+et $g$, avec pour valeurs sur les tenseurs élémentaires \textsf{mapX\_tmul}, \textsf{mapY\_tmul},
+\textsf{mapXAP\_tmul} et \textsf{mapPY\_tmul}. La commutation se vérifie donc sur les tenseurs
 élémentaires puis se propage par induction sur les tenseurs ; les compatibilités aux actions de $A$
-et de $B$ (\texttt{mapXAP\_smul\_left}, \texttt{mapXAP\_smul\_right},
-\texttt{mapPY\_smul\_left}, \texttt{mapPY\_smul\_right}) assurent que ces applications sont bien
+et de $B$ (\textsf{mapXAP\_smul\_left}, \textsf{mapXAP\_smul\_right},
+\textsf{mapPY\_smul\_left}, \textsf{mapPY\_smul\_right}) assurent que ces applications sont bien
 linéaires bimodules.
 \end{proof}
 
 \begin{remarque}[portée]
 L'associateur, son inverse, sa linéarité bimodule, sa symétrie des rôles et sa naturalité sont
-démontrés sans axiome supplémentaire : seuls \texttt{propext}, \texttt{Classical.choice} et
-\texttt{Quot.sound} interviennent. C'est la brique tensorielle manquante pour aborder les théorèmes
+démontrés sans axiome supplémentaire : seuls \textsf{propext}, \textsf{Classical.choice} et
+\textsf{Quot.sound} interviennent. C'est la brique tensorielle manquante pour aborder les théorèmes
 1.3.1 et 1.3.2 (foncteurs $-\otimes_A P$ et $-\otimes_B Q$).
 \end{remarque}
 
@@ -387,18 +394,18 @@ démontrés sans axiome supplémentaire : seuls \texttt{propext}, \texttt{Classi
 
 \begin{definition}[algèbre enveloppante]\lf{EnvelopingAlgebra, envelopingModule, ProjectiveSeparableAlgebra.lean}
 L'\textbf{algèbre enveloppante} d'une $R$-algèbre $A$ est $A^e:=A\otimes_R A^{\circ}$ (notation
-\texttt{EnvelopingAlgebra R A}). L'anneau $A$ munit $A^e$ d'une structure de module à gauche par
+\textsf{EnvelopingAlgebra R A}). L'anneau $A$ munit $A^e$ d'une structure de module à gauche par
 \[
 (x\otimes y^{\circ})\cdot a\ =\ x\,a\,y,
 \]
-notée \texttt{envelopingModule}.
+notée \textsf{envelopingModule}.
 \end{definition}
 
 \begin{definition}[séparabilité]\lf{Algebra.IsSeparableRing, Algebra.IsProjectiveSeparable, ProjectiveSeparableAlgebra.lean}
-Une $R$-algèbre $A$ est \textbf{séparable} (\texttt{Algebra.IsSeparableRing}) si $A$ est un module
+Une $R$-algèbre $A$ est \textbf{séparable} (\textsf{Algebra.IsSeparableRing}) si $A$ est un module
 \emph{projectif} sur son algèbre enveloppante $A^e$. Elle est \textbf{séparable projective}
-(\texttt{Algebra.IsProjectiveSeparable}) si elle est en outre projective comme $R$-module ; cette
-classe étend \texttt{Algebra.IsSeparableRing}.
+(\textsf{Algebra.IsProjectiveSeparable}) si elle est en outre projective comme $R$-module ; cette
+classe étend \textsf{Algebra.IsSeparableRing}.
 \end{definition}
 
 \begin{remarque}[portée de ces briques]\label{rem:briques}
@@ -409,6 +416,240 @@ $A\otimes_R B^{\circ}$ (\S\ref{sub:bimodule}). Il reste à établir qu'il est \e
 qu'il induit une équivalence de catégories, ce qui exige la théorie des modules projectifs de type
 fini (théorème 1.3.2). La séparabilité (\S\ref{sub:separable}) intervient dans la caractérisation
 des algèbres de Morita « bien portées ».
+Le foncteur $-\otimes_A P$ est en outre construit de manière \emph{functorielle}, sous le nom
+\textsf{tensoringP} (\S\ref{sub:tensoringP}), ce qui fournit le point de départ de la
+formalisation du théorème d'Eilenberg--Watts (\S\ref{sec:ew}).
+\end{remarque}
+
+\section{Le théorème d'Eilenberg--Watts (cas covariant)}
+\label{sec:ew}
+
+Cette section formalise le théorème d'Eilenberg--Watts dans son cas covariant, d'après
+\textsf{Moritaéquivalence/eilenberg\_watts\_compte\_rendu.tex}. On fixe $R$ commutatif, $A$ et $B$
+deux $R$-algèbres, et $F\colon A\text{-}\Mod\to B\text{-}\Mod$ un foncteur covariant.
+
+\subsection{Le foncteur de tensorisation $P\otimes_A -$}
+\label{sub:tensoringP}
+
+\begin{definition}[action à gauche de $B$ sur $P\otimes_A M$]\lf{unilateralSMul, unilateralModule, UnilateralTensorProduct.lean}
+Soient $P$ un $(B,A)/R$-bimodule et $M$ un $A$-module à gauche. Le produit tensoriel balancé
+$P\otimes_A M$ (\textsf{BalancedTensorProduct R A P M}) est muni d'une action à gauche de $B$
+agissant sur le premier facteur : $b\cdot(p\otimes m)=(b\cdot p)\otimes m$. Cette action est
+construite par \textsf{TensorProduct.map} sur le produit tensoriel brut, stabilise la relation
+d'équilibrage (\textsf{unilateralLeftMulRaw\_\allowbreak mem\_rel}) puis descend au quotient. Les instances
+\textsf{unilateralSMul} et \textsf{unilateralModule} sont déclarées avec
+\textsf{priority := low} afin de ne pas entrer en conflit avec les instances symétriques de
+\textsf{BalancedTensorProduct.lean} et \textsf{RectTensorProduct.lean}.
+\end{definition}
+
+\begin{proposition}[compatibilités]\lf{unilateral\_\allowbreak smul\_tmul\_left, unilateralIsScalarTower, UnilateralTensorProduct.\allowbreak lean}
+On a $b\cdot(p\otimes m)=(b\cdot p)\otimes m$ et l'extension des scalaires est compatible :
+$R\to B\to P\otimes_A M$ est une tour de scalaires (\textsf{IsScalarTower R B}).
+\end{proposition}
+
+\begin{proposition}[propriété universelle]\lf{unilateralLift, unilateralLift\_tmul, UnilateralTensorProduct.lean}
+Toute application $R$-bilinéaire $f\colon P\times M\to N$ équilibrée
+($f(ap,m)=f(p,am)$) factorise de manière unique à travers $P\otimes_A M$ en un morphisme
+$R$-linéaire, dont la valeur sur $p\otimes m$ est $f(p,m)$.
+\end{proposition}
+
+\begin{definition}[foncteur de tensorisation]\lf{tensoringP, UnilateralTensorProduct.lean}
+Le foncteur \textsf{tensoringP R B A P} $\colon A\text{-}\Mod\to B\text{-}\Mod$ envoie $M$ sur
+$P\otimes_A M$ et un morphisme $f\colon M\to N$ sur l'application $p\otimes m\mapsto p\otimes f(m)$.
+\end{definition}
+
+\begin{proposition}[additivité et $R$-linéarité]\lf{tensoringP\_additive, tensoringP\_linear, UnilateralTensorProduct.lean}
+Le foncteur \textsf{tensoringP R B A P} est additif (\textsf{Functor.Additive}) et $R$-linéaire
+(\textsf{Functor.Linear}).
+\end{proposition}
+
+\begin{remarque}[deux notions distinctes dans Mathlib]
+Mathlib ne regroupe pas ces deux propriétés en une seule classe : \textsf{Functor.Linear R F} et
+\textsf{Functor.Additive F} sont indépendantes, aucune n'entraînant l'autre. C'est la raison pour
+laquelle l'énoncé du théorème (\S\ref{sub:etat-ew}) requiert les deux hypothèses
+\textsf{[Functor.Linear R F] [Functor.Additive F]} : le $\S$1 du compte-rendu (définition du
+$R$-foncteur) n'est donc comblé qu'en partie.
+\end{remarque}
+
+\subsection{Proposition 2.1 : $F(A)$ est un $(B,A)/R$-bimodule}
+\label{sub:prop21}
+
+\begin{definition}[multiplication à droite]\lf{rightMul, EilenbergWatts.lean}
+Pour $a\in A$, on note $\rho_a\colon A\to A$, $x\mapsto xa$, la multiplication à droite par $a$,
+vue comme endomorphisme du $A$-module à gauche ${}_AA$ (\textsf{rightMul A a}). On a
+$\rho_1=\mathrm{id}$, $\rho_0=0$, $\rho_{a+b}=\rho_a+\rho_b$ et
+$\rho_a\circ\rho_b=\rho_{ba}$ (\textsf{rightMul\_comp}).
+\end{definition}
+
+\begin{definition}[action à droite sur $F(A)$]\lf{rightAction, EilenbergWatts.lean}
+Pour $y\in F(A)$ et $a\in A$, on pose $y\cdot a := F(\rho_a)(y)$.
+\end{definition}
+
+\begin{theoreme}[Proposition 2.1]\lf{prop2\_1\_rightAction, instModuleOppRight, instSMulCommClassRight, instIsScalarTowerOppRight, EilenbergWatts.lean}
+$F(A)$ muni de l'action à gauche de $B$ héritée de sa structure de $B$-module et de l'action à
+droite $y\cdot a=F(\rho_a)(y)$ est un $(B,A)/R$-bimodule.
+\end{theoreme}
+\begin{proof}
+L'associativité mixte $(y\cdot a)\cdot b=y\cdot(ab)$ découle de $\rho_a\circ\rho_b=\rho_{ab}$
+(\textsf{ofHom\_rightMul\_comp}) et de la fonctorialité de $F$ (\textsf{rightAction\_mul}). La
+structure de $A^{\mathrm{op}}$-module à gauche est portée par \textsf{instModuleOppRight} ; les deux
+actions commutent (\textsf{instSMulCommClassRight}, via \textsf{rightAction\_smul}) et sont
+compatibles avec $R$ (\textsf{rightAction\_algebraMap}, \textsf{instIsScalarTowerOppRight}).
+\end{proof}
+
+\begin{proposition}[cas du foncteur de tensorisation]\lf{isRFoncteur\_tensoringP, prop2\_1\_tensoringP, EilenbergWatts.lean}
+\textsf{tensoringP R B A P} est un $R$-foncteur et $P\otimes_A A$ hérite de la structure de
+$(B,A)/R$-bimodule de la proposition 2.1.
+\end{proposition}
+
+\subsection{Étapes 1 et 2 : la transformation naturelle $\Phi$}
+\label{sub:phi}
+
+\begin{definition}[construction de $\widetilde\Phi_M$]\lf{lambdaMLinear, lambdaM, lambdaMLinear\_add, EilenbergWatts.lean}
+Pour $m\in M$, on pose $\lambda_m\colon A\to M$, $x\mapsto xm$ ; c'est un morphisme
+$A$-linéaire, et $m\mapsto\lambda_m$ est additif. L'application
+\[
+\widetilde\Phi_M\colon F(A)\times M\longrightarrow F(M),\qquad (y,m)\mapsto F(\lambda_m)(y)
+\]
+est $R$-bilinéaire en $(y,m)$ : c'est \phiName{tildeRaw}.
+\end{definition}
+
+\begin{proposition}[équilibrage et factorisation]\lf{lambdaMLinear\_comp\_rightMul, \phiName{tildeRaw\_balanced}, \phiName{tilde}, \phiName{tilde\_tmul}, \phiName{BLinear}, EilenbergWatts.lean}
+On a $\lambda_m\circ\rho_a=\lambda_{am}$ (\textsf{lambdaMLinear\_comp\_rightMul}), donc
+$\widetilde\Phi_M(y\cdot a,m)=\widetilde\Phi_M(y,am)$ : l'application $\widetilde\Phi_M$ est
+équilibrée et factorise, par la propriété universelle du \S\ref{sub:tensoringP}, en une application
+$R$-linéaire
+\[
+\phiName{tilde}_M\colon F(A)\otimes_A M\longrightarrow F(M),\qquad y\otimes m\mapsto F(\lambda_m)(y),
+\]
+compatible avec l'action de $B$ ($B$-linéarité : \phiName{BLinear}).
+\end{proposition}
+
+\begin{proposition}[naturalité]\lf{comp\_lambdaMLinear, \phiName{tilde\_nat}, \phiName{NatTrans}, EilenbergWatts.lean}
+Pour tout morphisme $f\colon M\to N$ on a $f\circ\lambda_m=\lambda_{f(m)}$
+(\textsf{comp\_lambdaMLinear}), d'où
+$\phiName{tilde}_N\circ(\mathrm{id}\otimes f)=F(f)\circ\phiName{tilde}_M$. Ces applications
+s'assemblent en une transformation naturelle notée \phiName{NatTrans}.
+\end{proposition}
+
+\begin{remarque}[construction inconditionnelle]
+La construction de $\Phi$ (\S\ref{sub:phi}) est entièrement indépendante de l'hypothèse (2) : les
+étapes 1 et 2 du compte-rendu ne requièrent que $F$ soit un $R$-foncteur. En revanche, l'énoncé
+sans hypothèse serait faux : pour $F=\Hom_A(M,-)$ muni d'une présentation infinie
+$A^{(J)}\to A^{(I)}\to M\to 0$, l'application $\phiName{tilde}_M$ n'est pas bijective.
+\end{remarque}
+
+\subsection{Étape 3 : encodage de l'hypothèse (2) et adjonction tenseur--Hom}
+\label{sub:etape3}
+
+\begin{definition}[hypothèse (2) décomposée]\lf{PreservesArbitraryCoproducts, IsRightExact, EilenbergWatts.lean}
+L'hypothèse (2) est encodée sous forme de deux classes :
+\textsf{PreservesArbitraryCoproducts F} := « pour tout type $\iota$, $F$ préserve les colimites de
+forme $\mathrm{Discrete}\,\iota$ » (en Lean
+\textsf{PreservesColimitsOfShape (Discrete\ensuremath{\,\iota}) F} ; indice arbitraire, fini
+\emph{ou infini} -- première moitié, employée à l'étape 3.b) et
+\textsf{IsRightExact F} := \textsf{PreservesFiniteColimits F} (seconde moitié, employée à l'étape
+3.c).
+\end{definition}
+
+\begin{remarque}[choix de \textsf{PreservesFiniteColimits}]
+Pour un foncteur additif entre catégories abéliennes, les sommes directes finies sont déjà
+préservées (\textsf{Functor.Additive.map\_sum}) ; « préserve les colimites finies » se réduit donc à
+« préserve les cokernels », c'est-à-dire à l'exactitude à droite. C'est la convention de Mathlib
+(\textsf{Mathlib/CategoryTheory/Limits/ExactFunctor.lean}), et c'est précisément ce dont l'étape 3.c
+a besoin pour écrire $F(M)=\operatorname{coker}\big(F(A^{(J)})\to F(A^{(I)})\big)$.
+\end{remarque}
+
+\begin{definition}[foncteur droit de l'adjonction]\lf{homBFunctor, instModuleA\_\allowbreak linearMap, EilenbergWatts.\allowbreak lean}
+Le foncteur \textsf{homBFunctor R B A P} $\colon B\text{-}\Mod\to A\text{-}\Mod$ envoie $N$ sur
+$\Hom_B(P,N)$, muni de l'action à gauche de $A$ héritée de l'action à droite de $A$ sur $P$ :
+$(a\cdot\varphi)(p)=\varphi(p\cdot a)$.
+\end{definition}
+
+\begin{theoreme}[adjonction]\lf{tensorHomEquiv, tensoringP\_adj\_homB, EilenbergWatts.lean}
+Il existe une adjonction \textsf{tensoringP R B A P $\dashv$ homBFunctor R B A P},
+$\Hom_B(P\otimes_A M,N)\simeq\Hom_A(M,\Hom_B(P,N))$.
+\end{theoreme}
+
+\begin{proposition}[les deux moitiés de l'hypothèse (2) pour $P\otimes_A-$]\lf{tensoringP\_preserves\_coproducts, tensoringP\_rightExact, EilenbergWatts.lean}
+\textsf{tensoringP R B A P} préserve les sommes directes quelconques et est exact à droite.
+\end{proposition}
+\begin{proof}
+Un adjoint à gauche préserve toutes les colimites
+(\textsf{Adjunction.leftAdjoint\_\allowbreak preservesColimits}) ; la version finie s'obtient par
+\textsf{PreservesColimitsOfSize.\allowbreak preservesFiniteColimits}, qui adapte les univers.
+\end{proof}
+
+\begin{proposition}[étape 3.a : $\Phi_A$ est un isomorphisme]\lf{\phiName{A\_bijective}, \phiName{A\_isIso}, EilenbergWatts.lean}
+L'application $\phiName{A}_M$ est bijective pour $M=A$ (\phiName{A\_bijective}) ; donc, en
+formulation catégorique, $\phiName{A}$ est un isomorphisme (\phiName{A\_isIso}).
+\end{proposition}
+
+\begin{proposition}[étape 3.b : $\Phi$ est un isomorphisme sur les modules libres]\lf{freeDiagram, \phiName{is\_Iso\_free}, EilenbergWatts.lean}
+Pour tout type $I$ et sous l'hypothèse \textsf{PreservesArbitraryCoproducts F}, l'application
+$\phiName{tilde}_{A^{(I)}}$ est un isomorphisme (\phiName{is\_Iso\_free}).
+\end{proposition}
+\begin{proof}
+On utilise le carré naturel des coproduits : la ligne du haut est la colimite du composé
+\textsf{freeDiagram I $\gg$ tensoringP R B A F(A)} et celle du bas \textsf{freeDiagram I $\gg$ F},
+où \textsf{freeDiagram I} est le diagramme constant de forme $\mathrm{Discrete}\,I$ en
+${}_AA$. Les flèches verticales sont les isomorphismes fournis par \textsf{preservesColimitIso} (à
+gauche car \textsf{tensoringP} est adjoint à gauche, à droite par l'hypothèse (2)). La
+transformation \phiName{NatTrans} transportée le long du diagramme est composante par composante
+$\phiName{A}$, donc un isomorphisme (étape 3.a) ; son \textsf{colimMap} l'est aussi
+(\textsf{isIso\_colimMap}), d'où le résultat par conjugaison.
+\end{proof}
+
+\begin{remarque}[contournement de \textsf{IsScalarTower R A A}]
+Mathlib ne déclare pas globalement d'instance \textsf{IsScalarTower R A A} (les choix divergent).
+Le fichier contourne la difficulté par une instance locale \textsf{instIsScalarTowerSelf} sur le
+module \textsf{unitModule}.
+\end{remarque}
+
+\subsection{Le lemme des cinq}
+\label{sub:fivelemma}
+
+\begin{lemme}[version unbundled]\lf{fiveLemma, FiveLemma.lean}
+Soient $f_1,\dots,f_4$ et $g_1,\dots,g_4$ deux chaînes de morphismes de $A$-modules à gauche et
+$i_1,\dots,i_5$ un morphisme de chaînes, c'est-à-dire cinq carrés commutants. Si les deux lignes
+sont exactes, si $i_1$ est surjectif, $i_2$ et $i_4$ bijectifs et $i_5$ injectif, alors $i_3$ est
+bijectif.
+\end{lemme}
+\begin{proof}
+On oublie la structure de $A$-module (\textsf{LinearMap.toAddMonoidHom}) et on applique
+\textsf{AddMonoidHom.bijective\_\allowbreak of\_surjective\_\allowbreak of\_bijective\_\allowbreak of\_bijective\_of\_injective}
+(\textsf{Mathlib/Algebra/FiveLemma.lean}).
+\end{proof}
+
+\begin{lemme}[version catégorique]\lf{fiveLemma\_moduleCat, FiveLemma.lean}
+Dans la catégorie abélienne \textsf{ModuleCat A}, pour deux suites exactes de longueur $4$ reliées
+par un morphisme $\varphi$, si $\varphi_0$ est un épimorphisme, $\varphi_1$ et $\varphi_3$ des
+isomorphismes et $\varphi_4$ un monomorphisme, alors $\varphi_2$ est un isomorphisme.
+\end{lemme}
+\begin{proof}
+Corollaire direct de
+\textsf{CategoryTheory.Abelian.isIso\_of\_epi\_\allowbreak of\_isIso\_of\_isIso\_of\_mono} via
+l'instance \textsf{ModuleCat.abelian}.
+\end{proof}
+
+\begin{remarque}[aucune circularité possible]
+\textsf{FiveLemma.lean} n'importe que du Mathlib (\textsf{Mathlib.Algebra.\allowbreak FiveLemma},
+\textsf{Mathlib.Algebra.Category.\allowbreak ModuleCat.Abelian},
+\textsf{Mathlib.CategoryTheory.Abelian.\allowbreak DiagramLemmas.Four}) : il n'est pas importé par
+\textsf{EilenbergWatts.lean} et ne le sera jamais.
+\end{remarque}
+
+\subsection{Énoncé du théorème et état de la preuve}
+\label{sub:etat-ew}
+
+\begin{remarque}[théorème d'Eilenberg--Watts, état de la formalisation]\label{rem:ew}
+Les étapes 1, 2, 3.a et 3.b du compte-rendu sont formalisées, ainsi que les deux moitiés de
+l'hypothèse (2) pour le foncteur de tensorisation. \textbf{L'étape 3.c ne l'est pas} : elle
+exigerait (i) la présentation libre $A^{(J)}\to A^{(I)}\to M\to 0$ d'un $A$-module quelconque,
+(ii) l'assemblage du diagramme à deux lignes exactes et (iii) l'appel à
+\textsf{fiveLemma\_moduleCat} pour conclure que $\phiName{tilde}_M$ est un isomorphisme, puis le
+transport le long de l'isomorphisme naturel $F\simeq F(A)\otimes_A-$ dans le sens
+(1) $\Rightarrow$ (2).
 \end{remarque}
 
 \section{Algèbres de Morita}
@@ -448,7 +689,7 @@ $f$ et $g$ ; leur associativité repose exactement sur les règles d'associativi
 $(p\cdot q)\cdot p' = p\cdot(q\cdot p')$ et $(q\cdot p)\cdot q' = q\cdot(p\cdot q')$, combinées à
 l'associativité de $A$ et $B$ et à la bilinéarité de $f$ et $g$. Les composantes hors-diagonale
 utilisent les règles d'associativité mixedes $d.\mathit{assoc\_left}$ et $d.\mathit{assoc\_right}$.
-Dans Lean, chaque composante est discharged par \texttt{simp} suivi de \texttt{abel}.
+Dans Lean, chaque composante est discharged par \textsf{simp} suivi de \textsf{abel}.
 \end{proof}
 
 \begin{proposition}[structure d'anneau et d'$R$-algèbre]\lf{MoritaAlg.instRing, instAlgebra, MoritaAlgebra.lean}
@@ -457,7 +698,7 @@ distribution, élément unité) et la structure de $R$-algèbre est compatible g
 l'action de $R$ sur $P$ et $Q$.
 \end{proposition}
 \begin{proof}
-La distributivité et l'associativité se vérifient composante par composante (\texttt{abel}). La
+La distributivité et l'associativité se vérifient composante par composante (\textsf{abel}). La
 compatibilité $r\cdot x = \iota(r)\cdot x$ (où $\iota:R\to$ algèbre de Morita envoie $r$ sur
 $\begin{pmatrix}r&0\\0&r\end{pmatrix}$) utilise précisément $d.\mathit{central\_P}$ et
 $d.\mathit{central\_Q}$.
@@ -468,8 +709,8 @@ Ces résultats formalisent la direction « donnée de pré-équivalence $\Righta
 de la proposition 1.4.1 du document. La réciproque, ainsi que les équivalences de catégories
 $R$-$\peq$ $\simeq$ $R$-$\algstar$ (théorèmes 1.4.2 et 1.4.4), ne sont \emph{pas} formalisées : elles
 exigent la théorie des bimodules projectifs de type fini. Les catégories elles-mêmes sont, elles,
-formalisées (§\ref{sub:categories}) ; le foncteur $\mathfrak{M}$ (\texttt{MoritaFunctor}) et l'objet
-$\mathfrak{P}$ (\texttt{piercePreEqCat}) de la décomposition de Pierce le sont déjà
+formalisées (§\ref{sub:categories}) ; le foncteur $\mathfrak{M}$ (\textsf{MoritaFunctor}) et l'objet
+$\mathfrak{P}$ (\textsf{piercePreEqCat}) de la décomposition de Pierce le sont déjà
 (§\ref{sub:foncteurs}).
 \end{remarque}
 
@@ -513,17 +754,17 @@ l'algèbre de Morita.
 \begin{proof}
 Chaque égalité se vérifie par un calcul direct dans $\Mat$ (les produits $e\,x\,e$ etc. ne
 laissent que la composante correspondante). La somme des quatre projectés recompose $x$ composante
-par composante. En Lean, la décomposition globale est \texttt{Pierce.decomposition} injectée dans
+par composante. En Lean, la décomposition globale est \textsf{Pierce.decomposition} injectée dans
 $\Mat$, qui porte une instance $\Mat.\mathit{Ring}$.
 \end{proof}
 
 \subsection{Les catégories $R$-$\peq$ et $R$-$\algstar$ (1.4.1)}\label{sub:categories}
 
 \begin{definition}[catégorie $R$-$\peq$ des données de pré-équivalence]\lf{PreEqCat, PreEqHom, PreEqHom.map\_apb, PreEqHom.map\_bqa, Category.lean}
-La catégorie $R$-$\peq$ (notation \texttt{PreEqCat R}) a pour objets les données de pré-équivalence
-$(A,B,P,Q,f,g)$ sur $R$, portées par le \texttt{MoritaContext} de $R$-algèbres $A$, $B$ et de
+La catégorie $R$-$\peq$ (notation \textsf{PreEqCat R}) a pour objets les données de pré-équivalence
+$(A,B,P,Q,f,g)$ sur $R$, portées par le \textsf{MoritaContext} de $R$-algèbres $A$, $B$ et de
 bimodules $R$-centraux $P$ ($A$-$B$) et $Q$ ($B$-$A$). Ses morphismes
-$\omega=(\omega_A,\omega_B,\omega_P,\omega_Q)$ sont les quadruples (\texttt{PreEqHom}) où
+$\omega=(\omega_A,\omega_B,\omega_P,\omega_Q)$ sont les quadruples (\textsf{PreEqHom}) où
 $\omega_A:A\to A'$ et $\omega_B:B\to B'$ sont des morphismes d'anneaux, $\omega_P:P\to P'$ et
 $\omega_Q:Q\to Q'$ sont additifs et compatibles avec les structures bimodules, vérifiant les deux
 relations de compatibilité
@@ -531,31 +772,31 @@ relations de compatibilité
 Les relations bilinéaires du document
 $\omega_P(a\cdot p\cdot b)=\omega_A(a)\cdot\omega_P(p)\cdot\omega_B(b)$ et
 $\omega_Q(b\cdot q\cdot a)=\omega_B(b)\cdot\omega_Q(q)\cdot\omega_A(a)$
-sont des \emph{lemmes dérivés} (\texttt{PreEqHom.map\_apb}, \texttt{PreEqHom.map\_bqa}).
+sont des \emph{lemmes dérivés} (\textsf{PreEqHom.map\_apb}, \textsf{PreEqHom.map\_bqa}).
 \end{definition}
 
 \begin{definition}[catégorie $R$-$\algstar$ des algèbres pointées]\lf{PointedAlgCat, PointedAlgCat.instCategory, toPointedAlgebra, ofPointedAlgebra, Category.lean}
-La catégorie $R$-$\algstar$ (notation \texttt{PointedAlgCat R}) a pour objets les couples
+La catégorie $R$-$\algstar$ (notation \textsf{PointedAlgCat R}) a pour objets les couples
 $(A,e)$ avec $A$ une $R$-algèbre et $e\in A$ idempotent ; ses morphismes sont les
-\texttt{PointedAlgebraHom} ($f(e_A)=e_B$). Les foncteurs d'oubli et de reconstruction
-\texttt{toPointedAlgebra} et \texttt{ofPointedAlgebra} relient $R$-$\algstar$ aux
-\texttt{PointedAlgebra} de \texttt{Pointed.lean}. La structure de catégorie est enregistrée
-(\texttt{Category (PointedAlgCat R)}) ; l'extensionnalité des morphismes s'obtient par
-irrélevance de la preuve (\texttt{PointedAlgebraHom.ext}, \texttt{PreEqHom.ext}).
+\textsf{PointedAlgebraHom} ($f(e_A)=e_B$). Les foncteurs d'oubli et de reconstruction
+\textsf{toPointedAlgebra} et \textsf{ofPointedAlgebra} relient $R$-$\algstar$ aux
+\textsf{PointedAlgebra} de \textsf{Pointed.lean}. La structure de catégorie est enregistrée
+(\textsf{Category (PointedAlgCat R)}) ; l'extensionnalité des morphismes s'obtient par
+irrélevance de la preuve (\textsf{PointedAlgebraHom.ext}, \textsf{PreEqHom.ext}).
 \end{definition}
 
 \begin{definition}[sous-catégories pleines $R$-$\mathfrak{Mor}$ et $R$-$\mathfrak{eq}$]\lf{moritaObjProp, MoritaAlgSubcat, eqDataObjProp, EqSubcat, Category.lean}
-Les sous-catégories pleines (\texttt{FullSubcategory}) de \texttt{PointedAlgCat R} et
-\texttt{PreEqCat R} sélectionnent, d'une part les objets dont l'idempotent est plein
-(\texttt{IsMoritaAlgebra}, §\ref{sub:mat}), d'autre part les données d'équivalence
-(surjectivité de $f$ et de $g$, cf. \texttt{EquivalenceContext}). Leurs structures de catégorie
-sont fournies automatiquement par \texttt{FullSubcategory.category}.
+Les sous-catégories pleines (\textsf{FullSubcategory}) de \textsf{PointedAlgCat R} et
+\textsf{PreEqCat R} sélectionnent, d'une part les objets dont l'idempotent est plein
+(\textsf{IsMoritaAlgebra}, §\ref{sub:mat}), d'autre part les données d'équivalence
+(surjectivité de $f$ et de $g$, cf. \textsf{EquivalenceContext}). Leurs structures de catégorie
+sont fournies automatiquement par \textsf{FullSubcategory.category}.
 \end{definition}
 
 \subsection{Les foncteurs $\mathfrak{M}$ et $\mathfrak{P}$ (théorème 1.4.2)}\label{sub:foncteurs}
 
 \begin{definition}[le foncteur $\mathfrak{M}$]\lf{MoritaFunctor, MObj, MMap, Foncteurs.lean}
-Le foncteur $\mathfrak{M}\colon R\text{-}\peq\to R\text{-}\algstar$ (notation \texttt{MoritaFunctor})
+Le foncteur $\mathfrak{M}\colon R\text{-}\peq\to R\text{-}\algstar$ (notation \textsf{MoritaFunctor})
 envoie une donnée de pré-équivalence $S=(A,B,P,Q,f,g)$ sur l'algèbre pointée
 $(\Mat(d_S),\,\Mat.\mathit{idem})$ où $\Mat.\mathit{idem}=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$
 est l'idempotent fondamental du §\ref{sub:mat}. Sur les morphismes,
@@ -572,36 +813,36 @@ pose les composantes croisées
 \[
 eAf:=\{x\in A\mid e\,x\,f=x\},\qquad fAe:=\{x\in A\mid f\,x\,e=x\},
 \]
-qui sont des sous-$R$-modules de $A$ (notation \texttt{eAf}, \texttt{fAe}). L'objet
-$\mathfrak{P}(A,e,f)$ de $R$-$\peq$ (notation \texttt{piercePreEqCat}) est le contexte de Morita
+qui sont des sous-$R$-modules de $A$ (notation \textsf{eAf}, \textsf{fAe}). L'objet
+$\mathfrak{P}(A,e,f)$ de $R$-$\peq$ (notation \textsf{piercePreEqCat}) est le contexte de Morita
 \[
 \big(\mathrm{corner}\,e,\ \mathrm{corner}\,f,\ eAf,\ fAe,\ u,\ v\big),
 \]
-où les deux algèbres sont les anneaux-coin \texttt{corner e} et \texttt{corner f} (cf.
+où les deux algèbres sont les anneaux-coin \textsf{corner e} et \textsf{corner f} (cf.
 §\ref{sub:coin}), les bimodules $P=eAf$ et $Q=fAe$ sont munis de leurs structures de bimodules
 ($A$-$\mathrm{corner}\,f$ pour $P$, $\mathrm{corner}\,f$-$A$ pour $Q$, etc.), et les produits
-croisés sont $u(p,q)=p\,q\in eAe$ et $v(q,p)=q\,p\in fAf$ (notation \texttt{pierceData}). Les lois
-de bimodules, la $R$-centralité (\texttt{central\_P}, \texttt{central\_Q}) et les règles
+croisés sont $u(p,q)=p\,q\in eAe$ et $v(q,p)=q\,p\in fAf$ (notation \textsf{pierceData}). Les lois
+de bimodules, la $R$-centralité (\textsf{central\_P}, \textsf{central\_Q}) et les règles
 d'associativité de $u$ et $v$ sont démontrées.
 \end{definition}
 
 \begin{definition}[le foncteur $\mathfrak{P}$]\lf{PierceFunctor, pierceObj, PierceMap, cornerMapRingHom, eAfMap, fAeMap, Foncteurs.lean}
 Le foncteur $\mathfrak{P}\colon R\text{-}\algstar\to R\text{-}\peq$ (notation
-\texttt{PierceFunctor}) envoie une algèbre pointée $(A,e)$ sur l'objet de Pierce construit pour la
+\textsf{PierceFunctor}) envoie une algèbre pointée $(A,e)$ sur l'objet de Pierce construit pour la
 paire d'idempotents indépendants $(e,\,1-e)$ :
 \[
 \mathfrak{P}(A,e)=\big(\mathrm{corner}\,e,\ \mathrm{corner}\,(1-e),\ eA(1-e),\ (1-e)Ae,\ u,\ v\big),
 \]
 c'est-à-dire $\mathfrak{P}(A,e)=\mathfrak{P}(A,e,1-e)$ de la définition précédente (notation
-\texttt{pierceObj}) ; les deux anneaux-coin sont les facteurs de Pierce de $A$. Un morphisme pointé
+\textsf{pierceObj}) ; les deux anneaux-coin sont les facteurs de Pierce de $A$. Un morphisme pointé
 $\varphi:(A,e)\to(A',e')$, c'est-à-dire $\varphi(e)=e'$, est envoyé sur le quadruple des restrictions
 de $\varphi$ aux quatre composantes,
 \[
 \mathfrak{P}(\varphi)=\big(\varphi|_{eAe},\ \varphi|_{(1-e)A(1-e)},\ \varphi|_{eA(1-e)},\ \varphi|_{(1-e)Ae}\big),
 \]
-soit le morphisme $\texttt{PreEqHom}$ construit à partir de $\texttt{cornerMapRingHom}\,\varphi$,
-$\texttt{cornerMapRingHom}\,\varphi$, $\texttt{eAfMap}\,\varphi$ et $\texttt{fAeMap}\,\varphi$
-(notation \texttt{PierceMap}). Les lois de foncteur ($\mathfrak{P}(\mathrm{id})=\mathrm{id}$ et
+soit le morphisme $\textsf{PreEqHom}$ construit à partir de $\textsf{cornerMapRingHom}\,\varphi$,
+$\textsf{cornerMapRingHom}\,\varphi$, $\textsf{eAfMap}\,\varphi$ et $\textsf{fAeMap}\,\varphi$
+(notation \textsf{PierceMap}). Les lois de foncteur ($\mathfrak{P}(\mathrm{id})=\mathrm{id}$ et
 $\mathfrak{P}(\zeta\circ\varphi)=\mathfrak{P}(\zeta)\circ\mathfrak{P}(\varphi)$) sont démontrées,
 par extensionnalité sur les coins et sur les composantes.
 \end{definition}
@@ -636,9 +877,9 @@ x=\begin{psmallmatrix} a & p \\ q & b\end{psmallmatrix},\qquad
 a\in eAe,\quad p\in eA(1-e),\quad q\in(1-e)Ae,\quad b\in(1-e)A(1-e).
 \]
 
-\emph{Sens direct} (\texttt{counitMap}) : $\varepsilon_T(x)=a+p+q+b$, la somme des quatre composantes
+\emph{Sens direct} (\textsf{counitMap}) : $\varepsilon_T(x)=a+p+q+b$, la somme des quatre composantes
 replongées dans $A$ — c'est l'isomorphisme de décomposition de Pierce. \emph{Sens réciproque}
-(\texttt{counitInv}) : $x\mapsto(exe,\ ex(1-e),\ (1-e)xe,\ (1-e)x(1-e))$, ses quatre composantes de
+(\textsf{counitInv}) : $x\mapsto(exe,\ ex(1-e),\ (1-e)xe,\ (1-e)x(1-e))$, ses quatre composantes de
 Pierce.
 
 \emph{Que les deux composées soient l'identité.} Pour
@@ -648,22 +889,22 @@ composante par composante, à l'absorption par son propre couple d'idempotents
 $(1-e)\,x_{bb}\,(1-e)=x_{bb}$). Il reste une identité non commutative dans un anneau : le produit des
 matrices développe seize termes dont les douze termes croisés s'annulent exactement par ces
 propriétés d'absorption et l'orthogonalité $e(1-e)=(1-e)e=0$. Le calcul est confié à
-\texttt{noncomm\_ring}, augmenté du lemme d'orthogonalité de Pierce ci-dessus. Pour
+\textsf{noncomm\_ring}, augmenté du lemme d'orthogonalité de Pierce ci-dessus. Pour
 $\varepsilon_T\circ\varepsilon_T^{-1}=\mathrm{id}_T$, la somme des quatre composantes recompose tout
-élément : c'est précisément \texttt{MoritaAlg.pierce\_sum}, elle-même conséquence de
-\texttt{Pierce.decomposition}.
+élément : c'est précisément \textsf{MoritaAlg.pierce\_sum}, elle-même conséquence de
+\textsf{Pierce.decomposition}.
 \end{proof}
 
 \begin{remarque}[théorème 1.4.2, état restant]\label{rem:etat142}
-Le foncteur $\mathfrak{M}$ (\texttt{MoritaFunctor}) est \emph{entièrement formalisé} (action sur les
-objets et sur les morphismes) ; le foncteur $\mathfrak{P}$ (\texttt{PierceFunctor}) l'est
-à son tour, à la fois sur les objets (\texttt{pierceObj}) et sur les morphismes
-(\texttt{PierceMap}) ; et le counit $\varepsilon_T:\mathfrak{M}(\mathfrak{P}(T))\simeq T$ est
+Le foncteur $\mathfrak{M}$ (\textsf{MoritaFunctor}) est \emph{entièrement formalisé} (action sur les
+objets et sur les morphismes) ; le foncteur $\mathfrak{P}$ (\textsf{PierceFunctor}) l'est
+à son tour, à la fois sur les objets (\textsf{pierceObj}) et sur les morphismes
+(\textsf{PierceMap}) ; et le counit $\varepsilon_T:\mathfrak{M}(\mathfrak{P}(T))\simeq T$ est
 démontré. \textbf{Manquent} l'unité $\eta_S:S\simeq\mathfrak{P}(\mathfrak{M}(S))$ du côté des
 données de pré-équivalence, les triangles d'isomorphisme
 ($\mathfrak{M}\circ\mathfrak{P}\Rightarrow\mathrm{id}$ et
 $\mathfrak{P}\circ\mathfrak{M}\Rightarrow\mathrm{id}$) et l'équivalence
-\texttt{moritaEquivalence} : cela exige la théorie des bimodules projectifs de type fini du
+\textsf{moritaEquivalence} : cela exige la théorie des bimodules projectifs de type fini du
 théorème 1.3.2. Les briques correspondantes sont en place (§\ref{sec:briques}), mais les énoncés des
 théorèmes 1.3.1 à 1.3.5 ne sont pas encore formalisés.
 \end{remarque}
@@ -701,7 +942,7 @@ x = exe + ex(1-e) + (1-e)xe + (1-e)x(1-e).
 On regroupe par facteurs à droite : $exe + ex(1-e) = ex\big(e+(1-e)\big) = ex$ et
 $(1-e)xe + (1-e)x(1-e) = (1-e)x\big(e+(1-e)\big) = (1-e)x$. La somme vaut donc
 $ex + (1-e)x = \big(e+(1-e)\big)x = x$. (Identité valable sans hypothèse sur $e$ ; dans Lean,
-\texttt{noncomm\_ring}.)
+\textsf{noncomm\_ring}.)
 \end{proof}
 
 \begin{lemme}[règles de fermeture]\lf{left\_of, right\_of, Pierce.lean}
@@ -721,7 +962,7 @@ Si $L$ et $R$ sont idempotents, et si $LxR=x$ et $LyR=y$, alors $L(xy)R=xy$.
 \begin{proof}
 On calcule $L(xy)R = L\big(x(yR)\big) = (Lx)(yR) = x(yR) = xy$ : la règle (i) appliquée à $L$
 donne $Lx=x$ (de $LxR=x$), la règle (ii) appliquée à $R$ donne $yR=y$ (de $LyR=y$). La version
-croisée \texttt{mul\_cross} — $x$ stable par $z\mapsto LzR$, $y$ stable par $z\mapsto SyT$, avec
+croisée \textsf{mul\_cross} — $x$ stable par $z\mapsto LzR$, $y$ stable par $z\mapsto SyT$, avec
 $L$ et $T$ idempotents, conclusion $L(xy)T=xy$ — se démontre de la même façon, et c'est elle qui
 sert aux applications $u$ et $v$.
 \end{proof}
@@ -734,9 +975,9 @@ Les composantes $eAe$ et $(1-e)A(1-e)$ sont stables par produit. De plus :
 \end{itemize}
 \end{proposition}
 \begin{proof}
-La stabilité de $eAe$ est \texttt{mul\_of} avec $L=R=e$ ; celle de $(1-e)A(1-e)$ est
-\texttt{mul\_of} avec $L=R=1-e$ (via \texttt{oneSubE\_idem}). Les inclusions $u$ et $v$ sont
-\texttt{mul\_cross} avec $(L,R,S,T)=(e,1-e,1-e,e)$ et $(1-e,e,e,1-e)$.
+La stabilité de $eAe$ est \textsf{mul\_of} avec $L=R=e$ ; celle de $(1-e)A(1-e)$ est
+\textsf{mul\_of} avec $L=R=1-e$ (via \textsf{oneSubE\_idem}). Les inclusions $u$ et $v$ sont
+\textsf{mul\_cross} avec $(L,R,S,T)=(e,1-e,1-e,e)$ et $(1-e,e,e,1-e)$.
 \end{proof}
 
 \begin{definition}[$AeA=A$ : $e$ est plein]\lf{Pierce.IsFull, Pierce.lean}
@@ -749,20 +990,20 @@ C'est la traduction fidèle de la condition « $AeA=A$ » de la définition 1.4.
 \end{definition}
 
 \begin{remarque}
-On utilise la fermeture additive d'un sous-monoïde (\texttt{AddSubmonoid.closure}) plutôt que
-\texttt{Ideal.span} : dans Mathlib un idéal d'un anneau non commutatif est un idéal à gauche,
+On utilise la fermeture additive d'un sous-monoïde (\textsf{AddSubmonoid.closure}) plutôt que
+\textsf{Ideal.span} : dans Mathlib un idéal d'un anneau non commutatif est un idéal à gauche,
 tandis que $AeA$ est l'idéal \emph{bilatère} engendré par $e$.
 \end{remarque}
 
 \begin{proposition}[constructions de $\IsFull$]\lf{IsFull.of\_two, IsFull.of\_sum, IsFull.of\_list, Pierce.lean}
 Si $1 = a_1 e b_1 + a_2 e b_2$ (resp. $1=\sum_i a_i e b_i$, somme finie de produits), alors
-$\IsFull(e)$. Le lemme \texttt{IsFull.of\_list} déduit $\IsFull(e)$ d'une liste $l$ de couples
+$\IsFull(e)$. Le lemme \textsf{IsFull.of\_list} déduit $\IsFull(e)$ d'une liste $l$ de couples
 $(a,b)$ avec $\sum (a_i e b_i) = 1$, forme fournie par la surjectivité « somme finie » de $f$ et $g$.
 \end{proposition}
 \begin{proof}
 Chaque produit $a_i e b_i$ appartient à l'ensemble générateur, donc sa fermeture additive contient
-la somme $\sum_i a_i e b_i = 1$. Pour \texttt{IsFull.of\_list}, on procède par induction sur la
-liste (cas nil : $0 \in$ fermeture ; cas cons : \texttt{add\_mem}).
+la somme $\sum_i a_i e b_i = 1$. Pour \textsf{IsFull.of\_list}, on procède par induction sur la
+liste (cas nil : $0 \in$ fermeture ; cas cons : \textsf{add\_mem}).
 \end{proof}
 
 
@@ -796,7 +1037,7 @@ z = eze = ez\Big(\sum_i a_i(1-e)b_i\Big)e
 \]
 Posons $x_i=e z a_i(1-e)$ et $y_i=(1-e)b_i e$. Como $(1-e)^2=1-e$, on a $ex_i(1-e)=x_i$ donc
 $x_i\in eA(1-e)$ ; et $(1-e)y_i e=y_i$ donc $y_i\in(1-e)Ae$. Dans Lean, la somme finie est
-construite par induction sur la liste de \texttt{IsFull.exists\_list}.
+construite par induction sur la liste de \textsf{IsFull.exists\_list}.
 \end{proof}
 
 \begin{theoreme}[surjectivité de $v$]\lf{surj\_v, PierceSurj.lean}
@@ -815,7 +1056,7 @@ Pour $(M,e)$ une algèbre de Morita (c'est-à-dire $\IsFull(e)$ et $\IsFull(1-e)
 morphismes produits $u$ et $v$ sont surjectifs (au sens des sommes finies ci-dessus).
 \end{proposition}
 \begin{proof}
-C'est la conjonction de \texttt{surj\_u} et \texttt{surj\_v}.
+C'est la conjonction de \textsf{surj\_u} et \textsf{surj\_v}.
 \end{proof}
 
 \begin{remarque}
@@ -834,13 +1075,13 @@ Dans l'algèbre de Morita $\Mat$, si $g$ est surjective alors $e=\begin{psmallma
 est plein ; si $f$ est surjective alors $1-e$ est plein.
 \end{proposition}
 \begin{proof}
-Par surjectivité de $g$ (forme « somme finie de produits », cf. \texttt{EquivalenceContext.g\_surj}),
+Par surjectivité de $g$ (forme « somme finie de produits », cf. \textsf{EquivalenceContext.g\_surj}),
 il existe une liste $l$ de couples $(q,p)$ avec $\sum_i g(q_i,p_i)=1$. On utilise les deux produits
 $e\cdot e\cdot e = e$ et, pour chaque couple $(q,p)$,
 $\begin{psmallmatrix}0&0\\q&0\end{psmallmatrix}\cdot e\cdot\begin{psmallmatrix}0&p\\0&0\end{psmallmatrix}
 = \begin{psmallmatrix}0&0\\0&g(q,p)\end{psmallmatrix}$ ; la somme sur la liste vaut
 $\begin{psmallmatrix}0&0\\0&1\end{psmallmatrix} = 1-e$. Donc $1 = e+(1-e)$ est dans la fermeture
-additive des produits $a e b$ : par \texttt{IsFull.of\_list}, $\IsFull(e)$.
+additive des produits $a e b$ : par \textsf{IsFull.of\_list}, $\IsFull(e)$.
 La moitié $f$ est symétrique, avec $(1-e)^3=1-e$ et une liste fournissant la composante $(1,1)$.
 \end{proof}
 
@@ -858,8 +1099,8 @@ $1-e=\Mat.\mathit{oneSubIdem}$.
 La réciproque (théorème 1.4.4, direction « algèbre de Morita $\Rightarrow$ donnée d'équivalence »)
 passe par le foncteur $\mathfrak{P}$ et la décomposition de Pierce ; sa partie « surjectivité de
 $u$ et $v$ » est formalisée ci-dessus, et l'objet $\mathfrak{P}(A,e,f)$ de la décomposition de Pierce
-est défini (\texttt{piercePreEqCat}, §\ref{sub:foncteurs}), mais le foncteur $\mathfrak{P}$
-(\texttt{PierceFunctor}, action sur les morphismes) lui-même exige la théorie des catégories de
+est défini (\textsf{piercePreEqCat}, §\ref{sub:foncteurs}), mais le foncteur $\mathfrak{P}$
+(\textsf{PierceFunctor}, action sur les morphismes) lui-même exige la théorie des catégories de
 modules et n'est pas formalisé.
 \end{remarque}
 
@@ -892,7 +1133,7 @@ formalisée ci-dessous (théorème \ref{thm:centre}).
 \subsection{L'anneau-coin $eMe$}\label{sub:coin}
 
 \begin{definition}[anneau-coin]\lf{corner, Corner.lean}
-Pour $e$ idempotent, l'\emph{anneau-coin} $eMe$ (noté \texttt{corner\,e} en Lean) est le type porté
+Pour $e$ idempotent, l'\emph{anneau-coin} $eMe$ (noté \textsf{corner\,e} en Lean) est le type porté
 par $\{x\in M \mid exe=x\}$, muni d'une structure d'anneau dont l'unité est $e$ (et non $1$). C'est
 la traduction du « sous-anneau de $M$ d'unité $e$ » du §1.1, et la résolution de l'obstacle « $eMe$
 n'est pas un sous-anneau de $M$ au sens de Mathlib ».
@@ -905,8 +1146,8 @@ sous-type $\{x\in M\mid exe=x\}$, c'est-à-dire à la composante $eAe$ de la dé
 \end{proposition}
 \begin{proof}
 Ce sont des égalités définitnelles (les opérations de l'anneau-coin sont celles de $M$ par
-construction). L'isomorphisme avec $eAe$ utilise les règles de fermeture \texttt{left\_of} et
-\texttt{right\_of} pour vérifier qu'un $x$ avec $exe=x$ est bien dans l'anneau-coin.
+construction). L'isomorphisme avec $eAe$ utilise les règles de fermeture \textsf{left\_of} et
+\textsf{right\_of} pour vérifier qu'un $x$ avec $exe=x$ est bien dans l'anneau-coin.
 \end{proof}
 
 \subsection{Le centre de l'anneau-coin (proposition 2.1.1)}\label{sub:21}
@@ -935,7 +1176,7 @@ $e\mu_i y m_j e\in eMe$, dont la centralité de $z$ déplace $ez$ ; la somme dou
 $\sum_i m_i e\mu_i=1$. \emph{Section.} On développe $e\,g(z)\,e=\sum_i e m_i z\mu_i e$, on commute
 $z$ à travers le bloc $e m_i e\in eMe$ (centralité), puis on factorise
 $(ze)\big(\sum_i m_i e\mu_i\big)e=(ze)\cdot 1\cdot e=z$. La version « anneau-coin »
-(\texttt{corner\_centerMap}) déduit $ez=z$, $ze=z$ et la centralité sur les blocs de la structure
+(\textsf{corner\_centerMap}) déduit $ez=z$, $ze=z$ et la centralité sur les blocs de la structure
 d'anneau-coin.
 \end{proof}
 
@@ -953,13 +1194,13 @@ $1=\sum_i m_i e\mu_i$. Autrement dit, $Z(M)\simeq Z(eMe)$ : c'est la proposition
 \end{theoreme}
 \begin{proof}
 L'application $c\mapsto e\,c$ est à valeurs dans l'anneau-coin
-(\texttt{mem\_corner\_of\_center}) et y est centrale
-(\texttt{mem\_corner\_of\_center\_central}). Réciproquement, $g(z)=\sum_i m_i z\mu_i$ est central
-dans $M$ et vérifie $e\,g(z)\,e=z$ (\texttt{corner\_centerMap}). Les deux compositions sont
+(\textsf{mem\_corner\_of\_center}) et y est centrale
+(\textsf{mem\_corner\_of\_center\_central}). Réciproquement, $g(z)=\sum_i m_i z\mu_i$ est central
+dans $M$ et vérifie $e\,g(z)\,e=z$ (\textsf{corner\_centerMap}). Les deux compositions sont
 l'identité : $g(f(c))=\sum_i m_i e c\mu_i=(\sum_i m_i e\mu_i)c=c$ (car $c$ est central), et
 $f(g(z))=e\,g(z)=e\,g(z)\,e=z$ (car $g(z)$ est central, donc $g(z)e=eg(z)$). La multiplicité et
 l'additivité de $f$ découlent de $e\,c_1\,e\,c_2=e\,c_1c_2$ et $e(c_1+c_2)=ec_1+ec_2$. L'ensemble
-de ces faits est assemblé en \texttt{centerCornerEquiv}.
+de ces faits est assemblé en \textsf{centerCornerEquiv}.
 \end{proof}
 
 \section{Bimodules inversibles et fidèle projectivité}\label{sec:bimodules}
@@ -968,21 +1209,21 @@ de ces faits est assemblé en \texttt{centerCornerEquiv}.
 
 \begin{definition}[bimodule sur un anneau non commutatif]\lf{Bimodule, Bimodule.toEnd, Bimodule.toTensorModule, ABRbimodule.lean}
 Soient $A$ et $B$ deux $R$-algèbres (non nécessairement commutatives) et $M$ un $R$-module. Un
-\textbf{$(A,B)$-bimodule sur $R$} (classe \texttt{Bimodule R A B M}) est un module à gauche $M$ sur
+\textbf{$(A,B)$-bimodule sur $R$} (classe \textsf{Bimodule R A B M}) est un module à gauche $M$ sur
 $A$ et à droite sur $B$ — ces deux actions étant compatibles sur $R$ et commutant entre elles
-(\texttt{IsScalarTower R A M}, \texttt{IsScalarTower R} $B^{\circ}$ \texttt{M}, \texttt{SMulCommClass A} $B^{\circ}$ \texttt{M}). La
+(\textsf{IsScalarTower R A M}, \textsf{IsScalarTower R} $B^{\circ}$ \textsf{M}, \textsf{SMulCommClass A} $B^{\circ}$ \textsf{M}). La
 structure d'anneau (et non d'$R$-algèbre) de $A$ et $B$ impose d'énoncer la structure bimodule via
 ces trois conditions. L'action d'un bimodule donne un morphisme d'anneaux
-$A\otimes_R B^{\circ}\to\End_R(M)$ (\texttt{Bimodule.toEnd}).
+$A\otimes_R B^{\circ}\to\End_R(M)$ (\textsf{Bimodule.toEnd}).
 \end{definition}
 
 \begin{definition}[produit tensoriel balancé]\lf{BalancedTensorProduct.rel, BalancedTensorProduct, BalancedTensorProduct.tmul, BalancedTensorProduct.smul\_tmul\_left, BalancedTensorProduct.lift, BalancedTensorProduct.ext, BalancedTensorProduct.lean}
 Pour un $(A,B)$-bimodule $P$ et un $(B,A)$-bimodule $Q$ sur deux $R$-algèbres non commutatives, le
 produit tensoriel balancé $P\otimes_B Q$ est le quotient $(P\otimes_R Q)\big/\langle
-(p\cdot b)\otimes q-p\otimes(b\cdot q)\rangle$ (\texttt{BalancedTensorProduct.rel}). Il est muni d'un
+(p\cdot b)\otimes q-p\otimes(b\cdot q)\rangle$ (\textsf{BalancedTensorProduct.rel}). Il est muni d'un
 $(A,A)$-bimodule et sa propriété universelle (factorisation des applications équilibrées) permet de
 définir des applications $P\otimes_B Q\to M$ par les tenseurs seuls
-(\texttt{BalancedTensorProduct.lift}, \texttt{ext}). L'associativité des produits tensoriels
+(\textsf{BalancedTensorProduct.lift}, \textsf{ext}). L'associativité des produits tensoriels
 balancés est établie au \S\ref{sub:assoc} ; la version rectangulaire $X\otimes_M Y$ au
 \S\ref{sub:rect}.
 \end{definition}
@@ -995,9 +1236,9 @@ isomorphismes de bimodules
 $\varphi\colon P\otimes_B Q\xrightarrow{\ \sim\ }A$ et $\psi\colon Q\otimes_A P\xrightarrow{\ \sim\ }B$,
 compatibles par associativité :
 $\varphi(x\otimes q)\cdot y = x\cdot\psi(q\otimes y)$ pour tous $x,y\in P$ et $q\in Q$. En Lean, la
-structure \texttt{IsInvertibleBimodule R A B P Q} porte les données des isomorphismes
-(\texttt{phi}, \texttt{psi}), de leur $\varphi$-à-gauche et $\psi$-à-droite linéarité
-(\texttt{phi\_smul}, \texttt{psi\_smul}) et de la condition d'associativité \texttt{compat}.
+structure \textsf{IsInvertibleBimodule R A B P Q} porte les données des isomorphismes
+(\textsf{phi}, \textsf{psi}), de leur $\varphi$-à-gauche et $\psi$-à-droite linéarité
+(\textsf{phi\_smul}, \textsf{psi\_smul}) et de la condition d'associativité \textsf{compat}.
 \end{definition}
 
 \begin{proposition}[relations de dualité]\lf{exists\_sum\_phi\_tmul\_eq\_one, exists\_sum\_psi\_tmul\_eq\_one, InvertibleBimodule.lean}
@@ -1008,7 +1249,7 @@ $(q_i)_i$ tels que $\sum_i\varphi(p_i\otimes q_i)=1_A$ et $\sum_i\psi(q_i\otimes
 \begin{proof}
 Par surjectivité de $\varphi$, $1_A$ est l'image d'un élément de $P\otimes_B Q$ ; or tout élément d'un
 tenseur balancé est une somme finie de tenseurs purs
-(\texttt{BalancedTensorProduct.exists\_sum\_tmul\_eq\_balanced}), appliquée à $\varphi^{-1}(1_A)$ (resp.
+(\textsf{BalancedTensorProduct.exists\_sum\_tmul\_eq\_balanced}), appliquée à $\varphi^{-1}(1_A)$ (resp.
 $\psi^{-1}(1_B)$).
 \end{proof}
 
@@ -1016,9 +1257,9 @@ $\psi^{-1}(1_B)$).
 
 \begin{definition}[modules projectifs]\lf{IsProjectiveLeft, IsProjectiveRight, IsProjectiveBimodule, ProjectiveModule.lean}
 Un $A$-module à gauche $M$ est \textbf{projectif à gauche} s'il est projectif vu comme $A$-module à
-gauche (\texttt{IsProjectiveLeft A M := Module.Projective A M}) ; un $B$-module à droite est
-projectif à droite s'il est projectif comme $B^{\circ}$-module à gauche (\texttt{IsProjectiveRight}).
-Un $(A,B)$-bimodule est \textbf{projectif} (\texttt{IsProjectiveBimodule}) s'il est projectif à gauche
+gauche (\textsf{IsProjectiveLeft A M := Module.Projective A M}) ; un $B$-module à droite est
+projectif à droite s'il est projectif comme $B^{\circ}$-module à gauche (\textsf{IsProjectiveRight}).
+Un $(A,B)$-bimodule est \textbf{projectif} (\textsf{IsProjectiveBimodule}) s'il est projectif à gauche
 et à droite.
 \end{definition}
 
@@ -1032,8 +1273,8 @@ $f_i(x)\cdot p_i=\varphi(x\otimes q_i)\cdot p_i=x\cdot\psi(q_i\otimes p_i)$, et 
 $\sum_i f_i(x)\cdot p_i=x\cdot\sum_i\psi(q_i\otimes p_i)=x$ : la famille $(p_i,f_i)_i$ est une
 \emph{base duale finie} de ${}_AP$. Le lemme de la base duale fournit l'inclusion
 $i\colon P\to_{\ell}(Fin\,n\to A)$ et le scindement $s\colon(Fin\,n\to A)\to_\ell P$, d'où la
-projectivité (\texttt{Module.Projective.of\_split}), et $s$ surjectif donne le type fini
-(\texttt{Module.Finite.of\_surjective}).
+projectivité (\textsf{Module.Projective.of\_split}), et $s$ surjectif donne le type fini
+(\textsf{Module.Finite.of\_surjective}).
 \end{proof}
 
 \begin{proposition}[base duale finie, à droite]\lf{projective\_right\_finite, InvertibleBimodule.lean}
@@ -1058,9 +1299,9 @@ Z(A)\simeq Z(eAe)\simeq Z(\Mat)\simeq Z(fBf)\simeq Z(B),
 \]
 dont seul le maillon $Z(M)\simeq Z(eMe)$ (théorème \ref{thm:centre}) est formalisé. Les briques
 formalisées disponibles sont : l'isomorphisme des centres d'un anneau et de son anneau-coin plein
-(\texttt{centerCornerEquiv}), la surjectivité de $u$ et $v$ (\texttt{surj\_u}, \texttt{surj\_v}) et
+(\textsf{centerCornerEquiv}), la surjectivité de $u$ et $v$ (\textsf{surj\_u}, \textsf{surj\_v}) et
 le fait qu'une donnée d'équivalence donne une algèbre de Morita
-(\texttt{moritaAlg\_isMoritaAlgebra}).
+(\textsf{moritaAlg\_isMoritaAlgebra}).
 \end{remarque}
 
 \begin{proposition}[théorèmes 1.4.2 et 1.4.4, directions non formalisées]
@@ -1070,15 +1311,15 @@ construction des données d'équivalence à partir d'un isomorphisme d'algèbres
 \end{proposition}
 \begin{proof}
 Les \emph{catégories} $R$-$\peq$ et $R$-$\algstar$ sont formalisées (\S\ref{sub:categories} :
-\texttt{PreEqCat}, \texttt{PointedAlgCat}, sous-catégories pleines) ; les deux foncteurs
-$\mathfrak{M}$ (\texttt{MoritaFunctor}) et $\mathfrak{P}$ (\texttt{PierceFunctor}) le sont aussi,
+\textsf{PreEqCat}, \textsf{PointedAlgCat}, sous-catégories pleines) ; les deux foncteurs
+$\mathfrak{M}$ (\textsf{MoritaFunctor}) et $\mathfrak{P}$ (\textsf{PierceFunctor}) le sont aussi,
 ainsi que le counit $\varepsilon_T$ (§\ref{sub:foncteurs}), la phase 1 du théorème 1.4.4
-(\texttt{pierceObj\_isEqData}, \texttt{Morita144.lean}) et le \emph{morphisme} unitaire
-$\eta_S : S \to \mathfrak{P}(\mathfrak{M}(S))$ (\texttt{unitHom}, \texttt{CatEquiv.lean}) ; mais
+(\textsf{pierceObj\_isEqData}, \textsf{Morita144.lean}) et le \emph{morphisme} unitaire
+$\eta_S : S \to \mathfrak{P}(\mathfrak{M}(S))$ (\textsf{unitHom}, \textsf{CatEquiv.lean}) ; mais
 l'-inverse, l'isomorphisme $S \simeq \mathfrak{P}(\mathfrak{M}(S))$, la naturalité et les triangles
 d'isomorphisme exigent la théorie des bimodules projectifs de type fini. La
 direction « donnée d'équivalence $\Rightarrow$ algèbre de Morita » du théorème 1.4.4 est, elle,
-formalisée (\texttt{moritaAlg\_isMoritaAlgebra}).
+formalisée (\textsf{moritaAlg\_isMoritaAlgebra}).
 \end{proof}
 
 \subsection{Générateur et fidèle projectivité}\label{sub:generateur}
@@ -1086,14 +1327,14 @@ formalisée (\texttt{moritaAlg\_isMoritaAlgebra}).
 \begin{definition}[idéal trace]\lf{traceIdeal, InvertibleBimodule.lean}
 Pour un $A$-module à gauche $P$, son \textbf{idéal trace} est l'idéal de $A$
 $\mathrm{Tr}_A(P)=\sum_{f\in\Hom_A(P,A)}\Im(f)$, engendré par les valeurs $f(x)$ pour $f\colon
-P\to_\ell A$ et $x\in P$ (en Lean, \texttt{traceIdeal A P := Submodule.span A}
+P\to_\ell A$ et $x\in P$ (en Lean, \textsf{traceIdeal A P := Submodule.span A}
 $\{\,a \mid \exists\,(g \colon P \to_\ell A)\,(x \colon P),\ g\,x = a\,\}$).
 \end{definition}
 
 \begin{proposition}[un bimodule inversible est un générateur]\lf{traceIdeal\_eq\_top\_left, traceIdeal\_eq\_top\_right, InvertibleBimodule.lean}
 Pour un bimodule inversible $(P,Q)$, l'idéal trace vaut tout :
-$\mathrm{Tr}_A(P)=A$ et $\mathrm{Tr}_{B^{\circ}}(P)=B$ (c'est-à-dire \texttt{traceIdeal A P =} $\top$ et
-\texttt{traceIdeal} $B^{\circ}$ \texttt{P =} $\top$).
+$\mathrm{Tr}_A(P)=A$ et $\mathrm{Tr}_{B^{\circ}}(P)=B$ (c'est-à-dire \textsf{traceIdeal A P =} $\top$ et
+\textsf{traceIdeal} $B^{\circ}$ \textsf{P =} $\top$).
 \end{proposition}
 \begin{proof}
 Avec $1_A=\sum_i f_i(p_i)$ des relations de dualité et $f_i\colon P\to_\ell A$, chaque $f_i(p_i)$
@@ -1120,7 +1361,7 @@ trois conditions de la définition de fidèle projectivité sont donc vérifiée
 
 \begin{remarque}
 Cette formalisation suit exactement le raisonnement de la note
-\texttt{bimodule\_inversible\_fidelement\_projectif.tex} : projectivité et type fini par la
+\textsf{bimodule\_inversible\_fidelement\_projectif.tex} : projectivité et type fini par la
 \emph{base duale finie} fournie par les relations de dualité $\sum_i\varphi(p_i\otimes q_i)=1_A$ et
 $\sum_i\psi(q_i\otimes p_i)=1_B$, puis fidélité par l'égalité $\mathrm{Tr}_A(P)=A$ (l'idéal trace est
 tout car $1_A$ est une somme d'éléments $f_i(p_i)$). La preuve du document est ainsi portée en Lean
@@ -1182,6 +1423,26 @@ Relèvement du centre & centerMap\_mem\_center, centerMap\_e\_mul\_e, corner\_ce
 Isomorphisme $Z(M)\simeq Z(eMe)$ (prop. 2.1.1) & centerCornerEquiv (CenterEquiv.lean)\\
 \hline
 \end{tabular}
+\newpage
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}@{}>{\raggedright\arraybackslash}p{0.52\textwidth}@{}}
+	\hline
+	\textbf{Résultat} & \textbf{Nom Lean (fichier)}\\
+	\hline
+	Produit tensoriel unilatéral, action à gauche de $B$ & unilateralSMul, unilateralModule, unilateral\_smul\_tmul\_left (UnilateralTensorProduct.lean)\\
+	Propriété universelle du tenseur unilatéral & unilateralLift, unilateralLift\_tmul (UnilateralTensorProduct.lean)\\
+	Foncteur de tensorisation $P\otimes_A-$, additif et $R$-linéaire & tensoringP, tensoringP\_additive, tensoringP\_linear (UnilateralTensorProduct.lean)\\
+	Proposition 2.1 : $F(A)$ est un $(B,A)/R$-bimodule & prop2\_1\_rightAction, instModuleOppRight, instSMulCommClassRight (EilenbergWatts.lean)\\
+	Étape 1 : $\widetilde\Phi_M$ est $R$-bilinéaire et équilibrée & lambdaMLinear, phiName{tildeRaw}, phiName{tildeRaw\_balanced} (EilenbergWatts.lean)\\
+	Étape 2 : $\Phi_M$ et sa naturalité & phiName{tilde}, phiName{tilde\_tmul}, phiName{tilde\_nat}, phiName{NatTrans} (EilenbergWatts.lean)\\
+	Hypothèse (2) décomposée & PreservesArbitraryCoproducts, IsRightExact (EilenbergWatts.lean)\\
+	Adjonction $P\otimes_A-\dashv\Hom_B(P,-)$ & homBFunctor, tensorHomEquiv, tensoringP\_adj\_homB (EilenbergWatts.lean)\\
+	(2) pour $P\otimes_A-$ : coproduits, exactitude à droite & tensoringP\_preserves\_coproducts, tensoringP\_rightExact (EilenbergWatts.lean)\\
+	Étape 3.a : $\Phi_A$ est un isomorphisme & phiName{A\_bijective}, phiName{A\_isIso} (EilenbergWatts.lean)\\
+	Étape 3.b : $\Phi$ est un isomorphisme sur les modules libres & freeDiagram, phiName{is\_Iso\_free} (EilenbergWatts.lean)\\
+	Lemme des cinq, version unbundled & fiveLemma (FiveLemma.lean)\\
+	Lemme des cinq dans \textsf{ModuleCat A} & fiveLemma\_moduleCat (FiveLemma.lean)\\
+	\hline
+\end{tabular}
 \end{center}
 
 \begin{remarque}[limites de la formalisation]
@@ -1192,17 +1453,20 @@ l'isomorphisme de bimodules $g$, le théorème 1.3.2, et le théorème 2.3.1
 ($Z(A)\simeq Z(B)$ pour $A$ et $B$ Morita-équivalentes). La réciproque du corollaire 2.3.1
 ($Z(A)\simeq Z(B)\Rightarrow$ Morita-équivalence) ne l'est pas non plus. En revanche, les catégories
 elles-mêmes ($R$-$\peq$, $R$-$\algstar$ et leurs sous-catégories pleines) sont formalisées
-(\S\ref{sub:categories}), les deux foncteurs $\mathfrak{M}$ (\texttt{MoritaFunctor}) et
-$\mathfrak{P}$ (\texttt{PierceFunctor}) de la décomposition de Pierce le sont, ainsi que leur counit
+(\S\ref{sub:categories}), les deux foncteurs $\mathfrak{M}$ (\textsf{MoritaFunctor}) et
+$\mathfrak{P}$ (\textsf{PierceFunctor}) de la décomposition de Pierce le sont, ainsi que leur counit
 $\varepsilon_T$ (\S\ref{sub:foncteurs}), l'isomorphisme
-$Z(M)\simeq Z(eMe)$ pour un idempotent plein est formalisé (\texttt{centerCornerEquiv}), ainsi que
+$Z(M)\simeq Z(eMe)$ pour un idempotent plein est formalisé (\textsf{centerCornerEquiv}), ainsi que
 la surjectivité de $u$ et $v$ et la direction « donnée d'équivalence $\Rightarrow$ algèbre de
 Morita » du théorème 1.4.4. De plus, l'associativité des produits tensoriels balancés est
-formalisée (\S\ref{sub:assoc}, \texttt{TensorAssociativity.lean}) et le produit tensoriel
+formalisée (\S\ref{sub:assoc}, \textsf{TensorAssociativity.lean}) et le produit tensoriel
 rectangulaire $X\otimes_M Y$ est muni de sa structure de bimodule (\S\ref{sub:rect}). Un bimodule
 inversible est en outre formalisé comme \textbf{fidèlement projectif} à gauche et à droite
-(\texttt{IsInvertibleBimodule}, \texttt{invertible\_bimodule\_faithfully\_projective\_left},
-§\ref{sec:bimodules}).
+(\textsf{IsInvertibleBimodule}, \textsf{invertible\_bimodule\_faithfully\_projective\_left},
+§\ref{sec:bimodules}). Enfin, le théorème d'Eilenberg--Watts est partiellement formalisé
+(\S\ref{sec:ew}) : les étapes 1, 2, 3.a et 3.b ainsi que l'adjonction tenseur--Hom le sont, mais
+\textbf{l'étape 3.c} (le cas d'un module quelconque, via une présentation libre et le lemme des
+cinq) ne l'est pas (\ref{rem:ew}).
 \end{remarque}
 
 \end{document}
