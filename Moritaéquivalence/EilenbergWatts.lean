@@ -5,6 +5,8 @@ Authors: Gilles Le Bourhis
 -/
 
 import Mathlib.Algebra.Algebra.Opposite
+import Mathlib.Algebra.Category.ModuleCat.Abelian
+import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 import Mathlib.Algebra.Category.ModuleCat.Basic
 import Mathlib.CategoryTheory.Linear.LinearFunctor
 import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
@@ -13,7 +15,6 @@ import Mathlib.CategoryTheory.Adjunction.Limits
 import Moritaéquivalence.RFoncteur
 import Moritaéquivalence.ABRbimodule
 import Moritaéquivalence.UnilateralTensorProduct
-import Moritaéquivalence.FiveLemma
 
 /-!
 # §2 du compte-rendu Eilenberg–Watts : `F(A)` est un `(B,A)/R`-bimodule
@@ -602,7 +603,7 @@ des étapes 3.b et 3.c du compte-rendu :
 
 * la préservation des **coproduits** — étape 3.b (`Φ_M` bijectif pour `M` libre) ;
 * la préservation des **conoyaux**, donc des colimites finies — étape 3.c (exactitude à droite,
-  préalable à `fiveLemma_moduleCat`).
+  utilisée pour identifier l'image de `M = coker(u)` par `F`).
 
 Le foncteur droit est `N ↦ Hom_B(P, N)`, muni de sa structure de `A`-module à gauche héritée de
 l'action à **droite** de `A` sur `P` : `(a • φ)(p) = φ(p • a)`.
@@ -1205,7 +1206,8 @@ shape `Discrete I` en `{}_A A`. Les deux flèches verticales sont les isomorphis
 
 *Hypothèse utilisée.* Seule l'hypothèse **(2)** (`PreservesArbitraryCoproducts F`) est mobilisée
 ici, pour la colonne droite du carré. Les hypothèses (1) et (3) ne sont pas nécessaires pour
-cette sous-étape — contrairement à l'étape 3.c (exactitude à droite), qui demande le `FiveLemma`.
+cette sous-étape — contrairement à l'étape 3.c, qui utilise aussi la préservation des conoyaux
+par `F` et par le foncteur tensoriel.
 
 *Cette section est placée à l'intérieur de `Etape3a`* afin d'accéder à `ΦNatTrans`, `ψA`,
 `ΦtildeA_comp_ψA` et `ψA_comp_ΦtildeA`, qui y sont déclarés.
@@ -1379,3 +1381,274 @@ theorem tensoringP_rightExact :
 
 end Etape3b3c
 
+section Etape3c
+
+variable {R : Type*} [CommRing R]
+variable {B : Type u} [Ring B] [Algebra R B]
+variable {A : Type u} [Ring A] [Algebra R A]
+variable {F : ModuleCat.{u} A ⥤ ModuleCat.{u} B}
+variable [Functor.Linear R F] [Functor.Additive F]
+
+open CategoryTheory Limits
+
+/-- Cocone on the constant diagram `freeDiagram I` describing a map out of the free module
+`A^(I)`. -/
+private noncomputable def freeCocone {I : Type u} {N : ModuleCat.{u} A}
+    (f : I → ↥N) : Limits.Cocone (freeDiagram (A := A) I) where
+  pt := N
+  ι :=
+    { app := fun j =>
+        match j with
+        | Discrete.mk i =>
+          ModuleCat.ofHom (R := A)
+            { toFun := fun a : A => a • f i
+              map_add' := fun a b => add_smul a b (f i)
+              map_smul' := fun a b => by
+                change (a * b) • f i = a • b • f i
+                exact (smul_smul a b (f i)).symm }
+      naturality := by
+        intro j j' g
+        rcases j with ⟨i⟩
+        rcases j' with ⟨i'⟩
+        have h : i = i' := g.eq
+        subst h
+        simp }
+
+/-- Canonical map out of the free module `A^(I)` sending generator `i` to `f i`. -/
+private noncomputable def freeMap {I : Type u} {N : ModuleCat.{u} A} (f : I → ↥N) :
+    Limits.colimit (freeDiagram (A := A) I) ⟶ N :=
+  Limits.colimit.desc (freeDiagram (A := A) I) (freeCocone (A := A) f)
+
+private noncomputable def colimGen {I : Type u} (i : I) :
+    ↥(Limits.colimit (freeDiagram (A := A) I)) :=
+  Limits.colimit.ι (freeDiagram (A := A) I) (Discrete.mk i)
+    (show ↥((freeDiagram (A := A) I).obj (Discrete.mk i)) from (1 : A))
+
+private lemma freeMap_gen {I : Type u} {N : ModuleCat.{u} A} (f : I → ↥N) (i : I) :
+    freeMap (A := A) f (colimGen (A := A) i) = f i := by
+  have hdesc : freeMap (A := A) f =
+      Limits.colimit.desc (freeDiagram (A := A) I) (freeCocone (A := A) f) := rfl
+  rw [hdesc]
+  change (ConcreteCategory.hom
+      (Limits.colimit.ι (freeDiagram (A := A) I) (Discrete.mk i) ≫
+        Limits.colimit.desc (freeDiagram (A := A) I) (freeCocone (A := A) f)))
+      (show ↥((freeDiagram (A := A) I).obj (Discrete.mk i)) from (1 : A)) = f i
+  rw [Limits.colimit.ι_desc]
+  change (1 : A) • f i = f i
+  simp
+
+private lemma freeMap_epi {I : Type u} {N : ModuleCat.{u} A} (f : I → ↥N)
+    (hf : Function.Surjective f) : Epi (freeMap (A := A) f) := by
+  rw [ModuleCat.epi_iff_surjective]
+  intro n
+  obtain ⟨i, rfl⟩ := hf n
+  exact ⟨colimGen (A := A) i, freeMap_gen (A := A) f i⟩
+
+
+private noncomputable def freePresentationMap (M : ModuleCat.{u} A) :
+    Limits.colimit (freeDiagram (A := A) ↥M) ⟶ M :=
+  freeMap (A := A) (fun m : ↥M => m)
+
+private lemma freePresentationMap_epi (M : ModuleCat.{u} A) :
+    Epi (freePresentationMap (A := A) M) :=
+  freeMap_epi (A := A) (fun m : ↥M => m) (fun m => ⟨m, rfl⟩)
+
+private noncomputable def kernelFreeMap (M : ModuleCat.{u} A) :
+    Limits.colimit (freeDiagram (A := A)
+      ↥(Limits.kernel (freePresentationMap (A := A) M))) ⟶
+      Limits.kernel (freePresentationMap (A := A) M) :=
+  freeMap (A := A) (fun k : ↥(Limits.kernel (freePresentationMap (A := A) M)) => k)
+
+private lemma kernelFreeMap_epi (M : ModuleCat.{u} A) :
+    Epi (kernelFreeMap (A := A) M) :=
+  freeMap_epi (A := A)
+    (fun k : ↥(Limits.kernel (freePresentationMap (A := A) M)) => k)
+    (fun k => ⟨k, rfl⟩)
+
+private noncomputable def freePresentationRel (M : ModuleCat.{u} A) :
+    Limits.colimit (freeDiagram (A := A)
+      ↥(Limits.kernel (freePresentationMap (A := A) M))) ⟶
+      Limits.colimit (freeDiagram (A := A) ↥M) :=
+  kernelFreeMap (A := A) M ≫ Limits.kernel.ι (freePresentationMap (A := A) M)
+
+private lemma freePresentation_comp_eq_zero (M : ModuleCat.{u} A) :
+    freePresentationRel (A := A) M ≫ freePresentationMap (A := A) M = 0 := by
+  unfold freePresentationRel
+  rw [Category.assoc, Limits.kernel.condition, comp_zero]
+
+private noncomputable def freePresentation_cokernel (M : ModuleCat.{u} A) :
+    IsColimit (CokernelCofork.ofπ (freePresentationMap (A := A) M)
+      (freePresentation_comp_eq_zero (A := A) M)) := by
+  let p := freePresentationMap (A := A) M
+  let K := Limits.kernel p
+  let κ : K ⟶ Limits.colimit (freeDiagram (A := A) ↥M) := Limits.kernel.ι p
+  have hp_epi : Epi p := freePresentationMap_epi (A := A) M
+  have hp : IsColimit (CokernelCofork.ofπ p (Limits.kernel.condition p)) :=
+    Abelian.epiIsCokernelOfKernel (Fork.ofι (Limits.kernel.ι p) (Limits.kernel.condition p))
+      (Limits.kernelIsKernel p)
+  have hq : Epi (kernelFreeMap (A := A) M) := kernelFreeMap_epi (A := A) M
+  have hcomp : freePresentationRel (A := A) M =
+      kernelFreeMap (A := A) M ≫ κ := rfl
+  exact isCokernelEpiComp (f := κ) hp (g := kernelFreeMap (A := A) M)
+    (h := freePresentationRel (A := A) M) hcomp
+
+/-- **Étape 3.c** (.tex, l. 253-264) : `Φ_M` est un isomorphisme pour tout `M` dès que
+`F` commute aux coproduits et est exact à droite. -/
+theorem Φ_isIso (M : ModuleCat.{u} A)
+    (hFcop : PreservesArbitraryCoproducts F)
+    (hFexact : IsRightExact F) :
+    IsIso ((ΦNatTrans (R := R) (B := B) (A := A) (F := F)).app M) := by
+  let T : ModuleCat.{u} A ⥤ ModuleCat.{u} B :=
+    tensoringP R B A ↥(F.obj (ModuleCat.of A A))
+  let Φ : T ⟶ F := ΦNatTrans (R := R) (B := B) (A := A) (F := F)
+  let Y := Limits.colimit (freeDiagram (A := A) ↥M)
+  let p : Y ⟶ M := freePresentationMap (A := A) M
+  let X := Limits.colimit (freeDiagram (A := A) ↥(Limits.kernel p))
+  let u : X ⟶ Y := freePresentationRel (A := A) M
+  let coker : CokernelCofork u :=
+    CokernelCofork.ofπ p (freePresentation_comp_eq_zero (A := A) M)
+  have hco : IsColimit coker := freePresentation_cokernel (A := A) M
+  have hXiso : IsIso (Φ.app X) :=
+    Φ_isIso_free (R := R) (B := B) (A := A) (F := F)
+      ↥(Limits.kernel p) hFcop
+  have hYiso : IsIso (Φ.app Y) :=
+    Φ_isIso_free (R := R) (B := B) (A := A) (F := F) ↥M hFcop
+  let eX : T.obj X ≅ F.obj X := asIso (Φ.app X)
+  let eY : T.obj Y ≅ F.obj Y := asIso (Φ.app Y)
+  have hFfin : PreservesFiniteColimits F := hFexact
+  have hTright : IsRightExact T :=
+    tensoringP_rightExact (R := R) (B := B) (A := A)
+      (P := ↥(F.obj (ModuleCat.of A A)))
+  have hTfin : PreservesFiniteColimits T := hTright
+  have hFco : IsColimit (coker.map F) :=
+    CokernelCofork.mapIsColimit coker hco F
+  have hTco : IsColimit (coker.map T) :=
+    CokernelCofork.mapIsColimit coker hco T
+  -- Construction de l'inverse de `Φ_M` par la propriété universelle du conoyau.
+  let k : F.obj Y ⟶ T.obj M := eY.inv ≫ T.map p
+  have hnat_u : T.map u ≫ eY.hom = eX.hom ≫ F.map u := Φ.naturality u
+  have hnat_p : T.map p ≫ Φ.app M = eY.hom ≫ F.map p := Φ.naturality p
+  have hnatural_inv : F.map u ≫ eY.inv = eX.inv ≫ T.map u := by
+    calc
+      F.map u ≫ eY.inv
+          = eX.inv ≫ eX.hom ≫ (F.map u ≫ eY.inv) := by simp
+      _ = eX.inv ≫ (eX.hom ≫ F.map u) ≫ eY.inv := by simp [Category.assoc]
+      _ = eX.inv ≫ (T.map u ≫ eY.hom) ≫ eY.inv := by rw [← hnat_u]
+      _ = eX.inv ≫ T.map u := by simp
+  have hk : F.map u ≫ k = 0 := by
+    change F.map u ≫ (eY.inv ≫ T.map p) = 0
+    rw [← Category.assoc, hnatural_inv]
+    rw [Category.assoc, ← T.map_comp]
+    have hup : u ≫ p = 0 := freePresentation_comp_eq_zero (A := A) M
+    rw [hup]
+    simp
+  obtain ⟨δ, hδ⟩ := CokernelCofork.IsColimit.desc' hFco k hk
+  change F.map p ≫ δ = k at hδ
+  -- On montre que `δ` est un inverse de `Φ_M`.
+  refine ⟨δ, ?_, ?_⟩
+  · have hTepi : Epi (T.map p) := Cofork.IsColimit.epi hTco
+    apply (cancel_epi (T.map p)).1
+    calc
+      T.map p ≫ (Φ.app M ≫ δ)
+          = (T.map p ≫ Φ.app M) ≫ δ := by simp [Category.assoc]
+      _ = (eY.hom ≫ F.map p) ≫ δ := by rw [hnat_p]
+      _ = eY.hom ≫ (F.map p ≫ δ) := by simp [Category.assoc]
+      _ = eY.hom ≫ k := by rw [hδ]
+      _ = eY.hom ≫ eY.inv ≫ T.map p := by rfl
+      _ = T.map p := by simp
+      _ = T.map p ≫ 𝟙 (T.obj M) := by simp
+  · have hFepi : Epi (F.map p) := Cofork.IsColimit.epi hFco
+    apply (cancel_epi (F.map p)).1
+    calc
+      F.map p ≫ (δ ≫ Φ.app M)
+          = (F.map p ≫ δ) ≫ Φ.app M := by simp [Category.assoc]
+      _ = k ≫ Φ.app M := by rw [hδ]
+      _ = eY.inv ≫ T.map p ≫ Φ.app M := by rfl
+      _ = eY.inv ≫ (T.map p ≫ Φ.app M) := by rfl
+      _ = eY.inv ≫ (eY.hom ≫ F.map p) := by rw [hnat_p]
+      _ = F.map p := by simp
+      _ = F.map p ≫ 𝟙 (F.obj M) := by simp
+
+/-- **Étape 3** complète : sous l'hypothèse (2), la transformation naturelle `Φ` est un
+isomorphisme naturel. C'est la conclusion du compte-rendu (`.tex`, l. 264). -/
+theorem ΦNatTrans_isIso
+    (hFcop : PreservesArbitraryCoproducts F)
+    (hFexact : IsRightExact F) :
+    IsIso (ΦNatTrans (R := R) (B := B) (A := A) (F := F)) := by
+  rw [CategoryTheory.NatTrans.isIso_iff_isIso_app]
+  intro M
+  exact Φ_isIso (R := R) (B := B) (A := A) (F := F) M hFcop hFexact
+
+/-- **Isomorphisme naturel canonique d'Eilenberg–Watts** (`.tex`, l. 166) :
+sous l'hypothèse (2), `F` est naturellement isomorphe au foncteur
+`F(A) ⊗_A -`, le bimodule étant `P = F(A)`. -/
+noncomputable def ΦNatIso
+    (hFcop : PreservesArbitraryCoproducts F)
+    (hFexact : IsRightExact F) :
+    tensoringP R B A ↥(F.obj (ModuleCat.of A A)) ≅ F :=
+  @asIso _ _ _ _ (ΦNatTrans (R := R) (B := B) (A := A) (F := F))
+    (ΦNatTrans_isIso (R := R) (B := B) (A := A) (F := F) hFcop hFexact)
+
+/-- Direction (1) ⟹ (2) du théorème d'Eilenberg–Watts : si `F` est naturellement isomorphe
+à un foncteur tensoriel `P ⊗_A -` pour un `(B,A)/R`-bimodule `P`, alors `F` commute aux
+sommes directes quelconques. -/
+theorem preservesArbitraryCoproducts_of_natIso
+    {P : Type u} [AddCommGroup P] [Module R P] [Module B P] [Module Aᵐᵒᵖ P]
+    [Bimodule R B A P]
+    (e : F ≅ tensoringP R B A P) :
+    PreservesArbitraryCoproducts F := by
+  intro ι
+  have hP : PreservesColimitsOfShape (Discrete ι) (tensoringP R B A P) :=
+    tensoringP_preserves_coproducts (R := R) (B := B) (A := A) (P := P) ι
+  exact preservesColimitsOfShape_of_natIso e.symm
+
+/-- Direction (1) ⟹ (2) du théorème d'Eilenberg–Watts : si `F` est naturellement isomorphe
+à un foncteur tensoriel `P ⊗_A -`, alors `F` est exact à droite. -/
+theorem isRightExact_of_natIso
+    {P : Type u} [AddCommGroup P] [Module R P] [Module B P] [Module Aᵐᵒᵖ P]
+    [Bimodule R B A P]
+    (e : F ≅ tensoringP R B A P) :
+    IsRightExact F := by
+  have hP : PreservesFiniteColimits (tensoringP R B A P) :=
+    tensoringP_rightExact (R := R) (B := B) (A := A) (P := P)
+  exact preservesFiniteColimits_of_natIso e.symm
+
+/-- Témoin de la condition (1) du théorème d'Eilenberg–Watts : `F` est naturellement
+isomorphe à `P ⊗_A -` pour un certain `(B,A)/R`-bimodule `P`. -/
+structure TensorRepresentation (F : ModuleCat.{u} A ⥤ ModuleCat.{u} B) where
+  carrier : Type u
+  [addCommGroup : AddCommGroup carrier]
+  [moduleR : Module R carrier]
+  [moduleB : Module B carrier]
+  [moduleA : Module Aᵐᵒᵖ carrier]
+  [bimodule : Bimodule R B A carrier]
+  iso : tensoringP R B A carrier ≅ F
+
+/-- **Théorème d'Eilenberg–Watts (cas covariant)** (`.tex`, l. 160–167) : pour un `R`-foncteur
+covariant additif `F : A𝐌𝐨𝐝 → B𝐌𝐨𝐝`, les assertions « `F` est naturellement isomorphe à
+`P ⊗_A -` pour un `(B,A)/R`-bimodule `P` » et « `F` est exact à droite et commute aux sommes
+directes quelconques » sont équivalentes. -/
+theorem eilenbergWatts_iff :
+    Nonempty (TensorRepresentation (R := R) (B := B) (A := A) F) ↔
+      PreservesArbitraryCoproducts F ∧ IsRightExact F := by
+  constructor
+  · rintro ⟨d⟩
+    let : AddCommGroup d.carrier := d.addCommGroup
+    let : Module R d.carrier := d.moduleR
+    let : Module B d.carrier := d.moduleB
+    let : Module Aᵐᵒᵖ d.carrier := d.moduleA
+    let : Bimodule R B A d.carrier := d.bimodule
+    exact ⟨preservesArbitraryCoproducts_of_natIso d.iso.symm,
+      isRightExact_of_natIso d.iso.symm⟩
+  · rintro ⟨hFcop, hFexact⟩
+    exact ⟨{ carrier := ↥(F.obj (ModuleCat.of A A))
+             iso := ΦNatIso (R := R) (B := B) (A := A) (F := F) hFcop hFexact }⟩
+
+/-- Forme canonique du théorème d'Eilenberg–Watts : sous l'hypothèse (2), on peut prendre
+`P = F(A)` et l'isomorphisme naturel est `Φ`. -/
+theorem eilenbergWatts_canonical
+    (hFcop : PreservesArbitraryCoproducts F)
+    (hFexact : IsRightExact F) :
+    Nonempty (tensoringP R B A ↥(F.obj (ModuleCat.of A A)) ≅ F) :=
+  ⟨ΦNatIso (R := R) (B := B) (A := A) (F := F) hFcop hFexact⟩
+end Etape3c
