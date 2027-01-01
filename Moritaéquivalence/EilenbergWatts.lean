@@ -58,8 +58,8 @@ l. 112) : de `ρ_{a+a'} = ρ_a + ρ_{a'}` il faut tirer
 `F(ρ_a + ρ_{a'}) = F(ρ_a) + F(ρ_{a'})`. D'où les deux hypothèses
 `[Functor.Linear R F] [Functor.Additive F]` ci-dessous.
 
-Note : `IsRFoncteur R F` (défini dans `Moritaéquivalence/RFoncteur.lean`) n'est que
-`Functor.Linear R F` ; il ne capture donc que la moitié scalaire de la définition du `.tex`.
+Note : `IsRFoncteur R F` (défini dans `Moritaéquivalence/RFoncteur.lean`) regroupe
+précisément ces deux conditions, `F.Additive ∧ Functor.Linear R F`.
 -/
 
 open CategoryTheory MulOpposite
@@ -293,12 +293,10 @@ variable {P : Type u} [AddCommGroup P] [Module R P] [Module B P] [Module Aᵐᵒ
 
 /-- Le foncteur de tensorisation `tensoringP R B A P : ModuleCat A ⥤ ModuleCat B`
 (cf. `Moritaéquivalence/UnilateralTensorProduct.lean`) est un `R`-foncteur au sens du §1 du
-compte-rendu : sa moitié scalaire est `tensoringP_linear`.
-
-Preuve en mode terme : `IsRFoncteur R F` se réduit definitionnellement à
-`Functor.Linear R F`, si bien que `tensoringP_linear` s'applique directement. -/
+compte-rendu : il est additif (`tensoringP_additive`) et scalairement linéaire
+(`tensoringP_linear`). -/
 theorem isRFoncteur_tensoringP : IsRFoncteur R (tensoringP R B A P) :=
-  tensoringP_linear
+  ⟨inferInstance, tensoringP_linear⟩
 
 /-- **Proposition 2.1 appliquée à la tensorisation** : pour `P` un `(B,A)/R`-bimodule,
 `P ⊗_A A = (tensoringP R B A P)(A)` est muni de la structure de `(B,A)/R`-bimodule héritée

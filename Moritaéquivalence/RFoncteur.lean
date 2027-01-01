@@ -5,6 +5,7 @@ Authors: Gilles Le Bourhis
 -/
 
 import Mathlib.RingTheory.Morita.Basic
+import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 import Moritaéquivalence.Basic
 
 /-!
@@ -16,10 +17,15 @@ Le §1.1 de `Morita_gauche.tex` définit deux notions :
   `f_{X,Y} : Hom_A(X,Y) → Hom_B(F(X), F(Y))` sont `R`-linéaires ;
 * une **`R`-équivalence** est un `R`-foncteur qui est de plus une équivalence de catégories.
 
-Ces deux notions sont exactement, dans Mathlib :
+Dans Mathlib, la `R`-linéarité complète d'un foncteur est scindée en deux classes :
 
-* `R`-foncteur  ↦  `CategoryTheory.Functor.Linear R F` ;
-* `R`-équivalence  ↦  `CategoryTheory.MoritaEquivalence R A B`.
+* `CategoryTheory.Functor.Additive F` (compatibilité avec la somme `F(u + v) = F(u) + F(v)`) ;
+* `CategoryTheory.Functor.Linear R F` (compatibilité avec l'action scalaire `F(r • u) = r • F(u)`).
+
+La conjonction `F.Additive ∧ Functor.Linear R F` traduit exactement la `R`-linéarité des
+applications `Hom_A(X,Y) → Hom_B(F(X), F(Y))`. Pour une équivalence de catégories, l'additivité
+est automatiquement déduite par Mathlib, assurant la correspondance exacte avec
+`CategoryTheory.MoritaEquivalence R A B`.
 
 **Convention (modules à gauche).** Dans Mathlib, `ModuleCat A` est la catégorie des `A`-modules
 **à gauche** (la classe `Module A M` encode une action à gauche de `A`) ; les `A`-modules à droite
@@ -50,34 +56,36 @@ variable (R : Type*) [CommRing R]
 variable {A B : Type u} [Ring A] [Algebra R A] [Ring B] [Algebra R B]
 
 /-- **§1.1.** Un foncteur `F` de `A-𝔐𝔬𝔡` vers `B-𝔐𝔬𝔡` est un **`R`-foncteur** si les
-morphismes `Hom_A(X,Y) → Hom_B(F(X), F(Y))` sont `R`-linéaires.
-
-Ceci est exactement `CategoryTheory.Functor.Linear R F` : la condition
-`F.map (r • f) = r • F.map f` signifie que `F.map` est un morphisme de `R`-modules
-`Hom_A(X,Y) → Hom_B(F(X), F(Y))`, les deux côtés étant munis de leur structure de
-`R`-module pointwise (somme et produit par un scalaire calculés sur les valeurs). -/
+morphismes `Hom_A(X,Y) → Hom_B(F(X), F(Y))` sont `R`-linéaires, c'est-à-dire compatibles
+avec la somme (`F.Additive`) et avec la multiplication par un scalaire (`Functor.Linear R F`). -/
 def IsRFoncteur (F : ModuleCat.{u} A ⥤ ModuleCat.{u} B) : Prop :=
-  Functor.Linear R F
+  F.Additive ∧ Functor.Linear R F
 
 /-- Le foncteur identité est un `R`-foncteur. -/
-theorem isRFoncteur_id : IsRFoncteur R (𝟭 (ModuleCat.{u} A)) := by
-  show Functor.Linear R (𝟭 (ModuleCat.{u} A))
-  infer_instance
+theorem isRFoncteur_id : IsRFoncteur R (𝟭 (ModuleCat.{u} A)) :=
+  ⟨inferInstance, inferInstance⟩
 
 /-- Le composé de deux `R`-foncteurs est un `R`-foncteur. -/
 theorem isRFoncteur_comp {C : Type u} [Ring C] [Algebra R C]
     (F : ModuleCat.{u} A ⥤ ModuleCat.{u} B) (G : ModuleCat.{u} B ⥤ ModuleCat.{u} C)
     (hF : IsRFoncteur R F) (hG : IsRFoncteur R G) :
-    IsRFoncteur R (F ⋙ G) :=
-  { map_smul := fun {X Y} f r => by
-      simp only [Functor.comp_map, hF.map_smul, hG.map_smul] }
+    IsRFoncteur R (F ⋙ G) := by
+  have := hF.1
+  have := hG.1
+  have := hF.2
+  have := hG.2
+  exact ⟨inferInstance, inferInstance⟩
 
-/-- Un `R`-foncteur est entièrement déterminé par son action sur les identités : il suffit
-que `F.map (r • 𝟙 X) = r • 𝟙 (F.obj X)` pour tout objet `X` et tout scalaire `r`. -/
-theorem isRFoncteur_iff_map_id (F : ModuleCat.{u} A ⥤ ModuleCat.{u} B) :
+/-- Un foncteur **additif** est un `R`-foncteur si et seulement si
+`F.map (r • 𝟙 X) = r • 𝟙 (F.obj X)` pour tout objet `X` et tout scalaire `r`. -/
+theorem isRFoncteur_iff_map_id (F : ModuleCat.{u} A ⥤ ModuleCat.{u} B) [F.Additive] :
     IsRFoncteur R F ↔ ∀ (X : ModuleCat.{u} A) (r : R),
-      F.map (r • 𝟙 X) = r • 𝟙 (F.obj X) :=
-  Functor.linear_iff R F
+      F.map (r • 𝟙 X) = r • 𝟙 (F.obj X) := by
+  constructor
+  · intro h
+    exact (Functor.linear_iff R F).mp h.2
+  · intro h
+    exact ⟨inferInstance, (Functor.linear_iff R F).mpr h⟩
 
 end RFoncteur
 
@@ -99,22 +107,20 @@ theorem morita_iff_exists_REquivalence :
       ∃ (e : ModuleCat.{u} A ≌ ModuleCat.{u} B), IsRFoncteur R e.functor := by
   constructor
   · rintro ⟨⟨h⟩⟩
-    exact ⟨h.eqv, h.linear⟩
+    exact ⟨h.eqv, ⟨inferInstance, h.linear⟩⟩
   · rintro ⟨e, he⟩
-    exact ⟨⟨{ eqv := e, linear := he }⟩⟩
+    exact ⟨⟨{ eqv := e, linear := he.2 }⟩⟩
 
-/-- Dans une `R`-équivalence, le foncteur direct est un `R`-foncteur
-(par définition même de `MoritaEquivalence`). -/
+/-- Dans une `R`-équivalence, le foncteur direct est un `R`-foncteur. -/
 theorem isRFoncteur_of_morita (h : MoritaEquivalence R A B) :
     IsRFoncteur R h.eqv.functor :=
-  h.linear
+  ⟨inferInstance, h.linear⟩
 
 /-- Le foncteur inverse d'une `R`-équivalence est aussi un `R`-foncteur : la
 `R`-linéarité se transporte par équivalence. -/
 theorem isRFoncteur_inverse_of_morita (h : MoritaEquivalence R A B) :
-    IsRFoncteur R h.eqv.inverse := by
-  show Functor.Linear R h.eqv.inverse
-  exact h.eqv.inverseLinear R
+    IsRFoncteur R h.eqv.inverse :=
+  ⟨inferInstance, h.eqv.inverseLinear R⟩
 
 /-- La réciproque d'une `R`-équivalence est une `R`-équivalence : les `R`-Morita-équivalences
 forment une relation d'équivalence. -/

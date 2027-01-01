@@ -86,7 +86,10 @@ Pour $A$, $B$ deux $R$-algèbres, un $A$-$B$-bimodule est un module à gauche su
 \begin{definition}[R-foncteur]\lf{IsRFoncteur, RFoncteur.lean}
 Soient $A$ et $B$ deux $R$-algèbres et $F:A\text{-}\Mod\to B\text{-}\Mod$ un foncteur. On dit que $F$
 est un \textbf{R-foncteur} si, pour tous $A$-modules $X,Y$, l'application
-$\Hom_A(X,Y)\to\Hom_B(F(X),F(Y))$ induite par $F$ est $R$-linéaire.
+$\Hom_A(X,Y)\to\Hom_B(F(X),F(Y))$ induite par $F$ est $R$-linéaire, c'est-à-dire additive et
+compatible avec la multiplication par les scalaires de $R$. Dans Mathlib, ces deux conditions
+sont séparées en \textsf{Functor.Additive F} et \textsf{Functor.Linear R F} ; le prédicat
+\textsf{IsRFoncteur R F} est leur conjonction.
 \end{definition}
 
 \begin{proposition}[stabilité]\lf{isRFoncteur\_id, isRFoncteur\_comp, RFoncteur.lean}
@@ -678,8 +681,8 @@ $F\simeq P\otimes_A-$ (\textsf{TensorRepresentation}) et l'hypothèse (2), ainsi
 l'isomorphisme naturel canonique $\otherPhi : F(A)\otimes_A-\simeq F$
 (\textsf{\ensuremath{\Phi}NatIso}). Les hypothèses que $F$ soit un $R$-foncteur sont
 explicites dans les types Lean sous la forme \textsf{[Functor.Linear R F]} et
-\textsf{[Functor.Additive F]} : Mathlib sépare en effet la linéarité scalaire et
-l'additivité.
+\textsf{[Functor.Additive F]}, dont la conjonction est le prédicat \textsf{IsRFoncteur R F} :
+Mathlib sépare en effet la linéarité scalaire et l'additivité.
 \end{remarque}
 
 \section{Algèbres de Morita}
