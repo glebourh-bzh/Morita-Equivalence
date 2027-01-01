@@ -606,6 +606,27 @@ $\otherPhiName{A}$, donc un isomorphisme (étape 3.a) ; son \textsf{colimMap} l'
 (\textsf{isIso\_colimMap}), d'où le résultat par conjugaison.
 \end{proof}
 
+\begin{proposition}[étape 3.c : cas général]\lf{freePresentationMap, freePresentationRel, \otherPhiName{\_isIso}, EilenbergWatts.lean}
+Pour tout $A$-module à gauche $M$, sous l'hypothèse (2), l'application
+$\otherPhi_M : F(A)\otimes_A M\to F(M)$ est un isomorphisme
+(\otherPhiName{\_isIso}).
+\end{proposition}
+\begin{proof}
+On construit une présentation libre arbitraire $A^{(J)}\to A^{(I)}\to M\to 0$ :
+\textsf{freePresentationMap} envoie les générateurs de $A^{(I)}$ sur les éléments de $M$, est
+surjectif donc épimorphe, et \textsf{freePresentationRel} compose la surjection d'un module libre
+sur $\ker(p)$ avec l'inclusion du noyau. Le conoyau de cette flèche est $M$
+(\textsf{freePresentation\_cokernel}).
+
+La preuve Lean n'utilise pas le lemme des cinq, mais directement la propriété universelle du
+conoyau. Les foncteurs $F$ et $F(A)\otimes_A-$ préservent le conoyau de la présentation ; les
+étapes 3.b donnent des isomorphismes $\otherPhi_{A^{(I)}}$ et $\otherPhi_{A^{(J)}}$. On construit
+l'inverse $\delta_M : F(M)\to F(A)\otimes_A M$ par \textsf{CokernelCofork.IsColimit.desc'} à
+partir de l'isomorphisme sur $A^{(I)}$ et de $p$, puis on vérifie
+$\otherPhi_M\circ\delta_M=\mathrm{id}$ et $\delta_M\circ\otherPhi_M=\mathrm{id}$ en annulant
+par les épimorphismes $F(p)$ et $(F(A)\otimes_A-)(p)$.
+\end{proof}
+
 \begin{remarque}[contournement de \textsf{IsScalarTower R A A}]
 Mathlib ne déclare pas globalement d'instance \textsf{IsScalarTower R A A} (les choix divergent).
 Le fichier contourne la difficulté par une instance locale \textsf{instIsScalarTowerSelf} sur le
@@ -649,13 +670,13 @@ l'instance \textsf{ModuleCat.abelian}.
 \label{sub:etat-ew}
 
 \begin{remarque}[théorème d'Eilenberg--Watts, état de la formalisation]\label{rem:ew}
-Les étapes 1, 2, 3.a et 3.b du compte-rendu sont formalisées, ainsi que les deux moitiés de
-l'hypothèse (2) pour le foncteur de tensorisation. \textbf{L'étape 3.c ne l'est pas} : elle
-exigerait (i) la présentation libre $A^{(J)}\to A^{(I)}\to M\to 0$ d'un $A$-module quelconque,
-(ii) l'assemblage du diagramme à deux lignes exactes et (iii) l'appel à
-\textsf{fiveLemma\_moduleCat} pour conclure que $\widetilde{\otherPhi}_M$ est un isomorphisme, puis le
-transport le long de l'isomorphisme naturel $F\simeq F(A)\otimes_A-$ dans le sens
-(1) $\Rightarrow$ (2).
+Toutes les étapes 1, 2, 3.a, 3.b et 3.c du compte-rendu sont formalisées, ainsi que les deux
+moitiés de l'hypothèse (2) pour le foncteur de tensorisation et le transport le long d'un
+isomorphisme naturel. On en déduit l'équivalence complète
+\textsf{eilenbergWatts\_iff} entre l'existence d'un bimodule $P$ tel que
+$F\simeq P\otimes_A-$ (\textsf{TensorRepresentation}) et l'hypothèse (2), ainsi que
+l'isomorphisme naturel canonique $\otherPhi : F(A)\otimes_A-\simeq F$
+(\textsf{\ensuremath{\Phi}NatIso}).
 \end{remarque}
 
 \section{Algèbres de Morita}
@@ -1438,13 +1459,17 @@ Isomorphisme $Z(M)\simeq Z(eMe)$ (prop. 2.1.1) & centerCornerEquiv (CenterEquiv.
 	Propriété universelle du tenseur unilatéral & unilateralLift, unilateralLift\_tmul (UnilateralTensorProduct.lean)\\
 	Foncteur de tensorisation $P\otimes_A-$, additif et $R$-linéaire & tensoringP, tensoringP\_additive, tensoringP\_linear (UnilateralTensorProduct.lean)\\
 	Proposition 2.1 : $F(A)$ est un $(B,A)/R$-bimodule & prop2\_1\_rightAction, instModuleOppRight, instSMulCommClassRight (EilenbergWatts.lean)\\
-	Étape 1 : $\widetilde{\otherPhi}_M$ est $R$-bilinéaire et équilibrée & lambdaMLinear, phiName{tildeRaw}, phiName{tildeRaw\_balanced} (EilenbergWatts.lean)\\
-	Étape 2 : $\otherPhi_M$ et sa naturalité & phiName{tilde}, phiName{tilde\_tmul}, phiName{tilde\_nat}, phiName{NatTrans} (EilenbergWatts.lean)\\
+	Étape 1 : $\widetilde{\otherPhi}_M$ est $R$-bilinéaire et équilibrée & lambdaMLinear, otherPhiName{tildeRaw}, otherPhiName{tildeRaw\_balanced} (EilenbergWatts.lean)\\
+	Étape 2 : $\otherPhi_M$ et sa naturalité & otherPhiName{tilde}, otherPhiName{tilde\_tmul}, otherPhiName{tilde\_nat}, otherPhiName{NatTrans} (EilenbergWatts.lean)\\
 	Hypothèse (2) décomposée & PreservesArbitraryCoproducts, IsRightExact (EilenbergWatts.lean)\\
 	Adjonction $P\otimes_A-\dashv\Hom_B(P,-)$ & homBFunctor, tensorHomEquiv, tensoringP\_adj\_homB (EilenbergWatts.lean)\\
 	(2) pour $P\otimes_A-$ : coproduits, exactitude à droite & tensoringP\_preserves\_coproducts, tensoringP\_rightExact (EilenbergWatts.lean)\\
-	Étape 3.a : $\otherPhi_A$ est un isomorphisme & phiName{A\_bijective}, phiName{A\_isIso} (EilenbergWatts.lean)\\
-	Étape 3.b : $\otherPhi$ est un isomorphisme sur les modules libres & freeDiagram, phiName{is\_Iso\_free} (EilenbergWatts.lean)\\
+	Étape 3.a : $\otherPhi_A$ est un isomorphisme & otherPhiName{A\_bijective}, otherPhiName{A\_isIso} (EilenbergWatts.lean)\\
+	Étape 3.b : $\otherPhi$ est un isomorphisme sur les modules libres & freeDiagram, otherPhiName{is\_Iso\_free} (EilenbergWatts.lean)\\
+	Étape 3.c : présentation libre et isomorphisme pour tout module & freePresentationMap, freePresentationRel, otherPhiName{\_isIso} (EilenbergWatts.lean)\\
+	Isomorphisme naturel $\otherPhi$ & otherPhiName{NatTrans\_is\_Iso}, otherPhiName{NatIso} (EilenbergWatts.lean)\\
+	Théorème d'Eilenberg--Watts, équivalence (1) $\Longleftrightarrow$ (2) & TensorRepresentation, eilenbergWatts\_iff, eilenbergWatts\_canonical (EilenbergWatts.lean)\\
+	Transport de (2) le long de $F\simeq P\otimes_A-$ & preservesArbitraryCoproducts\_of\_natIso, isRightExact\_of\_natIso (EilenbergWatts.lean)\\
 	Lemme des cinq, version unbundled & fiveLemma (FiveLemma.lean)\\
 	Lemme des cinq dans \textsf{ModuleCat A} & fiveLemma\_moduleCat (FiveLemma.lean)\\
 	\hline
@@ -1469,10 +1494,10 @@ formalisée (\S\ref{sub:assoc}, \textsf{TensorAssociativity.lean}) et le produit
 rectangulaire $X\otimes_M Y$ est muni de sa structure de bimodule (\S\ref{sub:rect}). Un bimodule
 inversible est en outre formalisé comme \textbf{fidèlement projectif} à gauche et à droite
 (\textsf{IsInvertibleBimodule}, \textsf{invertible\_bimodule\_faithfully\_projective\_left},
-§\ref{sec:bimodules}). Enfin, le théorème d'Eilenberg--Watts est partiellement formalisé
-(\S\ref{sec:ew}) : les étapes 1, 2, 3.a et 3.b ainsi que l'adjonction tenseur--Hom le sont, mais
-\textbf{l'étape 3.c} (le cas d'un module quelconque, via une présentation libre et le lemme des
-cinq) ne l'est pas (\ref{rem:ew}).
+§\ref{sec:bimodules}). Enfin, le théorème d'Eilenberg--Watts est entièrement formalisé
+(\S\ref{sec:ew}) : les étapes 1, 2, 3.a, 3.b et 3.c, l'adjonction tenseur--Hom, l'isomorphisme
+naturel canonique $\otherPhi : F(A)\otimes_A-\simeq F$ et l'équivalence complète
+(1) $\Longleftrightarrow$ (2) le sont (\ref{rem:ew}).
 \end{remarque}
 
 \end{document}
