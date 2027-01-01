@@ -27,7 +27,13 @@
 \newtheorem{corollaire}[theoreme]{Corollaire}
 \theoremstyle{remark}
 \newtheorem*{remarque}{Remarque}
-
+\renewcommand{\Psi}{\otherPsi}
+\renewcommand{\Phi}{\otherPhi}
+\renewcommand{\psi}{\otherpsi}
+\renewcommand{\varphi}{\othervarphi}
+\renewcommand{\varepsilon}{\othervarepsilon}
+\renewcommand{\lambda}{\otherlambda}
+\renewcommand{\rho}{\otherrho}
 %--- Notations ---
 \newcommand{\Mod}{\mathfrak{Mod}}
 \DeclareMathOperator{\Hom}{Hom}
@@ -43,11 +49,11 @@
 \newcommand{\peq}{\operatorname{peq}}
 \newcommand{\algstar}{\mathfrak{alg}^*}
 \newcommand{\AlgCat}{\operatorname{AlgCat}}
-% Les identifiants Lean \Phi... et \psi... contiennent des lettres grecs : pdflatex ne sait pas
+% Les identifiants Lean \otherPhi... et \psi... contiennent des lettres grecs : pdflatex ne sait pas
 % les composer en mode texte. On les rend donc en mode maths (\ensuremath), ce qui reste
 % compatible avec les trois moteurs (pdflatex, xelatex, lualatex).
-\newcommand{\phiName}[1]{\textsf{\ensuremath{\Phi}#1}}
-\newcommand{\psiName}[1]{\textsf{\ensuremath{\psi}#1}}
+\newcommand{\otherPhiName}[1]{\textsf{\ensuremath{\otherPhi}#1}}
+\newcommand{\psiName}[1]{\textsf{\ensuremath{\otherpsi}#1}}
 % Le théorème d'Eilenberg--Watts : foncteur de tensorisation F(A) ⊗_A -
 \newcommand{\tensorP}{F(A)\otimes_A-}
 
@@ -502,41 +508,41 @@ compatibles avec $R$ (\textsf{rightAction\_algebraMap}, \textsf{instIsScalarTowe
 $(B,A)/R$-bimodule de la proposition 2.1.
 \end{proposition}
 
-\subsection{Étapes 1 et 2 : la transformation naturelle $\Phi$}
+\subsection{Étapes 1 et 2 : la transformation naturelle $\otherPhi$}
 \label{sub:phi}
 
-\begin{definition}[construction de $\widetilde\Phi_M$]\lf{lambdaMLinear, lambdaM, lambdaMLinear\_add, EilenbergWatts.lean}
+\begin{definition}[construction de $\widetilde{\otherPhi}_M$]\lf{lambdaMLinear, lambdaM, lambdaMLinear\_add, EilenbergWatts.lean}
 Pour $m\in M$, on pose $\lambda_m\colon A\to M$, $x\mapsto xm$ ; c'est un morphisme
 $A$-linéaire, et $m\mapsto\lambda_m$ est additif. L'application
 \[
-\widetilde\Phi_M\colon F(A)\times M\longrightarrow F(M),\qquad (y,m)\mapsto F(\lambda_m)(y)
+\widetilde{\otherPhi}_M\colon F(A)\times M\longrightarrow F(M),\qquad (y,m)\mapsto F(\lambda_m)(y)
 \]
-est $R$-bilinéaire en $(y,m)$ : c'est \phiName{tildeRaw}.
+est $R$-bilinéaire en $(y,m)$ : c'est \otherPhiName{tildeRaw}.
 \end{definition}
 
-\begin{proposition}[équilibrage et factorisation]\lf{lambdaMLinear\_comp\_rightMul, \phiName{tildeRaw\_balanced}, \phiName{tilde}, \phiName{tilde\_tmul}, \phiName{BLinear}, EilenbergWatts.lean}
+\begin{proposition}[équilibrage et factorisation]\lf{lambdaMLinear\_comp\_rightMul, \otherPhiName{tildeRaw\_balanced}, \otherPhiName{tilde}, \otherPhiName{tilde\_tmul}, \otherPhiName{BLinear}, EilenbergWatts.lean}
 On a $\lambda_m\circ\rho_a=\lambda_{am}$ (\textsf{lambdaMLinear\_comp\_rightMul}), donc
-$\widetilde\Phi_M(y\cdot a,m)=\widetilde\Phi_M(y,am)$ : l'application $\widetilde\Phi_M$ est
+$\widetilde{\otherPhi}_M(y\cdot a,m)=\widetilde{\otherPhi}_M(y,am)$ : l'application $\widetilde{\otherPhi}_M$ est
 équilibrée et factorise, par la propriété universelle du \S\ref{sub:tensoringP}, en une application
 $R$-linéaire
 \[
-\phiName{tilde}_M\colon F(A)\otimes_A M\longrightarrow F(M),\qquad y\otimes m\mapsto F(\lambda_m)(y),
+\widetilde{\otherPhi}_M\colon F(A)\otimes_A M\longrightarrow F(M),\qquad y\otimes m\mapsto F(\lambda_m)(y),
 \]
-compatible avec l'action de $B$ ($B$-linéarité : \phiName{BLinear}).
+compatible avec l'action de $B$ ($B$-linéarité : \otherPhiName{BLinear}).
 \end{proposition}
 
-\begin{proposition}[naturalité]\lf{comp\_lambdaMLinear, \phiName{tilde\_nat}, \phiName{NatTrans}, EilenbergWatts.lean}
+\begin{proposition}[naturalité]\lf{comp\_lambdaMLinear, \otherPhiName{tilde\_nat}, \otherPhiName{NatTrans}, EilenbergWatts.lean}
 Pour tout morphisme $f\colon M\to N$ on a $f\circ\lambda_m=\lambda_{f(m)}$
 (\textsf{comp\_lambdaMLinear}), d'où
-$\phiName{tilde}_N\circ(\mathrm{id}\otimes f)=F(f)\circ\phiName{tilde}_M$. Ces applications
-s'assemblent en une transformation naturelle notée \phiName{NatTrans}.
+$\widetilde{\otherPhi}_N\circ(\mathrm{id}\otimes f)=F(f)\circ\widetilde{\otherPhi}_M$. Ces applications
+s'assemblent en une transformation naturelle notée \otherPhiName{NatTrans}.
 \end{proposition}
 
 \begin{remarque}[construction inconditionnelle]
-La construction de $\Phi$ (\S\ref{sub:phi}) est entièrement indépendante de l'hypothèse (2) : les
+La construction de $\otherPhi$ (\S\ref{sub:phi}) est entièrement indépendante de l'hypothèse (2) : les
 étapes 1 et 2 du compte-rendu ne requièrent que $F$ soit un $R$-foncteur. En revanche, l'énoncé
 sans hypothèse serait faux : pour $F=\Hom_A(M,-)$ muni d'une présentation infinie
-$A^{(J)}\to A^{(I)}\to M\to 0$, l'application $\phiName{tilde}_M$ n'est pas bijective.
+$A^{(J)}\to A^{(I)}\to M\to 0$, l'application $\widetilde{\otherPhi}_M$ n'est pas bijective.
 \end{remarque}
 
 \subsection{Étape 3 : encodage de l'hypothèse (2) et adjonction tenseur--Hom}
@@ -580,14 +586,14 @@ Un adjoint à gauche préserve toutes les colimites
 \textsf{PreservesColimitsOfSize.\allowbreak preservesFiniteColimits}, qui adapte les univers.
 \end{proof}
 
-\begin{proposition}[étape 3.a : $\Phi_A$ est un isomorphisme]\lf{\phiName{A\_bijective}, \phiName{A\_isIso}, EilenbergWatts.lean}
-L'application $\phiName{A}_M$ est bijective pour $M=A$ (\phiName{A\_bijective}) ; donc, en
-formulation catégorique, $\phiName{A}$ est un isomorphisme (\phiName{A\_isIso}).
+\begin{proposition}[étape 3.a : $\otherPhi_A$ est un isomorphisme]\lf{\otherPhiName{A\_bijective}, \otherPhiName{A\_isIso}, EilenbergWatts.lean}
+L'application $\otherPhiName{A}_M$ est bijective pour $M=A$ (\otherPhiName{A\_bijective}) ; donc, en
+formulation catégorique, $\otherPhiName{A}$ est un isomorphisme (\otherPhiName{A\_isIso}).
 \end{proposition}
 
-\begin{proposition}[étape 3.b : $\Phi$ est un isomorphisme sur les modules libres]\lf{freeDiagram, \phiName{is\_Iso\_free}, EilenbergWatts.lean}
+\begin{proposition}[étape 3.b : $\otherPhi$ est un isomorphisme sur les modules libres]\lf{freeDiagram, \otherPhiName{is\_Iso\_free}, EilenbergWatts.lean}
 Pour tout type $I$ et sous l'hypothèse \textsf{PreservesArbitraryCoproducts F}, l'application
-$\phiName{tilde}_{A^{(I)}}$ est un isomorphisme (\phiName{is\_Iso\_free}).
+$\otherPhiName{tilde}_{A^{(I)}}$ est un isomorphisme (\otherPhiName{is\_Iso\_free}).
 \end{proposition}
 \begin{proof}
 On utilise le carré naturel des coproduits : la ligne du haut est la colimite du composé
@@ -595,8 +601,8 @@ On utilise le carré naturel des coproduits : la ligne du haut est la colimite d
 où \textsf{freeDiagram I} est le diagramme constant de forme $\mathrm{Discrete}\,I$ en
 ${}_AA$. Les flèches verticales sont les isomorphismes fournis par \textsf{preservesColimitIso} (à
 gauche car \textsf{tensoringP} est adjoint à gauche, à droite par l'hypothèse (2)). La
-transformation \phiName{NatTrans} transportée le long du diagramme est composante par composante
-$\phiName{A}$, donc un isomorphisme (étape 3.a) ; son \textsf{colimMap} l'est aussi
+transformation \otherPhiName{NatTrans} transportée le long du diagramme est composante par composante
+$\otherPhiName{A}$, donc un isomorphisme (étape 3.a) ; son \textsf{colimMap} l'est aussi
 (\textsf{isIso\_colimMap}), d'où le résultat par conjugaison.
 \end{proof}
 
@@ -647,7 +653,7 @@ Les étapes 1, 2, 3.a et 3.b du compte-rendu sont formalisées, ainsi que les de
 l'hypothèse (2) pour le foncteur de tensorisation. \textbf{L'étape 3.c ne l'est pas} : elle
 exigerait (i) la présentation libre $A^{(J)}\to A^{(I)}\to M\to 0$ d'un $A$-module quelconque,
 (ii) l'assemblage du diagramme à deux lignes exactes et (iii) l'appel à
-\textsf{fiveLemma\_moduleCat} pour conclure que $\phiName{tilde}_M$ est un isomorphisme, puis le
+\textsf{fiveLemma\_moduleCat} pour conclure que $\widetilde{\otherPhi}_M$ est un isomorphisme, puis le
 transport le long de l'isomorphisme naturel $F\simeq F(A)\otimes_A-$ dans le sens
 (1) $\Rightarrow$ (2).
 \end{remarque}
@@ -1123,7 +1129,7 @@ Une $R$-algèbre commutative a pour centre tout l'anneau : $Z(A)=A$.
 \end{corollaire}
 
 \begin{remarque}
-Le théorème 2.2.1 du document (isomorphisme canonique $\Phi:Z(A)\simeq Z(B)$ entre les centres de
+Le théorème 2.2.1 du document (isomorphisme canonique $\otherPhi:Z(A)\simeq Z(B)$ entre les centres de
 deux algèbres Morita-équivalentes) et le sens réciproque du corollaire 2.3.1 ne sont
 \emph{pas} formalisés : ils exigent la théorie des bimodules projectifs de type fini. En revanche,
 la proposition 2.1.1 — l'isomorphisme $Z(M)\simeq Z(eMe)$ pour un idempotent plein $e$ — est
@@ -1432,13 +1438,13 @@ Isomorphisme $Z(M)\simeq Z(eMe)$ (prop. 2.1.1) & centerCornerEquiv (CenterEquiv.
 	Propriété universelle du tenseur unilatéral & unilateralLift, unilateralLift\_tmul (UnilateralTensorProduct.lean)\\
 	Foncteur de tensorisation $P\otimes_A-$, additif et $R$-linéaire & tensoringP, tensoringP\_additive, tensoringP\_linear (UnilateralTensorProduct.lean)\\
 	Proposition 2.1 : $F(A)$ est un $(B,A)/R$-bimodule & prop2\_1\_rightAction, instModuleOppRight, instSMulCommClassRight (EilenbergWatts.lean)\\
-	Étape 1 : $\widetilde\Phi_M$ est $R$-bilinéaire et équilibrée & lambdaMLinear, phiName{tildeRaw}, phiName{tildeRaw\_balanced} (EilenbergWatts.lean)\\
-	Étape 2 : $\Phi_M$ et sa naturalité & phiName{tilde}, phiName{tilde\_tmul}, phiName{tilde\_nat}, phiName{NatTrans} (EilenbergWatts.lean)\\
+	Étape 1 : $\widetilde{\otherPhi}_M$ est $R$-bilinéaire et équilibrée & lambdaMLinear, phiName{tildeRaw}, phiName{tildeRaw\_balanced} (EilenbergWatts.lean)\\
+	Étape 2 : $\otherPhi_M$ et sa naturalité & phiName{tilde}, phiName{tilde\_tmul}, phiName{tilde\_nat}, phiName{NatTrans} (EilenbergWatts.lean)\\
 	Hypothèse (2) décomposée & PreservesArbitraryCoproducts, IsRightExact (EilenbergWatts.lean)\\
 	Adjonction $P\otimes_A-\dashv\Hom_B(P,-)$ & homBFunctor, tensorHomEquiv, tensoringP\_adj\_homB (EilenbergWatts.lean)\\
 	(2) pour $P\otimes_A-$ : coproduits, exactitude à droite & tensoringP\_preserves\_coproducts, tensoringP\_rightExact (EilenbergWatts.lean)\\
-	Étape 3.a : $\Phi_A$ est un isomorphisme & phiName{A\_bijective}, phiName{A\_isIso} (EilenbergWatts.lean)\\
-	Étape 3.b : $\Phi$ est un isomorphisme sur les modules libres & freeDiagram, phiName{is\_Iso\_free} (EilenbergWatts.lean)\\
+	Étape 3.a : $\otherPhi_A$ est un isomorphisme & phiName{A\_bijective}, phiName{A\_isIso} (EilenbergWatts.lean)\\
+	Étape 3.b : $\otherPhi$ est un isomorphisme sur les modules libres & freeDiagram, phiName{is\_Iso\_free} (EilenbergWatts.lean)\\
 	Lemme des cinq, version unbundled & fiveLemma (FiveLemma.lean)\\
 	Lemme des cinq dans \textsf{ModuleCat A} & fiveLemma\_moduleCat (FiveLemma.lean)\\
 	\hline
