@@ -13,6 +13,7 @@ import Mathlib.CategoryTheory.Adjunction.Limits
 import Moritaéquivalence.RFoncteur
 import Moritaéquivalence.ABRbimodule
 import Moritaéquivalence.UnilateralTensorProduct
+import Moritaéquivalence.FiveLemma
 
 /-!
 # §2 du compte-rendu Eilenberg–Watts : `F(A)` est un `(B,A)/R`-bimodule
