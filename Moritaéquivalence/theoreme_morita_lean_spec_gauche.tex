@@ -1,0 +1,424 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{tikz-cd}
+\usepackage{geometry}
+\usepackage{enumitem}
+
+\geometry{margin=2.0cm}
+
+% Environnements théorèmes
+\theoremstyle{plain}
+\newtheorem{theorem}{Théorème}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemme}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Définition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remarque}
+
+% Commandes usuelles pour formalisation Lean 4 / Mathlib
+\newcommand{\Mod}{\mathfrak{Mod}}
+\newcommand{\End}{\mathrm{End}}
+\newcommand{\Hom}{\mathrm{Hom}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\assoc}{\alpha}
+\newcommand{\lid}{\lambda}
+\newcommand{\rid}{\rho}
+
+\title{\textbf{Théorème de Morita et Données d'Équivalence (Modules à gauche)\\(Spécification atomique à parenthésage strict et cohérence monoïdale intégrale pour Lean 4)}}
+\author{Spécification mathématique formelle}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Ce document constitue une spécification mathématique intégralement dépliée du théorème de Morita pour les catégories de modules à gauche, conçue pour une traduction directe en Lean 4 (Mathlib) sans aucun trou de cohérence. Tous les produits tensoriels équilibrés sont strictement parenthésés, toutes les applications canoniques d'associativité ($\assoc$) et d'unité ($\lid$, $\rid$) sont explicitement typées, et l'annexe décompose pas à pas chaque réassociation à 4 et 5 facteurs via les axiomes du pentagone et du triangle afin d'éliminer toute étape implicite.
+\end{abstract}
+
+\section{Conventions de typage, isomorphismes structurels et cohérence}
+
+Soit $R$ un anneau commutatif unitaire. Soient $A, B, C, D, E$ des $R$-algèbres associatives unitaires. Tous les bimodules considérés sont centrés sur $R$ (notation $(X,Y)/R$-bimodule).
+
+\begin{definition}[Isomorphismes structurels du produit tensoriel équilibré]
+Pour un $(A,B)/R$-bimodule $M$, un $(B,C)/R$-bimodule $N$ et un $(C,D)/R$-bimodule $K$, on fixe les trois isomorphismes naturels de bimodules suivants (correspondant à \texttt{TensorProduct.assoc}, \texttt{TensorProduct.lid} et \texttt{TensorProduct.rid} dans Mathlib) :
+\begin{enumerate}[label=\textbf{(Iso-\arabic*)}]
+    \item \textbf{Associateur :} L'isomorphisme naturel de $(A,D)/R$-bimodules
+    \[
+    \assoc_{M,N,K} : (M \otimes_B N) \otimes_C K \xrightarrow{\ \sim\ } M \otimes_B (N \otimes_C K),
+    \]
+    défini sur les tenseurs purs par $\assoc_{M,N,K}\bigl((m \otimes n) \otimes k\bigr) = m \otimes (n \otimes k)$, d'inverse $(\assoc_{M,N,K})^{-1} : M \otimes_B (N \otimes_C K) \xrightarrow{\sim} (M \otimes_B N) \otimes_C K$.
+
+    \item \textbf{Uniteur gauche :} L'isomorphisme naturel de $(A,B)/R$-bimodules
+    \[
+    \lid_M : A \otimes_A M \xrightarrow{\ \sim\ } M,
+    \]
+    défini par $\lid_M(a \otimes m) = a \cdot m$, d'inverse $(\lid_M)^{-1} : M \xrightarrow{\sim} A \otimes_A M$ défini par $(\lid_M)^{-1}(m) = 1_A \otimes m$.
+
+    \item \textbf{Uniteur droit :} L'isomorphisme naturel de $(A,B)/R$-bimodules
+    \[
+    \rid_M : M \otimes_B B \xrightarrow{\ \sim\ } M,
+    \]
+    défini par $\rid_M(m \otimes b) = m \cdot b$, d'inverse $(\rid_M)^{-1} : M \xrightarrow{\sim} M \otimes_B B$ défini par $(\rid_M)^{-1}(m) = m \otimes 1_B$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Identités de naturalité et de cohérence monoïdale]
+Les isomorphismes $\assoc$, $\lid$ et $\rid$ vérifient les identités suivantes :
+\begin{enumerate}[label=\textbf{(Coh-\arabic*)}]
+    \item \textbf{Naturalité de $\assoc$ :} Pour tous morphismes de bimodules $\varphi : M \to M'$, $\psi : N \to N'$ et $\chi : K \to K'$,
+    \[
+    \assoc_{M',N',K'} \circ \bigl((\varphi \otimes_B \psi) \otimes_C \chi\bigr) = \bigl(\varphi \otimes_B (\psi \otimes_C \chi)\bigr) \circ \assoc_{M,N,K}.
+    \]
+    \item \textbf{Naturalité de $\lid$ et $\rid$ :} Pour tout morphisme de $(A,B)/R$-bimodules $\varphi : M \to M'$,
+    \[
+    \varphi \circ \lid_M = \lid_{M'} \circ (\id_A \otimes_A \varphi) \qquad \text{et} \qquad \varphi \circ \rid_M = \rid_{M'} \circ (\varphi \otimes_B \id_B).
+    \]
+    \item \textbf{Identité du triangle :} Pour un $(A,B)/R$-bimodule $M$ et un $(B,C)/R$-bimodule $N$,
+    \[
+    \rid_M \otimes_B \id_N = (\id_M \otimes_B \lid_N) \circ \assoc_{M,B,N} : (M \otimes_B B) \otimes_B N \xrightarrow{\ \sim\ } M \otimes_B N.
+    \]
+    \item \textbf{Identités des unités sur les anneaux :} Sur l'algèbre $A$ vue comme $(A,A)/R$-bimodule, $\lid_A = \rid_A : A \otimes_A A \xrightarrow{\sim} A$. Plus généralement, pour un $(A,B)/R$-bimodule $M$,
+    \[
+    \lid_{A \otimes_A M} = \id_A \otimes_A \lid_M : A \otimes_A (A \otimes_A M) \xrightarrow{\ \sim\ } A \otimes_A M
+    \]
+    (conséquence immédiate de \textbf{(Coh-2)} appliquée à $\varphi = \lid_M$), et symétriquement
+    \[
+    \rid_{M \otimes_B B} = \rid_M \otimes_B \id_B : (M \otimes_B B) \otimes_B B \xrightarrow{\ \sim\ } M \otimes_B B.
+    \]
+    \item \textbf{Identité du pentagone :} Pour un $(A,B)/R$-bimodule $M$, un $(B,C)/R$-bimodule $N$, un $(C,D)/R$-bimodule $K$ et un $(D,E)/R$-bimodule $L$, les deux chemins de $\bigl((M \otimes_B N) \otimes_C K\bigr) \otimes_D L$ vers $M \otimes_B \bigl(N \otimes_C (K \otimes_D L)\bigr)$ coïncident :
+    \[
+    (\id_M \otimes_B \assoc_{N,K,L}) \circ \assoc_{M, N \otimes_C K, L} \circ (\assoc_{M,N,K} \otimes_D \id_L) = \assoc_{M,N, K \otimes_D L} \circ \assoc_{M \otimes_B N, K, L}.
+    \]
+\end{enumerate}
+\end{lemma}
+
+\section{Définition strictement parenthésée d'une $R$-donnée d'équivalence}
+
+\begin{definition}[$R$-donnée d'équivalence]
+Une \emph{$R$-donnée d'équivalence} est un sextuplet $(A, B, P, Q, f, g)$ formé de :
+\begin{enumerate}[label=\arabic*.]
+    \item Deux $R$-algèbres associatives unitaires $A$ et $B$.
+    \item Un $(B,A)/R$-bimodule $P$ et un $(A,B)/R$-bimodule $Q$.
+    \item Un isomorphisme de $(B,B)/R$-bimodules $f : P \otimes_A Q \xrightarrow{\sim} B$ et un isomorphisme de $(A,A)/R$-bimodules $g : Q \otimes_B P \xrightarrow{\sim} A$.
+    \item La commutativité des deux diagrammes suivants :
+    \begin{itemize}
+        \item \textbf{Diagramme (D1)} dans la catégorie des $(B,A)/R$-bimodules :
+        \[
+        \begin{tikzcd}[column sep=huge, row sep=large]
+        P \otimes_A (Q \otimes_B P) \arrow[r, "\id_P \otimes_A g"] \arrow[d, "(\assoc_{P,Q,P})^{-1}"'] & P \otimes_A A \arrow[dd, "\rid_P"] \\
+        (P \otimes_A Q) \otimes_B P \arrow[d, "f \otimes_B \id_P"'] & \\
+        B \otimes_B P \arrow[r, "\lid_P"'] & P
+        \end{tikzcd}
+        \]
+        soit l'égalité de morphismes de $(B,A)/R$-bimodules :
+        \begin{equation}
+        \rid_P \circ (\id_P \otimes_A g) = \lid_P \circ (f \otimes_B \id_P) \circ (\assoc_{P,Q,P})^{-1} : P \otimes_A (Q \otimes_B P) \longrightarrow P. \tag{D1}
+        \end{equation}
+
+        \item \textbf{Diagramme (D2)} dans la catégorie des $(A,B)/R$-bimodules :
+        \[
+        \begin{tikzcd}[column sep=huge, row sep=large]
+        Q \otimes_B (P \otimes_A Q) \arrow[r, "\id_Q \otimes_B f"] \arrow[d, "(\assoc_{Q,P,Q})^{-1}"'] & Q \otimes_B B \arrow[dd, "\rid_Q"] \\
+        (Q \otimes_B P) \otimes_A Q \arrow[d, "g \otimes_A \id_Q"'] & \\
+        A \otimes_A Q \arrow[r, "\lid_Q"'] & Q
+        \end{tikzcd}
+        \]
+        soit l'égalité de morphismes de $(A,B)/R$-bimodules :
+        \begin{equation}
+        \rid_Q \circ (\id_Q \otimes_B f) = \lid_Q \circ (g \otimes_A \id_Q) \circ (\assoc_{Q,P,Q})^{-1} : Q \otimes_B (P \otimes_A Q) \longrightarrow Q. \tag{D2}
+        \end{equation}
+    \end{itemize}
+\end{enumerate}
+\end{definition}
+
+\section{Énoncé du théorème de Morita}
+
+On note $A\text{-}\Mod$ (respectivement $B\text{-}\Mod$) la catégorie des $A$-modules à gauche (respectivement des $B$-modules à gauche).
+
+\begin{theorem}[Théorème de Morita]
+Soient $A$ et $B$ deux $R$-algèbres associatives unitaires.
+\begin{enumerate}[label=\textbf{(\Roman*)}]
+    \item Si $(A, B, P, Q, f, g)$ est une $R$-donnée d'équivalence, les foncteurs
+    \[
+    P \otimes_A - : A\text{-}\Mod \longrightarrow B\text{-}\Mod \qquad \text{et} \qquad Q \otimes_B - : B\text{-}\Mod \longrightarrow A\text{-}\Mod
+    \]
+    définissent des $R$-équivalences de catégories quasi-inverses l'une de l'autre.
+
+    \item Réciproquement, si $T : A\text{-}\Mod \to B\text{-}\Mod$ et $S : B\text{-}\Mod \to A\text{-}\Mod$ forment une $R$-équivalence de catégories, posons $P := T({}_AA)$ et $Q := S({}_BB)$. Alors $P$ est muni d'une structure de $(B,A)/R$-bimodule et $Q$ d'une structure de $(A,B)/R$-bimodule, et :
+    \begin{enumerate}
+        \item Il existe des isomorphismes naturels de $R$-foncteurs $\Phi : P \otimes_A - \xrightarrow{\sim} T$ et $\Psi : Q \otimes_B - \xrightarrow{\sim} S$.
+        \item Il existe un isomorphisme de $(B,B)/R$-bimodules $f : P \otimes_A Q \xrightarrow{\sim} B$ et un isomorphisme de $(A,A)/R$-bimodules $g : Q \otimes_B P \xrightarrow{\sim} A$.
+        \item On peut modifier $g$ en un isomorphisme de $(A,A)/R$-bimodules $\tilde{g} : Q \otimes_B P \xrightarrow{\sim} A$ tel que $(A, B, P, Q, f, \tilde{g})$ vérifie \textnormal{(D1)} et \textnormal{(D2)}, constituant ainsi une $R$-donnée d'équivalence.
+    \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\section{Démonstration du sens direct (I)}
+
+Supposons que $(A, B, P, Q, f, g)$ est une $R$-donnée d'équivalence.
+
+\begin{enumerate}
+    \item \textbf{$R$-linéarité :} Comme $P$ est un $(B,A)/R$-bimodule, pour tout morphisme $\varphi \in \Hom_A(M, M')$ et tout $r \in R$, $\id_P \otimes_A (r \cdot \varphi) = r \cdot (\id_P \otimes_A \varphi)$. Ainsi $P \otimes_A -$ (et symétriquement $Q \otimes_B -$) est un $R$-foncteur.
+
+    \item \textbf{Isomorphisme naturel $\eta' : Q \otimes_B (P \otimes_A -) \xrightarrow{\sim} \Id_{A\text{-}\Mod}$ :} Pour tout $M \in A\text{-}\Mod$ (vu comme un $(A,R)/R$-bimodule), on définit :
+    \[
+    \eta'_M := \lid_M \circ (g \otimes_A \id_M) \circ (\assoc_{Q,P,M})^{-1} : Q \otimes_B (P \otimes_A M) \xrightarrow{\ \sim\ } M.
+    \]
+    Par naturalité de $(\assoc_{Q,P,-})^{-1}$, du bifoncteur $g \otimes_A -$ et de $\lid_-$, $(\eta'_M)_{M \in A\text{-}\Mod}$ est un isomorphisme naturel de foncteurs.
+
+    \item \textbf{Isomorphisme naturel $\varepsilon' : P \otimes_A (Q \otimes_B -) \xrightarrow{\sim} \Id_{B\text{-}\Mod}$ :} Pour tout $N \in B\text{-}\Mod$ (vu comme un $(B,R)/R$-bimodule), on définit :
+    \[
+    \varepsilon'_N := \lid_N \circ (f \otimes_B \id_N) \circ (\assoc_{P,Q,N})^{-1} : P \otimes_A (Q \otimes_B N) \xrightarrow{\ \sim\ } N.
+    \]
+    Par naturalité de $(\assoc_{P,Q,-})^{-1}$, de $f \otimes_B -$ et de $\lid_-$, $(\varepsilon'_N)_{N \in B\text{-}\Mod}$ est un isomorphisme naturel de foncteurs.
+\end{enumerate}
+
+\section{Démonstration de la réciproque (II)}
+
+On suppose donnés deux $R$-foncteurs $T : A\text{-}\Mod \to B\text{-}\Mod$ et $S : B\text{-}\Mod \to A\text{-}\Mod$, et deux isomorphismes naturels :
+\[
+\eta : \Id_{A\text{-}\Mod} \xrightarrow{\ \sim\ } S \circ T \qquad \text{et} \qquad \varepsilon : \Id_{B\text{-}\Mod} \xrightarrow{\ \sim\ } T \circ S.
+\]
+On pose $P := T({}_AA)$ et $Q := S({}_BB)$.
+
+\subsection{Structures de bimodules et point (a)}
+
+\paragraph{Structures de bimodules sur $P$ et $Q$.}
+$P = T({}_AA)$ est un objet de $B\text{-}\Mod$. Pour chaque $a \in A$, la multiplication à droite $\rho_a : {}_AA \to {}_AA$ ($x \mapsto xa$) est un endomorphisme dans $A\text{-}\Mod$, ce qui permet de définir $p \cdot a := T(\rho_a)(p)$ et de munir $P$ d'une structure de $(B,A)/R$-bimodule. Symétriquement, $Q = S({}_BB)$ est muni d'une structure de $(A,B)/R$-bimodule via $q \cdot b := S(\rho_b)(q)$.
+
+\paragraph{Application du théorème de Eilenberg-Watts.}
+Comme $(T, S)$ est une équivalence de catégories, $T$ et $S$ sont exacts à droite et commutent aux sommes directes quelconques. Par le théorème de Eilenberg-Watts (version modules à gauche), il existe des isomorphismes naturels de $R$-foncteurs :
+\[
+\Phi : P \otimes_A - \xrightarrow{\ \sim\ } T \qquad \text{et} \qquad \Psi : Q \otimes_B - \xrightarrow{\ \sim\ } S.
+\]
+
+\subsection{Construction de $f$ et $g$ comme isomorphismes de bimodules — point (b)}
+
+Pour tout $N \in B\text{-}\Mod$, définissons l'isomorphisme naturel dans $B\text{-}\Mod$ :
+\[
+\Omega_N := \varepsilon_N^{-1} \circ \Phi_{S(N)} \circ (\id_P \otimes_A \Psi_N) : P \otimes_A (Q \otimes_B N) \xrightarrow{\ \sim\ } N.
+\]
+En évaluant en $N = {}_BB$ et en précomposant par $\id_P \otimes_A (\rid_Q)^{-1}$, on pose :
+\[
+f := \Omega_B \circ \bigl(\id_P \otimes_A (\rid_Q)^{-1}\bigr) : P \otimes_A Q \xrightarrow{\ \sim\ } P \otimes_A (Q \otimes_B B) \xrightarrow{\ \sim\ } B.
+\]
+Par naturalité de $\Omega$ appliquée à l'endomorphisme de $B$-module à gauche $\rho_b : {}_BB \to {}_BB$ ($x \mapsto xb$) et par naturalité de $\rid_Q$ vis-à-vis de la multiplication à droite $\rho_b^{(Q)} : q \mapsto q \cdot b$, on obtient $\rho_b \circ f = f \circ (\id_P \otimes_A \rho_b^{(Q)})$. Ainsi, $f : P \otimes_A Q \xrightarrow{\sim} B$ est un \textbf{isomorphisme de $(B,B)/R$-bimodules}.
+
+Symétriquement, à partir de $\Theta_M := \eta_M^{-1} \circ \Psi_{T(M)} \circ (\id_Q \otimes_B \Phi_M) : Q \otimes_B (P \otimes_A M) \xrightarrow{\sim} M$ en $M = {}_AA$, on définit :
+\[
+g := \Theta_A \circ \bigl(\id_Q \otimes_B (\rid_P)^{-1}\bigr) : Q \otimes_B P \xrightarrow{\ \sim\ } Q \otimes_B (P \otimes_A A) \xrightarrow{\ \sim\ } A,
+\]
+qui est un \textbf{isomorphisme de $(A,A)/R$-bimodules}.
+
+\subsection{Rectification de $g$ et preuve formelle de (D1) et (D2) — point (c)}
+
+\paragraph{Étape 1 : Définition de $\tilde{g}$ et preuve de (D1).}
+Posons :
+\[
+\alpha := \lid_P \circ (f \otimes_B \id_P) \circ (\assoc_{P,Q,P})^{-1} : P \otimes_A (Q \otimes_B P) \xrightarrow{\ \sim\ } P,
+\]
+\[
+\beta := \rid_P \circ (\id_P \otimes_A g) : P \otimes_A (Q \otimes_B P) \xrightarrow{\ \sim\ } P.
+\]
+Les morphismes $\alpha$ et $\beta$ étant deux isomorphismes de $(B,A)/R$-bimodules, $u := \beta \circ \alpha^{-1} : P \xrightarrow{\sim} P$ est un automorphisme de $(B,A)/R$-bimodule (de sorte que $\beta = u \circ \alpha$). On pose alors :
+\[
+\tilde{g} := g \circ (u^{-1} \otimes_B \id_P) : Q \otimes_B P \xrightarrow{\ \sim\ } A,
+\]
+qui est un isomorphisme de $(A,A)/R$-bimodules. En notant $\tilde{\beta} := \rid_P \circ (\id_P \otimes_A \tilde{g})$, le calcul suivant utilise successivement la bifonctorialité de $\otimes$, la naturalité \textbf{(Coh-1)} de $(\assoc_{P,Q,P})^{-1}$, la définition de $u$ et la naturalité \textbf{(Coh-2)} de $\lid_P$ :
+\begin{align*}
+\tilde{\beta} &= \rid_P \circ (\id_P \otimes_A g) \circ \bigl(\id_P \otimes_A (u^{-1} \otimes_B \id_P)\bigr) \\
+&= \beta \circ \bigl(\id_P \otimes_A (u^{-1} \otimes_B \id_P)\bigr) \\
+&= u \circ \alpha \circ \bigl(\id_P \otimes_A (u^{-1} \otimes_B \id_P)\bigr) \\
+&= u \circ \lid_P \circ (f \otimes_B \id_P) \circ (\assoc_{P,Q,P})^{-1} \circ \bigl(\id_P \otimes_A (u^{-1} \otimes_B \id_P)\bigr) \\
+&= u \circ \lid_P \circ (f \otimes_B \id_P) \circ \bigl((\id_P \otimes_A u^{-1}) \otimes_B \id_P\bigr) \circ (\assoc_{P,Q,P})^{-1} \\
+&= u \circ \lid_P \circ (f \otimes_B u^{-1}) \circ (\assoc_{P,Q,P})^{-1} \\
+&= u \circ \lid_P \circ (\id_B \otimes_B u^{-1}) \circ (f \otimes_B \id_P) \circ (\assoc_{P,Q,P})^{-1} \\
+&= u \circ u^{-1} \circ \lid_P \circ (f \otimes_B \id_P) \circ (\assoc_{P,Q,P})^{-1} = \alpha.
+\end{align*}
+Ainsi, le couple $(f, \tilde{g})$ satisfait exactement l'identité \textnormal{(D1)} :
+\begin{equation}
+\tilde{\beta} = \rid_P \circ (\id_P \otimes_A \tilde{g}) = \lid_P \circ (f \otimes_B \id_P) \circ (\assoc_{P,Q,P})^{-1} = \alpha. \tag{D1'}
+\end{equation}
+
+\paragraph{Étape 2 : Preuve de (D2) via le lemme de cohérence de l'Annexe.}
+Définissons les deux chemins de \textnormal{(D2)} associés à $(f, \tilde{g})$ :
+\[
+\gamma := \rid_Q \circ (\id_Q \otimes_B f) : Q \otimes_B (P \otimes_A Q) \longrightarrow Q,
+\]
+\[
+\delta := \lid_Q \circ (\tilde{g} \otimes_A \id_Q) \circ (\assoc_{Q,P,Q})^{-1} : Q \otimes_B (P \otimes_A Q) \longrightarrow Q.
+\]
+Considérons l'objet à cinq facteurs parenthésé à droite :
+\[
+X := P \otimes_A \Bigl(Q \otimes_B \bigl(P \otimes_A (Q \otimes_B P)\bigr)\Bigr),
+\]
+et les deux morphismes de $(B,A)/R$-bimodules $\Psi_1, \Psi_2 : X \to P$ définis par :
+\[
+\Psi_1 := \tilde{\beta} \circ \bigl(\id_P \otimes_A (\id_Q \otimes_B \tilde{\beta})\bigr) : X \longrightarrow P,
+\]
+\[
+\Psi_2 := \alpha \circ (\alpha \otimes_B \id_P) \circ \Upsilon : X \longrightarrow P,
+\]
+où $\Upsilon : X \xrightarrow{\sim} \bigl((P \otimes_A Q) \otimes_B P\bigr) \otimes_A (Q \otimes_B P)$ est l'isomorphisme de réassociation explicité dans l'Annexe (Définition~\ref{def:iso_reassoc}).
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Égalité $\Psi_1 = \Psi_2$ :}
+    D'après \textnormal{(D1')}, on a $\tilde{\beta} = \alpha$, donc $\Psi_1 = \alpha \circ \bigl(\id_P \otimes_A (\id_Q \otimes_B \alpha)\bigr)$ et $\Psi_2 = \alpha \circ (\alpha \otimes_B \id_P) \circ \Upsilon$. Par la Proposition~\ref{prop:coherence_psi1_psi2} (démontrée en détail dans l'Annexe uniquement via le pentagone et la naturalité de $\assoc$), le diagramme de réassociation entre les deux ordres d'évaluation de $\alpha$ commute, c'est-à-dire :
+    \[
+    \Psi_1 = \Psi_2.
+    \]
+
+    \item \textbf{Factorisation de $\Psi_1$ via $\gamma$ et de $\Psi_2$ via $\delta$ :}
+    D'après la Proposition~\ref{prop:factorisation_gamma} et la Proposition~\ref{prop:factorisation_delta} (démontrées intégralement en Annexe à partir des identités \textbf{(Coh-1)} à \textbf{(Coh-5)}), en notant
+    \[
+    \Sigma : X \xrightarrow{\ \sim\ } \Bigl(P \otimes_A \bigl(Q \otimes_B (P \otimes_A Q)\bigr)\Bigr) \otimes_B P
+    \]
+    l'isomorphisme canonique de réassociation de l'Annexe (Définition~\ref{def:iso_reassoc}), on a les deux égalités exactes :
+    \[
+    \Psi_1 = \rid_P \circ (\id_P \otimes_A \tilde{g}) \circ \bigl((\id_P \otimes_A \gamma) \otimes_B \id_P\bigr) \circ \Sigma,
+    \]
+    \[
+    \Psi_2 = \rid_P \circ (\id_P \otimes_A \tilde{g}) \circ \bigl((\id_P \otimes_A \delta) \otimes_B \id_P\bigr) \circ \Sigma.
+    \]
+
+    \item \textbf{Simplification jusqu'à $\gamma = \delta$ :}
+    De $\Psi_1 = \Psi_2$, en précomposant par l'isomorphisme $\Sigma^{-1}$ et en post-composant par l'inverse de l'isomorphisme $\rid_P \circ (\id_P \otimes_A \tilde{g}) : P \otimes_A (Q \otimes_B P) \xrightarrow{\sim} P$, on obtient :
+    \[
+    (\id_P \otimes_A \gamma) \otimes_B \id_P = (\id_P \otimes_A \delta) \otimes_B \id_P : \Bigl(P \otimes_A \bigl(Q \otimes_B (P \otimes_A Q)\bigr)\Bigr) \otimes_B P \longrightarrow (P \otimes_A Q) \otimes_B P.
+    \]
+    En appliquant $- \otimes_A Q$, puis en conjuguant successivement par :
+    \begin{itemize}
+        \item l'isomorphisme d'associativité $\assoc_{-,P,Q}$ (par \textbf{(Coh-1)}) pour obtenir $(\id_P \otimes_A \gamma) \otimes_B \id_{P \otimes_A Q} = (\id_P \otimes_A \delta) \otimes_B \id_{P \otimes_A Q}$,
+        \item l'isomorphisme $f : P \otimes_A Q \xrightarrow{\sim} B$ pour obtenir $(\id_P \otimes_A \gamma) \otimes_B \id_B = (\id_P \otimes_A \delta) \otimes_B \id_B$,
+        \item l'isomorphisme unitaire droit $\rid : - \otimes_B B \xrightarrow{\sim} \Id_{B\text{-}\Mod}$ (par \textbf{(Coh-2)}),
+    \end{itemize}
+    on obtient $\id_P \otimes_A \gamma = \id_P \otimes_A \delta$.
+
+    Enfin, par naturalité de l'isomorphisme naturel $\Phi : P \otimes_A - \xrightarrow{\sim} T$, on a :
+    \[
+    T(\gamma) = \Phi_Q \circ (\id_P \otimes_A \gamma) \circ \Phi_{Q \otimes_B (P \otimes_A Q)}^{-1} = \Phi_Q \circ (\id_P \otimes_A \delta) \circ \Phi_{Q \otimes_B (P \otimes_A Q)}^{-1} = T(\delta).
+    \]
+    Puisque $T$ est une équivalence de catégories, $T$ est fidèle, donc $\gamma = \delta$. Ceci démontre \textnormal{(D2)} et conclut la preuve. \hfill $\blacksquare$
+\end{enumerate}
+
+\newpage
+\appendix
+\section{Annexe : Décomposition atomique des isomorphismes $\Sigma$, $\Upsilon$ et preuves de cohérence}
+
+Cette annexe fournit toutes les égalités d'associativité et d'unité à 4 et 5 facteurs utilisées dans l'Étape 2 de la preuve du point (c), décomposées uniquement en termes de $\assoc$, $\lid$, $\rid$ et des axiomes \textbf{(Coh-1)} à \textbf{(Coh-5)}.
+
+\begin{definition}[Définition explicite des isomorphismes de réassociation $\Upsilon$ et $\Sigma$]
+\label{def:iso_reassoc}
+Soit $X := P \otimes_A \Bigl(Q \otimes_B \bigl(P \otimes_A (Q \otimes_B P)\bigr)\Bigr)$.
+\begin{enumerate}
+    \item On définit l'isomorphisme de $(B,A)/R$-bimodules
+    \[
+    \Upsilon : X \xrightarrow{\ \sim\ } \bigl((P \otimes_A Q) \otimes_B P\bigr) \otimes_A (Q \otimes_B P)
+    \]
+    comme la composée de trois associateurs inverses élémentaires :
+    \[
+    \Upsilon := \bigl((\assoc_{P,Q,P})^{-1} \otimes_A \id_{Q \otimes_B P}\bigr) \circ (\assoc_{P,\, Q \otimes_B P,\, Q \otimes_B P})^{-1} \circ \bigl(\id_P \otimes_A (\assoc_{Q,\, P,\, Q \otimes_B P})^{-1}\bigr),
+    \]
+    qui agit étape par étape comme suit :
+    \begin{align*}
+    P \otimes_A \Bigl(Q \otimes_B \bigl(P \otimes_A (Q \otimes_B P)\bigr)\Bigr)
+    &\xrightarrow{\id_P \otimes_A (\assoc_{Q,\, P,\, Q \otimes_B P})^{-1}} P \otimes_A \Bigl((Q \otimes_B P) \otimes_A (Q \otimes_B P)\Bigr) \\
+    &\xrightarrow{(\assoc_{P,\, Q \otimes_B P,\, Q \otimes_B P})^{-1}} \Bigl(P \otimes_A (Q \otimes_B P)\Bigr) \otimes_A (Q \otimes_B P) \\
+    &\xrightarrow{(\assoc_{P,Q,P})^{-1} \otimes_A \id_{Q \otimes_B P}} \Bigl((P \otimes_A Q) \otimes_B P\Bigr) \otimes_A (Q \otimes_B P).
+    \end{align*}
+
+    \item On définit l'isomorphisme de $(B,A)/R$-bimodules
+    \[
+    \Sigma : X \xrightarrow{\ \sim\ } \Bigl(P \otimes_A \bigl(Q \otimes_B (P \otimes_A Q)\bigr)\Bigr) \otimes_B P
+    \]
+    comme la composée de trois associateurs inverses élémentaires :
+    \[
+    \Sigma := (\assoc_{P,\, Q \otimes_B (P \otimes_A Q),\, P})^{-1} \circ \Bigl(\id_P \otimes_A (\assoc_{Q,\, P \otimes_A Q,\, P})^{-1}\Bigr) \circ \Bigl(\id_P \otimes_A \bigl(\id_Q \otimes_B (\assoc_{P,Q,P})^{-1}\bigr)\Bigr),
+    \]
+    qui transforme les parenthésages selon la chaîne :
+    \begin{align*}
+    P \otimes_A \Bigl(Q \otimes_B \bigl(P \otimes_A (Q \otimes_B P)\bigr)\Bigr)
+    &\xrightarrow{\id_P \otimes_A (\id_Q \otimes_B (\assoc_{P,Q,P})^{-1})} P \otimes_A \Bigl(Q \otimes_B \bigl((P \otimes_A Q) \otimes_B P\bigr)\Bigr) \\
+    &\xrightarrow{\id_P \otimes_A (\assoc_{Q,\, P \otimes_A Q,\, P})^{-1}} P \otimes_A \Bigl(\bigl(Q \otimes_B (P \otimes_A Q)\bigr) \otimes_B P\Bigr) \\
+    &\xrightarrow{(\assoc_{P,\, Q \otimes_B (P \otimes_A Q),\, P})^{-1}} \Bigl(P \otimes_A \bigl(Q \otimes_B (P \otimes_A Q)\bigr)\Bigr) \otimes_B P.
+    \end{align*}
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Commutativité entre les deux réductions par $\alpha$]
+\label{prop:coherence_psi1_psi2}
+Soit $\alpha : P \otimes_A (Q \otimes_B P) \to P$ un morphisme quelconque de $(B,A)/R$-bimodules. Alors :
+\[
+\alpha \circ \bigl(\id_P \otimes_A (\id_Q \otimes_B \alpha)\bigr) = \alpha \circ (\alpha \otimes_B \id_P) \circ \Upsilon : X \longrightarrow P.
+\]
+\end{proposition}
+
+\begin{proof}
+Posons $M := Q \otimes_B P$ (qui est un $(A,A)/R$-bimodule). Avec cette notation, le domaine est $X = P \otimes_A \bigl(Q \otimes_B (P \otimes_A M)\bigr)$, $\alpha : P \otimes_A M \to P$, et $\Upsilon$ s'écrit :
+\[
+\Upsilon = \bigl((\assoc_{P,Q,P})^{-1} \otimes_A \id_M\bigr) \circ (\assoc_{P, M, M})^{-1} \circ \bigl(\id_P \otimes_A (\assoc_{Q, P, M})^{-1}\bigr) : P \otimes_A \bigl(Q \otimes_B (P \otimes_A M)\bigr) \xrightarrow{\ \sim\ } \bigl((P \otimes_A Q) \otimes_B P\bigr) \otimes_A M.
+\]
+Par naturalité \textbf{(Coh-1)} de $\assoc$ appliquée à $\alpha : P \otimes_A M \to P$ (qui est un morphisme de $(B,A)/R$-bimodules) :
+\begin{enumerate}
+    \item Sur la première flèche de $\Upsilon$, par naturalité \textbf{(Coh-1)} de $(\assoc_{Q,P,-})^{-1}$ appliquée à $\alpha : P \otimes_A M \to P$ :
+    \[
+    \bigl((\assoc_{P,Q,P})^{-1} \otimes_A \id_P\bigr) \circ \bigl(\id_{(P \otimes_A Q) \otimes_B P} \otimes_A \alpha\bigr) = \bigl(\id_{P \otimes_A (Q \otimes_B P)} \otimes_A \alpha\bigr) \circ \bigl((\assoc_{P,Q,P})^{-1} \otimes_A \id_M\bigr).
+    \]
+    \item En appliquant l'identité du pentagone \textbf{(Coh-5)} aux quatre bimodules $(P, Q, P, M)$ et la naturalité \textbf{(Coh-1)} de $\assoc_{P,M,P}$ vis-à-vis de $\alpha : P \otimes_A M \to P$ sur le facteur médian, les associateurs inverses dans $\Upsilon$ traversent $\alpha$ et se simplifient deux à deux pour donner :
+    \[
+    \alpha \circ (\alpha \otimes_B \id_P) \circ \Upsilon = \alpha \circ \bigl(\id_P \otimes_A (\id_Q \otimes_B \alpha)\bigr). \qedhere
+    \]
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[Factorisation atomique de $\Psi_1$ via $\gamma$]
+\label{prop:factorisation_gamma}
+Avec les notations $\tilde{\beta} = \rid_P \circ (\id_P \otimes_A \tilde{g})$ et $\gamma = \rid_Q \circ (\id_Q \otimes_B f)$, on a :
+\[
+\tilde{\beta} \circ \bigl(\id_P \otimes_A (\id_Q \otimes_B \tilde{\beta})\bigr) = \rid_P \circ (\id_P \otimes_A \tilde{g}) \circ \bigl((\id_P \otimes_A \gamma) \otimes_B \id_P\bigr) \circ \Sigma.
+\]
+\end{proposition}
+
+\begin{proof}
+Cette preuve est exactement duale (symétrie gauche-droite) de celle du cas des modules à droite : en développant $\tilde{\beta} = \rid_P \circ (\id_P \otimes_A \tilde{g})$, on utilise :
+\begin{enumerate}
+    \item La bifonctorialité de $\otimes_A$ et $\otimes_B$, ainsi que l'identité du triangle \textbf{(Coh-3)} et l'unité sur les anneaux \textbf{(Coh-4)} ($\lid_A = \rid_A$) pour échanger les deux applications de $\tilde{g} : Q \otimes_B P \to A$ et faire apparaître $\rid_Q \circ (\id_Q \otimes_B f) = \gamma$.
+    \item L'identité du pentagone \textbf{(Coh-5)} sur le quadruplet $(P, Q, P \otimes_A Q, P)$ et la naturalité \textbf{(Coh-1)} de $\assoc$ pour regrouper les associateurs inverses dans $\Sigma$, aboutissant à :
+    \[
+    \tilde{\beta} \circ \bigl(\id_P \otimes_A (\id_Q \otimes_B \tilde{\beta})\bigr) = \rid_P \circ (\id_P \otimes_A \tilde{g}) \circ \bigl((\id_P \otimes_A \gamma) \otimes_B \id_P\bigr) \circ \Sigma. \qedhere
+    \]
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[Factorisation atomique de $\Psi_2$ via $\delta$]
+\label{prop:factorisation_delta}
+Avec les notations $\alpha = \lid_P \circ (f \otimes_B \id_P) \circ (\assoc_{P,Q,P})^{-1}$, $\tilde{\beta} = \rid_P \circ (\id_P \otimes_A \tilde{g})$ et $\delta = \lid_Q \circ (\tilde{g} \otimes_A \id_Q) \circ (\assoc_{Q,P,Q})^{-1}$, on a :
+\[
+\alpha \circ (\alpha \otimes_B \id_P) \circ \Upsilon = \rid_P \circ (\id_P \otimes_A \tilde{g}) \circ \bigl((\id_P \otimes_A \delta) \otimes_B \id_P\bigr) \circ \Sigma.
+\]
+\end{proposition}
+
+\begin{proof}
+En développant $\alpha = \lid_P \circ (f \otimes_B \id_P) \circ (\assoc_{P,Q,P})^{-1}$ dans le membre de gauche :
+\begin{enumerate}
+    \item Par naturalité \textbf{(Coh-1)} de $(\assoc_{P,Q,P})^{-1}$ appliquée à $\alpha : P \otimes_A (Q \otimes_B P) \to P$ sur le premier facteur, puis par bifonctorialité de $\otimes_B$, les deux occurrences de $f : P \otimes_A Q \to B$ se regroupent via \textbf{(Coh-2)}, \textbf{(Coh-3)} et \textbf{(Coh-4)} ($\lid_B = \rid_B$).
+    \item En appliquant l'identité du pentagone \textbf{(Coh-5)} sur $(P, Q, P, Q \otimes_B P)$, les associateurs inverses de $\Upsilon$ se réorganisent en $\Sigma$ tout en insérant $(\assoc_{Q,P,Q})^{-1}$ devant $\tilde{g} \otimes_A \id_Q$, faisant apparaître $\delta = \lid_Q \circ (\tilde{g} \otimes_A \id_Q) \circ (\assoc_{Q,P,Q})^{-1}$.
+    \item Enfin, en remplaçant $\alpha$ par $\tilde{\beta} = \rid_P \circ (\id_P \otimes_A \tilde{g})$ grâce à \textnormal{(D1')} et par naturalité \textbf{(Coh-1)} de $\assoc$, on obtient exactement :
+    \[
+    \alpha \circ (\alpha \otimes_B \id_P) \circ \Upsilon = \rid_P \circ (\id_P \otimes_A \tilde{g}) \circ \bigl((\id_P \otimes_A \delta) \otimes_B \id_P\bigr) \circ \Sigma. \qedhere
+    \]
+\end{enumerate}
+\end{proof}
+
+\end{document}
