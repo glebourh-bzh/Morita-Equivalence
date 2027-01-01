@@ -97,20 +97,23 @@ Le foncteur identité de $A\text{-}\Mod$ est un R-foncteur, et le composé de de
 est un R-foncteur.
 \end{proposition}
 \begin{proof}
-La R-linéarité s'écrit $F(r\cdot\varphi)=r\cdot F(\varphi)$ pour les morphismes $\varphi$.
-Pour le composé $G\circ F$, on a $(G\circ F)(r\varphi)=G(r\,F\varphi)=r\,G(F\varphi)$ ;
-c'est la composition de deux applications $R$-linéaires. L'identité est trivialement R-linéaire.
+L'additivité est stable par identité et par composition. Pour la $R$-linéarité, celle-ci s'écrit
+$F(r\cdot\varphi)=r\cdot F(\varphi)$ pour les morphismes $\varphi$. Pour le composé $G\circ F$,
+on a $(G\circ F)(r\varphi)=G(r\,F\varphi)=r\,G(F\varphi)$ ; c'est la composition de deux
+applications $R$-linéaires. L'identité est trivialement $R$-linéaire.
 \end{proof}
 
-\begin{proposition}[caractérisation]\lf{isRFoncteur\_iff\_map\_id, RFoncteur.lean}
-Un foncteur $F:A\text{-}\Mod\to B\text{-}\Mod$ est un R-foncteur si et seulement si
-$F(r\cdot\mathrm{id}_X)=r\cdot\mathrm{id}_{F(X)}$ pour tout objet $X$ et tout $r\in R$.
+\begin{proposition}[caractérisation, sous hypothèse d'additivité]\lf{isRFoncteur\_iff\_map\_id, RFoncteur.lean}
+Soit $F:A\text{-}\Mod\to B\text{-}\Mod$ un foncteur \emph{additif}. Alors $F$ est un
+$R$-foncteur si et seulement si $F(r\cdot\mathrm{id}_X)=r\cdot\mathrm{id}_{F(X)}$ pour tout
+objet $X$ et tout $r\in R$.
 \end{proposition}
 \begin{proof}
-Les ensembles $\Hom_A(X,Y)$ et $\Hom_B(FX,FY)$ sont munis de leur structure de $R$-module
-pointer-par-point. Un morphisme de $R$-modules entre les deux est déterminé par sa compatibilité
-avec la multiplication par $r$ ; la condition $F(r\varphi)=rF(\varphi)$ pour tout $\varphi$ est donc
-équivalente à celle-ci.
+L'additivité de $F$ sur les morphismes fait partie des hypothèses. Les ensembles $\Hom_A(X,Y)$
+et $\Hom_B(FX,FY)$ sont munis de leur structure de $R$-module point par point. Une application
+additive entre ces $R$-modules est $R$-linéaire si et seulement si elle est compatible avec la
+multiplication par $r$ ; la condition $F(r\varphi)=rF(\varphi)$ pour tout $\varphi$ est donc
+équivalente à $F(r\cdot\mathrm{id}_X)=r\cdot\mathrm{id}_{F(X)}$ pour tout $X$ et tout $r$.
 \end{proof}
 
 \subsection{R-équivalences et Morita-équivalence}
