@@ -676,7 +676,10 @@ isomorphisme naturel. On en déduit l'équivalence complète
 \textsf{eilenbergWatts\_iff} entre l'existence d'un bimodule $P$ tel que
 $F\simeq P\otimes_A-$ (\textsf{TensorRepresentation}) et l'hypothèse (2), ainsi que
 l'isomorphisme naturel canonique $\otherPhi : F(A)\otimes_A-\simeq F$
-(\textsf{\ensuremath{\Phi}NatIso}).
+(\textsf{\ensuremath{\Phi}NatIso}). Les hypothèses que $F$ soit un $R$-foncteur sont
+explicites dans les types Lean sous la forme \textsf{[Functor.Linear R F]} et
+\textsf{[Functor.Additive F]} : Mathlib sépare en effet la linéarité scalaire et
+l'additivité.
 \end{remarque}
 
 \section{Algèbres de Morita}

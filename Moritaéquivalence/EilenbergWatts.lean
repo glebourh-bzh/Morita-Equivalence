@@ -1387,7 +1387,6 @@ variable {R : Type*} [CommRing R]
 variable {B : Type u} [Ring B] [Algebra R B]
 variable {A : Type u} [Ring A] [Algebra R A]
 variable {F : ModuleCat.{u} A ⥤ ModuleCat.{u} B}
-variable [Functor.Linear R F] [Functor.Additive F]
 
 open CategoryTheory Limits
 
@@ -1494,7 +1493,8 @@ private noncomputable def freePresentation_cokernel (M : ModuleCat.{u} A) :
 
 /-- **Étape 3.c** (.tex, l. 253-264) : `Φ_M` est un isomorphisme pour tout `M` dès que
 `F` commute aux coproduits et est exact à droite. -/
-theorem Φ_isIso (M : ModuleCat.{u} A)
+theorem Φ_isIso [Functor.Linear R F] [Functor.Additive F]
+    (M : ModuleCat.{u} A)
     (hFcop : PreservesArbitraryCoproducts F)
     (hFexact : IsRightExact F) :
     IsIso ((ΦNatTrans (R := R) (B := B) (A := A) (F := F)).app M) := by
@@ -1571,7 +1571,7 @@ theorem Φ_isIso (M : ModuleCat.{u} A)
 
 /-- **Étape 3** complète : sous l'hypothèse (2), la transformation naturelle `Φ` est un
 isomorphisme naturel. C'est la conclusion du compte-rendu (`.tex`, l. 264). -/
-theorem ΦNatTrans_isIso
+theorem ΦNatTrans_isIso [Functor.Linear R F] [Functor.Additive F]
     (hFcop : PreservesArbitraryCoproducts F)
     (hFexact : IsRightExact F) :
     IsIso (ΦNatTrans (R := R) (B := B) (A := A) (F := F)) := by
@@ -1582,7 +1582,7 @@ theorem ΦNatTrans_isIso
 /-- **Isomorphisme naturel canonique d'Eilenberg–Watts** (`.tex`, l. 166) :
 sous l'hypothèse (2), `F` est naturellement isomorphe au foncteur
 `F(A) ⊗_A -`, le bimodule étant `P = F(A)`. -/
-noncomputable def ΦNatIso
+noncomputable def ΦNatIso [Functor.Linear R F] [Functor.Additive F]
     (hFcop : PreservesArbitraryCoproducts F)
     (hFexact : IsRightExact F) :
     tensoringP R B A ↥(F.obj (ModuleCat.of A A)) ≅ F :=
@@ -1628,7 +1628,7 @@ structure TensorRepresentation (F : ModuleCat.{u} A ⥤ ModuleCat.{u} B) where
 covariant additif `F : A𝐌𝐨𝐝 → B𝐌𝐨𝐝`, les assertions « `F` est naturellement isomorphe à
 `P ⊗_A -` pour un `(B,A)/R`-bimodule `P` » et « `F` est exact à droite et commute aux sommes
 directes quelconques » sont équivalentes. -/
-theorem eilenbergWatts_iff :
+theorem eilenbergWatts_iff [Functor.Linear R F] [Functor.Additive F] :
     Nonempty (TensorRepresentation (R := R) (B := B) (A := A) F) ↔
       PreservesArbitraryCoproducts F ∧ IsRightExact F := by
   constructor
@@ -1646,7 +1646,7 @@ theorem eilenbergWatts_iff :
 
 /-- Forme canonique du théorème d'Eilenberg–Watts : sous l'hypothèse (2), on peut prendre
 `P = F(A)` et l'isomorphisme naturel est `Φ`. -/
-theorem eilenbergWatts_canonical
+theorem eilenbergWatts_canonical [Functor.Linear R F] [Functor.Additive F]
     (hFcop : PreservesArbitraryCoproducts F)
     (hFexact : IsRightExact F) :
     Nonempty (tensoringP R B A ↥(F.obj (ModuleCat.of A A)) ≅ F) :=

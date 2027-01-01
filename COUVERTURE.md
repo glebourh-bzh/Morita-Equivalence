@@ -99,9 +99,9 @@ numéros de ligne de `Moritaéquivalence/eilenberg_watts_compte_rendu.tex`. Les 
 
 | § | Lignes | Résultat du document | Statut | Formalisation | Obstacle |
 |---|---|---|---|---|---|
-| 1 | l. 46–76 | Cadre : `R`-foncteur covariant, dont les composantes `Hom_A(M,N) → Hom_B(F M, F N)` sont additives **et** `R`-linéaires | 🟡 | `IsRFoncteur R F` (`RFoncteur.lean`) n'est que `Functor.Linear R F` ; l'additivité vient de `Functor.Additive F` (Mathlib). Les deux sont requises comme hypothèses distinctes `[Functor.Linear R F] [Functor.Additive F]` dans `EilenbergWatts.lean` | Mathlib **ventile** la condition du document en deux classes indépendantes (`Functor.Linear` = moitié scalaire, `Functor.Additive` = moitié additive), aucune n'entraînant l'autre ; il va même dans l'autre sens (`F.Linear ℕ` construit *à partir de* `[Additive F]`). L'additivité est indispensable à l'étape 2 (`ρ_{a+a'} = ρ_a + ρ_{a'}` ⇒ `F(ρ_a + ρ_{a'}) = F(ρ_a) + F(ρ_{a'})`). |
+| 1 | l. 46–76 | Cadre : `R`-foncteur covariant, dont les composantes `Hom_A(M,N) → Hom_B(F M, F N)` sont additives **et** `R`-linéaires | ✅ | La condition est représentée dans les énoncés par les deux hypothèses explicites `[Functor.Linear R F]` (compatibilité scalaire) et `[Functor.Additive F]` (additivité), visibles dans `EilenbergWatts.lean` (`eilenbergWatts_iff`, `eilenbergWatts_canonical`, `ΦNatIso`, `ΦNatTrans_isIso`, `Φ_isIso`). `IsRFoncteur R F` (`RFoncteur.lean`) reste l'alias de `Functor.Linear R F` pour la seule partie scalaire | — (Mathlib **ventile** la condition du document en deux classes indépendantes, `Functor.Linear` = moitié scalaire et `Functor.Additive` = moitié additive ; leur conjonction est explicitement requise dans les théorèmes. L'additivité est indispensable à l'étape 2 : `ρ_{a+a'} = ρ_a + ρ_{a'}` ⇒ `F(ρ_{a+a'}) = F(ρ_a) + F(ρ_{a'})`). |
 | 2 | l. 77–156 | **Proposition 2.1** : pour tout `R`-foncteur covariant `F`, `F(A)` est naturellement muni d'une structure de `(B,A)/R`-bimodule | ✅ | `EilenbergWatts.lean` : `rightMul A a : A →ₗ[A] A` (multiplication à droite `ρ_a`, l. 92 du `.tex`) avec `rightMul_one`, `rightMul_zero`, `rightMul_add`, `rightMul_comp` ; action `rightAction y a := F.map (ModuleCat.ofHom (rightMul A a)) y` (l. 104) avec `rightAction_add_y`, `rightAction_add_a`, `rightAction_one`, `rightAction_zero`, `rightAction_mul`, `rightAction_smul`, `rightAction_algebraMap` ; instances `instModuleOppRight` (`Aᵐᵒᵖ`-module à gauche), `instSMulCommClassRight`, `instIsScalarTowerOppRight` ; conclusion `prop2_1_rightAction : Bimodule R B A ↥(F.obj (ModuleCat.of A A))`. Application au tenseur : `isRFoncteur_tensoringP`, `prop2_1_tensoringP` | — (les quatre paragraphes du `.tex` — l. 86, 89, 131, 138 — correspondent chacun à une instance Lean) |
-| 3 | l. 160–167 | **Théorème d'Eilenberg–Watts** : équivalence (1) ⟺ (2), avec `P = F(A)` et `Φ : F(A) ⊗_A - ≃ F` | ✅ | `EilenbergWatts.lean` : `TensorRepresentation`, `preservesArbitraryCoproducts_of_natIso`, `isRightExact_of_natIso`, `eilenbergWatts_iff`, `eilenbergWatts_canonical` ; cas canonique `ΦNatTrans_isIso`, `ΦNatIso` | — |
+| 3 | l. 160–167 | **Théorème d'Eilenberg–Watts** : équivalence (1) ⟺ (2), avec `P = F(A)` et `Φ : F(A) ⊗_A - ≃ F` | ✅ | `EilenbergWatts.lean` : `TensorRepresentation`, `preservesArbitraryCoproducts_of_natIso`, `isRightExact_of_natIso`, `eilenbergWatts_iff`, `eilenbergWatts_canonical`, avec les hypothèses explicites `[Functor.Linear R F]` et `[Functor.Additive F]` (les deux composantes du `R`-foncteur dans Mathlib) ; cas canonique `ΦNatTrans_isIso`, `ΦNatIso` | — |
 | 3 | l. 164 | Énoncé de l'hypothèse **(2)** : `F` exact à droite et commutant aux sommes directes quelconques | ✅ | `EilenbergWatts.lean`, section `HypothesesEW` : `PreservesArbitraryCoproducts F := ∀ ι, PreservesColimitsOfShape (Discrete ι) F` (1ʳᵉ moitié) et `abbrev IsRightExact F := PreservesFiniteColimits F` (2ᵉ moitié) | Mathlib ne fournit de préservation que pour les colimites finies ou pour une forme fixée : d'où le prédicat *ad hoc* `PreservesArbitraryCoproducts`. Le choix `PreservesFiniteColimits` suit la convention de Mathlib (un foncteur **additif** préserve déjà les sommes finies par `map_sum`, donc « préserve les colimites finies » ⟺ « préserve les cokernels » = exactitude à droite). |
 | 3 | l. 170–174 | Sens (1) ⟹ (2) : `P ⊗_A -` est exact à droite et commute aux sommes directes | ✅ | L'adjonction est démontrée (`tensoringP_adj_homB`), donc `tensoringP R B A P` est adjoint à gauche et préserve toutes les colimites ; `tensoringP_preserves_coproducts` et `tensoringP_rightExact` en déduisent les deux moitiés de (2) ; le transport le long de `e : F ≅ tensoringP R B A P` est `preservesArbitraryCoproducts_of_natIso` / `isRightExact_of_natIso` (via `preservesColimitsOfShape_of_natIso` et `preservesFiniteColimits_of_natIso`) | — |
 | 3 | l. 172 | Adjonction tenseur–Hom `Hom_B(P ⊗_A M, N) ≅ Hom_A(M, Hom_B(P, N))` | ✅ | `EilenbergWatts.lean`, section `AdjonctionTensorHom` : `instModuleA_linearMap` (action à gauche de `A` sur `Hom_B(P,N)` héritée de l'action à droite de `A` sur `P`), `homBFunctor : ModuleCat B ⥤ ModuleCat A`, `tensorHomEquiv`, et l'adjonction `tensoringP_adj_homB : tensoringP R B A P ⊣ homBFunctor` | `MulOpposite.op` est un anti-morphisme (`op a * op b = op (b * a)`), ce qui donne bien une action à *gauche* ; la `B`-linéarité exige `SMulCommClass B Aᵐᵒᵖ P`, fournie par `Bimodule R B A P`. |
@@ -133,8 +133,8 @@ il n'y a **aucune circularité** avec `EilenbergWatts.lean`, qui peut l'importer
 | §2 | 5 | 1 | 1 | 3 |
 | §3 | 8 | 0 | 0 | 8 |
 | *Sous-total `Morita_gauche.tex`* | *32* | *9* | *5* | *18* |
-| E–W (`eilenberg_watts_compte_rendu.tex`) | 12 | 7 | 3 | 2 |
-| **Total** | **44** | **16** | **8** | **20** |
+| E–W (`eilenberg_watts_compte_rendu.tex`) | 12 | 12 | 0 | 0 |
+| **Total** | **44** | **21** | **5** | **18** |
 
 **Axiômes.** Aucun `sorry`, `admit` ou `native_decide` dans le dépôt. Les théorèmes nouveaux de
 `Pointed.lean` (`MoritaAlg.idem_isFull_of_g_surj`, `MoritaAlg.oneSubIdem_isFull_of_f_surj`,
@@ -169,7 +169,7 @@ constructions et théorèmes de `BalancedTensorProduct.lean` (`lift`, `lift_tmul
 et `tensoringP_additive` (`UnilateralTensorProduct.lean`) n'utilisent que `propext`,
 `Classical.choice` et `Quot.sound`.
 
-**Obstacle transversal.** Les 18 résultats non formalisés et les 6 partiellement couverts partagent la
+**Obstacle transversal.** Les 18 résultats non formalisés et les 5 partiellement couverts partagent la
 même racine : ils énoncent des **équivalences de catégories de modules**. La formalisation de `A-Mod`
 comme catégorie abélienne, des foncteurs tensoriels `P ⊗_A -` et de la `R`-linéarité des `Hom` dépasse
 la portée de ce dépôt, qui se concentre sur le **cœur algébrique** : données d'équivalence
@@ -297,7 +297,7 @@ triangles) : l'infrastructure catégorique manquante est désormais en place.
 
 ## Points de blocage
 
-Les 24 points non couverts (18 ❌ + 6 🟡) se regroupent en **8 foyers** d'obstacles distincts. Le foyer
+Les 23 points non couverts (18 ❌ + 5 🟡) se regroupent en **8 foyers** d'obstacles distincts. Le foyer
 **A** est largement dominant et cause directe ou indirecte de la moitié d'entre eux.
 
 | # | Foyer | Obstacle technique | Points | Lignes concernées |
