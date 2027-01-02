@@ -1,0 +1,31 @@
+{
+ "format": "unsloth_frozen_tables",
+ "tables": {
+  "model.layers.1.ple.ple_embedding.ngram_embedding": {
+   "files": {
+    "Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf": {
+     "header_sha256": "32f2c96b5a92756a497112459f901baf16d8f3d27729c412b6cbd9b8dfd114ad",
+     "size": 11520258240
+    }
+   },
+   "name": "qwen4_exp model.layers.1.ple.ple_embedding",
+   "num_rows": 160003584,
+   "repo_id": "unsloth/Qwen4-35B-A3B-GGUF",
+   "revision": "e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda",
+   "tensors": [
+    {
+     "dtype": "GGUF_IQ4_NL",
+     "file": "Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+     "name": "per_layer_token_embd.weight[0:160003584]",
+     "plane": "weight",
+     "sample_sha256": "6d59944f651406b675757a634b1c1f432049eab47d94dbb421e37126e3ed4b2d",
+     "shape": [
+      160003584,
+      128
+     ]
+    }
+   ]
+  }
+ },
+ "version": 1
+}

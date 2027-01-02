@@ -7,42 +7,33 @@ from unsloth import FastLanguageModel
 from trl import GRPOConfig, GRPOTrainer
 
 # ==========================================
-# 0. OPTIMISATIONS MATÉRIELLES (RX 7600 XT + 96 Go RAM)
+# 0. OPTIMISATIONS MATÉRIELLES (RX 7600 XT 16 Go + 96 Go RAM)
 # ==========================================
-# Assure la compatibilité ROCm pour RDNA3 (RX 7600 XT = gfx1102)
 os.environ.setdefault("HSA_OVERRIDE_GFX_VERSION", "11.0.2")
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
-# Chemin vers votre adaptateur SFT (Phase 1) ou le modèle de base Unsloth
-# Astuce : vous pouvez aussi mettre le chemin absolu vers le dossier sauvegardé par Unsloth Desktop
-MODEL_PATH = "qwen4-cline-sft"
-
 # ==========================================
-# 1. CHARGEMENT DU MODÈLE
+# 1. CHARGEMENT DE QWEN4 + VOTRE ADAPTATEUR SFT DE CETTE NUIT
 # ==========================================
 model, tokenizer = FastLanguageModel.from_pretrained(
-    model_name=MODEL_PATH,
-    max_seq_length=8192,
-    load_in_4bit=True,
-    offload_layers="auto",  # Décharge les couches excédentaires dans vos 96 Go de RAM
+    model_name="qwen4-cline-sft",
+    gguf_packed=True,
+    offload_layers="auto",
+    max_seq_length=2048,
 )
 
-# Décommentez uniquement si vous partez du modèle brut sans avoir fait l'étape SFT avant :
-# model = FastLanguageModel.get_peft_model(
-#     model,
-#     r=16,
-#     target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
-#     lora_alpha=16,
-#     use_gradient_checkpointing="unsloth",
-# )
-
 # ==========================================
-# 2. VÉRIFICATEUR LEAN 4 HAUTE VITESSE (EN RAM /dev/shm)
+# 2. VÉRIFICATEUR LEAN 4 DIRECT (SANS VERROU LAKE)
 # ==========================================
 PROJECT_DIR = os.getcwd()
-# Utilise un disque virtuel en RAM (/dev/shm) pour les fichiers temporaires Lean
 RAM_TMP_DIR = "/dev/shm/lean_grpo_tmp"
 os.makedirs(RAM_TMP_DIR, exist_ok=True)
+
+# Récupère une seule fois le LEAN_PATH complet du projet (Mathlib + vos modules)
+lean_env = os.environ.copy()
+res_env = subprocess.run(["lake", "env", "printenv", "LEAN_PATH"], cwd=PROJECT_DIR, capture_output=True, text=True)
+if res_env.returncode == 0:
+    lean_env["LEAN_PATH"] = res_env.stdout.strip()
 
 def verify_single_proof(completion_text):
     code = completion_text
@@ -56,23 +47,22 @@ def verify_single_proof(completion_text):
         tmp_path = tmp.name
 
     try:
-        # Exécute Lean dans le contexte du projet (cwd=PROJECT_DIR) pour accéder à Mathlib et aux imports locaux
+        # Appelle directement le binaire `lean` avec LEAN_PATH pré-chargé (zéro verrou lake)
         res = subprocess.run(
-            ["lake", "env", "lean", tmp_path],
+            ["lean", tmp_path],
             cwd=PROJECT_DIR,
+            env=lean_env,
             capture_output=True,
             text=True,
-            timeout=60  # Laisse 60s pour charger Mathlib si nécessaire
+            timeout=30
         )
 
         if res.returncode == 0 and "sorry" not in code:
-            # Récompense maximale + bonus de concision
             conciseness_bonus = 0.25 if len(code) < 1500 else 0.0
             return 2.0 + conciseness_bonus
         elif res.returncode == 0 and "sorry" in code:
             return 0.1
         else:
-            # Pénalité progressive selon le nombre d'erreurs détectées par Lean
             error_count = res.stderr.count("error:") + res.stdout.count("error:")
             return max(-1.0, -0.25 * max(1, error_count))
 
@@ -84,13 +74,13 @@ def verify_single_proof(completion_text):
 
 def lean_compiler_reward(completions, **kwargs):
     texts = [c[0]["content"] for c in completions]
-    # Parallélise les 4 compilations sur votre Ryzen 9 9900X
-    with ThreadPoolExecutor(max_workers=4) as executor:
-        rewards = list(executor.map(verify_single_proof, texts))
+    rewards = [verify_single_proof(t) for t in texts]
+    print(f"Vérification Lean terminée -> récompenses : {rewards}", flush=True)
     return rewards
 
+
 # ==========================================
-# 3. ENTRAÎNEMENT GRPO
+# 3. ENTRAÎNEMENT GRPO (CALIBRÉ 16 Go VRAM / ~1h30-2h)
 # ==========================================
 dataset = load_dataset("json", data_files="lean_grpo_dataset.jsonl", split="train")
 
@@ -98,13 +88,13 @@ training_args = GRPOConfig(
     output_dir="qwen4-lean-grpo-checkpoints",
     learning_rate=5e-6,
     per_device_train_batch_size=1,
-    gradient_accumulation_steps=4,
-    num_generations=4,
-    max_prompt_length=2048,
-    max_completion_length=4096,
-    max_steps=110,
+    gradient_accumulation_steps=4,  # 4 au lieu de 8 (2x moins d'attente par pas)
+    num_generations=2,
+    max_prompt_length=768,
+    max_completion_length=512,      # 512 tokens suffisent amplement pour une preuve Lean
+    max_steps=45,
     logging_steps=1,
-    save_steps=25,  # Sauvegarde régulière tous les 25 pas
+    save_steps=15,
     bf16=True,
 )
 
@@ -116,8 +106,9 @@ trainer = GRPOTrainer(
     train_dataset=dataset,
 )
 
-print("Lancement de l'entraînement GRPO (vérification Lean en RAM)...")
-trainer.train()
+print("Démarrage de l'entraînement GRPO avec vérification Lean en direct...")
+trainer.train(resume_from_checkpoint="qwen4-lean-grpo-checkpoints/checkpoint-30")
 
+# Export final au format GGUF Q8_0 directement lisible par Unsloth Desktop
 model.save_pretrained_gguf("qwen4-lean-final-adapter", tokenizer, quantization_method="q8_0")
-print("Terminé ! Adaptateur GGUF généré dans : qwen4-lean-final-adapter")
+print("Terminé ! Adaptateur final sauvegardé dans : qwen4-lean-final-adapter")
